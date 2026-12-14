@@ -7,11 +7,41 @@ import { createMysqlDocumentStore } from '@fae/adapter-mysql';
 import { createMongodbDocumentStore } from '@fae/adapter-mongodb';
 import type { DocumentStore } from '@fae/core/repository';
 import { createOrderAdapter } from './index.js';
+import { createSqliteDocumentStore } from '@fae/adapter-sqlite';
+import { defineEntity, field } from '@fae/entity';
+
+const Member = defineEntity('Member', {
+  id: field.string(), name: field.string().from('display_name'),
+  phone: field.string().optional(), friends: field.many().from('friend_ids'),
+});
+
+async function verifyMembership(store: DocumentStore) {
+  const { service, repository } = Member.adapter(store);
+  const a = randomUUID(), b = randomUUID();
+  try {
+    await repository.create({ id: b, display_name: '茶', friend_ids: [a] });
+    await repository.create({ id: a, display_name: 'Ada', phone: '123', friend_ids: [b] });
+    expect(await service.fetch(a, { include: ['friends'] })).toEqual({
+      id: a, name: 'Ada', phone: '123', friends: [{ id: b, name: '茶' }],
+    });
+    await repository.replace({ id: a, display_name: 'Ada', friend_ids: [] });
+    expect(await service.fetch(a, { include: ['friends'] })).toEqual({ id: a, name: 'Ada', friends: [] });
+  } finally {
+    await repository.delete(a);
+    await repository.delete(b);
+  }
+}
+
+it('persists a custom social model through SQLite', async () => {
+  const store = createSqliteDocumentStore(':memory:', 'member');
+  try { await verifyMembership(store); } finally { await store.disconnect(); }
+});
 
 async function verify(store: DocumentStore) {
   const { repository, service, disconnect } = createOrderAdapter(store);
   const order = { id: randomUUID(), items: [{ sku: '茶', cents: 1245 }] };
   try {
+    await verifyMembership(store);
     await repository.create(order);
     expect(await service.fetch(order.id)).toEqual({ ...order, shipped: false, totalCents: 1245 });
     await repository.replace({ ...order, shipped: true });

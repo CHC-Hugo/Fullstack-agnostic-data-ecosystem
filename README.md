@@ -608,4 +608,4 @@ Contributions welcome. Please open an issue before large changes so we can align
 
 ## License
 
-MIT (coming soon)
+Released under the [MIT License](./LICENSE). You may use, modify, and distribute FAE commercially or privately. Include the copyright and permission notices with copies or substantial portions of the software.

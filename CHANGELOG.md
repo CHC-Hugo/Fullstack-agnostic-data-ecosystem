@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- License FAE under MIT.
 - Define application models, batch related reads and verify JSON contracts.
 - Compare recorded behavior and run Node HTTP, Python and .NET integration examples.
 - Generate transport models, plan contract migrations and check consumer evidence through MCP.

@@ -1,5 +1,5 @@
+import { userAdapter } from '@fae/core/repository';
 import type {
-  CoreDataError,
   UserDataProvider,
   UserEntityRaw,
   UserRepository,
@@ -14,10 +14,6 @@ import type {
   MongodbAdapterHandle,
   UserDocument,
 } from './types.js';
-
-function createNotFoundError(id: string): CoreDataError {
-  return { code: 'USER_NOT_FOUND', message: `User "${id}" not found` };
-}
 
 interface MongodbResources {
   client: Pick<MongoClient, 'close'>;
@@ -122,15 +118,7 @@ export function createMongodbUserProvider(
 ): UserDataProvider {
   const repository = createMongodbUserRepository(config, options);
 
-  return {
-    async fetchRawUser(id: string): Promise<UserEntityRaw> {
-      const raw = await repository.findById(id);
-      if (!raw) {
-        throw createNotFoundError(id);
-      }
-      return raw;
-    },
-  };
+  return userAdapter(repository).provider;
 }
 
 /**
@@ -139,19 +127,5 @@ export function createMongodbUserProvider(
 export function createMongodbAdapter(config: MongodbAdapterConfig): MongodbAdapterHandle {
   const repository = createMongodbUserRepository(config);
 
-  const provider: UserDataProvider = {
-    async fetchRawUser(id: string): Promise<UserEntityRaw> {
-      const raw = await repository.findById(id);
-      if (!raw) {
-        throw createNotFoundError(id);
-      }
-      return raw;
-    },
-  };
-
-  return {
-    repository,
-    provider,
-    disconnect: () => repository.disconnect(),
-  };
+  return userAdapter(repository);
 }

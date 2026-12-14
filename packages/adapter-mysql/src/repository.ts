@@ -1,5 +1,5 @@
+import { userAdapter } from '@fae/core/repository';
 import type {
-  CoreDataError,
   UserDataProvider,
   UserEntityRaw,
   UserRepository,
@@ -7,10 +7,6 @@ import type {
 import mysql, { type ResultSetHeader } from 'mysql2/promise';
 import { rowToUserEntityRaw } from './row-mapper.js';
 import type { MysqlAdapterConfig, MysqlAdapterHandle, UserRow } from './types.js';
-
-function createNotFoundError(id: string): CoreDataError {
-  return { code: 'USER_NOT_FOUND', message: `User "${id}" not found` };
-}
 
 function createPool(config: MysqlAdapterConfig) {
   return mysql.createPool({
@@ -123,15 +119,7 @@ export function createMysqlUserProvider(
 ): UserDataProvider {
   const repository = createMysqlUserRepository(config, options);
 
-  return {
-    async fetchRawUser(id: string): Promise<UserEntityRaw> {
-      const raw = await repository.findById(id);
-      if (!raw) {
-        throw createNotFoundError(id);
-      }
-      return raw;
-    },
-  };
+  return userAdapter(repository).provider;
 }
 
 /**
@@ -140,19 +128,5 @@ export function createMysqlUserProvider(
 export function createMysqlAdapter(config: MysqlAdapterConfig): MysqlAdapterHandle {
   const repository = createMysqlUserRepository(config);
 
-  const provider: UserDataProvider = {
-    async fetchRawUser(id: string): Promise<UserEntityRaw> {
-      const raw = await repository.findById(id);
-      if (!raw) {
-        throw createNotFoundError(id);
-      }
-      return raw;
-    },
-  };
-
-  return {
-    repository,
-    provider,
-    disconnect: () => repository.disconnect(),
-  };
+  return userAdapter(repository);
 }

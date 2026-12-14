@@ -5,6 +5,13 @@ import { createSqliteAdapter } from './index.js';
 
 describeUserRepositoryContract('SQLite', () => createSqliteAdapter().repository);
 
+it('separates provider failure from a missing User', async () => {
+  const db = createSqliteAdapter();
+  const service = createUserEntityService(db);
+  await db.disconnect();
+  await expect(service.fetch('1')).rejects.toMatchObject({ code: 'USER_READ_FAILED' });
+});
+
 it('reads a saved User and reports deletion via Entity Service', async () => {
   const { provider, repository, disconnect } = createSqliteAdapter();
   try {

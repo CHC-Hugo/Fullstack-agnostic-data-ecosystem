@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "scenario": "user-crud",
+  "steps": [
+    {
+      "action": "request",
+      "input": { "method": "POST", "path": "/users", "body": { "id": "a", "user_name": "Ada", "email_address": "ada@example.com" } },
+      "expect": { "status": 201, "data": { "id": "a" } }
+    },
+    {
+      "action": "select",
+      "input": { "id": "a" },
+      "expect": { "status": "success", "data": { "id": "a", "name": "Ada", "email": "ada@example.com" } }
+    },
+    {
+      "action": "request",
+      "input": { "method": "POST", "path": "/users", "body": { "id": "a", "user_name": "Bo", "email_address": "bo@example.com" } },
+      "expect": { "status": 409, "data": { "code": "USER_CONFLICT" } }
+    },
+    {
+      "action": "request",
+      "input": { "method": "PATCH", "path": "/users/a", "body": { "user_name": 42 } },
+      "expect": { "status": 422, "data": { "code": "INVALID_USER_RAW", "diagnostic": { "path": "$.user_name" } } }
+    },
+    {
+      "action": "select",
+      "input": { "id": "a" },
+      "expect": { "status": "success", "data": { "name": "Ada" } }
+    },
+    {
+      "action": "request",
+      "input": { "method": "PATCH", "path": "/users/a", "body": { "user_name": "小華" } },
+      "expect": { "status": 200, "data": { "user_name": "小華" } }
+    },
+    {
+      "action": "select",
+      "input": { "id": "a" },
+      "expect": { "status": "success", "data": { "name": "小華", "email": "ada@example.com" } }
+    },
+    {
+      "action": "request",
+      "input": { "method": "DELETE", "path": "/users/a" },
+      "expect": { "status": 204, "data": null }
+    },
+    {
+      "action": "select",
+      "input": { "id": "a" },
+      "expect": { "status": "error", "code": "USER_NOT_FOUND" }
+    }
+  ]
+}

@@ -27,6 +27,21 @@ These commands check fixed CLI fixtures and raw JSON, compare JS and Python verd
 
 The full [migration study](./results) starts a fresh Black run and checks the revision, run ID and SHA-256 digest. The workflow must reject a deliberately broken control. All 11 selected upstream tests must pass on each clean build.
 
+## CLI benchmark for large traces
+
+After building, run `node scripts/benchmark-stream.mjs`. Each case compares 10,000 synthetic observations to an exact baseline. These are medians of elapsed time and peak process RSS across five fresh processes, including startup, loading the scenario and both traces and emitting JSON. [Download samples](/stream.json).
+
+| Mode | ms | Peak RSS (MiB) |
+| --- | ---: | ---: |
+| match-standard | 476.49 | 286.54 |
+| match-stream | 344.29 | 89.98 |
+| drift-standard | 498.73 | 306.52 |
+| drift-stream | 460.17 | 110.25 |
+| drift-paged | 368.88 | 89.95 |
+| cached-match | 223.55 | 57.91 |
+
+Every row matches in `match` and differs in `drift`. The `stream` cases return all diagnostics. The `paged` case returns only the first 20. The `cached-match` case reads all files for one previously successful suite entry. These timings on one Windows host cover more work than the [reader benchmark](./results).
+
 ## Measure costs
 
 ```bash

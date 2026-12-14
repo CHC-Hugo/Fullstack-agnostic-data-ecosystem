@@ -27,6 +27,21 @@ npm run verify:mutations
 
 完整的[遷移實驗](./results)會重新執行 Black，核對 Git 版本、執行批次及 SHA-256。流程必須拒絕刻意破壞的對照組，兩個原版各自選出的 11 項上游測試均須通過。
 
+## 大型紀錄的 CLI 實測
+
+建置後執行 `node scripts/benchmark-stream.mjs`。每組以 10,000 筆合成觀察值精確比對基準，每次啟動新的 Node 程序。下表是五次執行的耗時與程序峰值 RSS 中位數，包含程序啟動、讀取規格和兩份紀錄及輸出 JSON。[下載原始數據](/stream.json)。
+
+| 模式 | ms | 峰值 RSS (MiB) |
+| --- | ---: | ---: |
+| match-standard | 476.49 | 286.54 |
+| match-stream | 344.29 | 89.98 |
+| drift-standard | 498.73 | 306.52 |
+| drift-stream | 460.17 | 110.25 |
+| drift-paged | 368.88 | 89.95 |
+| cached-match | 223.55 | 57.91 |
+
+`match` 表示全部一致，`drift` 表示每筆都有差異。`stream` 輸出全部診斷，`paged` 僅輸出前 20 筆。`cached-match` 是只有一項的清單命中快取，仍需讀取全部檔案。這些數字來自單一 Windows 主機，計時範圍與[核心比對實測](./results)不同。
+
 ## 量測成本
 
 ```bash

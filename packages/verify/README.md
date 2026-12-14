@@ -83,6 +83,17 @@ const { status, diagnostics } = compareSchemas(before, after); // 'compatible' |
 
 Diagnostics redact values of sensitive fields such as passwords, tokens and email addresses.
 
+## Large recorded traces
+
+Use `fae-verify --spec scenario.json --trace trace.json --stream --limit 20 --offset 0 --json`
+to check every row while retaining one page of diagnostics. Add `--baseline reference.json`
+for exact comparison. The scenario stays in memory.
+
+Use `fae verify suite cases.json --cache-dir .fae-cache` with a trusted local cache.
+Each array entry needs a unique `id`, a `spec` path, a `trace` path and optionally a
+`baseline` path, relative to the manifest. Re-record after application changes.
+Only successful cases with unchanged inputs and reader fingerprints are reused.
+
 ## Learn more
 
 - [Documentation](https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/)

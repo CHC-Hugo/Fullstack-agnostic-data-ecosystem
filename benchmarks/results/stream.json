@@ -1,0 +1,198 @@
+{
+  "revision": "f60ef1046176413a62210ce4e960dde025754870",
+  "rows": 10000,
+  "platform": "win32",
+  "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+  "node": "v24.14.0",
+  "results": [
+    {
+      "name": "match-standard",
+      "samples": [
+        {
+          "ms": 488.23,
+          "peakMiB": 288.15
+        },
+        {
+          "ms": 433.99,
+          "peakMiB": 251.33
+        },
+        {
+          "ms": 466.34,
+          "peakMiB": 287.04
+        },
+        {
+          "ms": 476.49,
+          "peakMiB": 286.54
+        },
+        {
+          "ms": 497.71,
+          "peakMiB": 252.16
+        }
+      ],
+      "medianMs": 476.49,
+      "medianPeakMiB": 286.54
+    },
+    {
+      "name": "match-stream",
+      "samples": [
+        {
+          "ms": 405.46,
+          "peakMiB": 89.41
+        },
+        {
+          "ms": 380.74,
+          "peakMiB": 89.67
+        },
+        {
+          "ms": 344.29,
+          "peakMiB": 90.16
+        },
+        {
+          "ms": 338.95,
+          "peakMiB": 89.98
+        },
+        {
+          "ms": 344.04,
+          "peakMiB": 90
+        }
+      ],
+      "medianMs": 344.29,
+      "medianPeakMiB": 89.98
+    },
+    {
+      "name": "match-paged",
+      "samples": [
+        {
+          "ms": 347.86,
+          "peakMiB": 90.28
+        },
+        {
+          "ms": 344.64,
+          "peakMiB": 89.6
+        },
+        {
+          "ms": 328.49,
+          "peakMiB": 90.18
+        },
+        {
+          "ms": 338.27,
+          "peakMiB": 89.51
+        },
+        {
+          "ms": 371.94,
+          "peakMiB": 90
+        }
+      ],
+      "medianMs": 344.64,
+      "medianPeakMiB": 90
+    },
+    {
+      "name": "drift-standard",
+      "samples": [
+        {
+          "ms": 573.75,
+          "peakMiB": 307.79
+        },
+        {
+          "ms": 466.72,
+          "peakMiB": 303.78
+        },
+        {
+          "ms": 498.73,
+          "peakMiB": 306.7
+        },
+        {
+          "ms": 502.18,
+          "peakMiB": 306.52
+        },
+        {
+          "ms": 495.38,
+          "peakMiB": 306.5
+        }
+      ],
+      "medianMs": 498.73,
+      "medianPeakMiB": 306.52
+    },
+    {
+      "name": "drift-stream",
+      "samples": [
+        {
+          "ms": 459.65,
+          "peakMiB": 127.47
+        },
+        {
+          "ms": 457.05,
+          "peakMiB": 110.25
+        },
+        {
+          "ms": 460.17,
+          "peakMiB": 109.85
+        },
+        {
+          "ms": 480.06,
+          "peakMiB": 113.34
+        },
+        {
+          "ms": 471.29,
+          "peakMiB": 109.8
+        }
+      ],
+      "medianMs": 460.17,
+      "medianPeakMiB": 110.25
+    },
+    {
+      "name": "drift-paged",
+      "samples": [
+        {
+          "ms": 363.64,
+          "peakMiB": 89.87
+        },
+        {
+          "ms": 332.77,
+          "peakMiB": 89.96
+        },
+        {
+          "ms": 385.38,
+          "peakMiB": 89.87
+        },
+        {
+          "ms": 368.88,
+          "peakMiB": 89.95
+        },
+        {
+          "ms": 385.2,
+          "peakMiB": 90.43
+        }
+      ],
+      "medianMs": 368.88,
+      "medianPeakMiB": 89.95
+    },
+    {
+      "name": "cached-match",
+      "samples": [
+        {
+          "ms": 243.27,
+          "peakMiB": 58.08
+        },
+        {
+          "ms": 232.11,
+          "peakMiB": 57.85
+        },
+        {
+          "ms": 223.55,
+          "peakMiB": 57.91
+        },
+        {
+          "ms": 215.88,
+          "peakMiB": 57.71
+        },
+        {
+          "ms": 216.08,
+          "peakMiB": 58.09
+        }
+      ],
+      "medianMs": 223.55,
+      "medianPeakMiB": 57.91
+    }
+  ]
+}

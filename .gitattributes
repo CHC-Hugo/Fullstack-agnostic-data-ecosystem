@@ -1,0 +1,13 @@
+# Keep examples and verification fixtures out of GitHub language statistics.
+examples/** linguist-detectable=false
+dotnet/Api/** linguist-detectable=false
+python/example_api.py linguist-detectable=false
+python/verify*.py linguist-detectable=false
+**/*.test.ts linguist-detectable=false
+**/testing/** linguist-detectable=false
+scripts/check-*.mjs linguist-detectable=false
+scripts/verify-stacks.mjs linguist-detectable=false
+scripts/benchmark.mjs linguist-detectable=false
+
+# npm bin shims must keep a Unix shebang on Windows checkouts.
+packages/verify/*.mjs text eol=lf

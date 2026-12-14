@@ -1,5 +1,6 @@
 {
   "name": "@fae/verify",
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
   "bin": { "fae-verify": "./cli.mjs", "fae": "./fae.mjs" },

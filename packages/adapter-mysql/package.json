@@ -1,5 +1,6 @@
 {
   "name": "@fae/adapter-mysql",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "MySQL adapter for FAE — implements UserDataProvider and UserRepository",
   "type": "module",

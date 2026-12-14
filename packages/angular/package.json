@@ -1,5 +1,6 @@
 {
   "name": "@fae/angular",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "Angular adapter for FAE — signals and providers bridging EntityService",
   "type": "module",

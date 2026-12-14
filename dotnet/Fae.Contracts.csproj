@@ -7,6 +7,7 @@
     <Authors>FAE</Authors>
     <Description>Validate raw FAE entity responses against embedded or supplied JSON schemas.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
@@ -14,6 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Condition="Exists('../README.md')" Pack="true" PackagePath="/" />
+    <None Include="../LICENSE" Pack="true" PackagePath="/" />
     <PackageReference Include="JsonSchema.Net" Version="9.7.2" />
     <EmbeddedResource Include="../contracts/user.v1.json;../contracts/order.v1.json"
                       LogicalName="%(Filename)%(Extension)" />

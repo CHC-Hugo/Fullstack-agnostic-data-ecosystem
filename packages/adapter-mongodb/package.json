@@ -1,5 +1,6 @@
 {
   "name": "@fae/adapter-mongodb",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "MongoDB adapter for FAE — implements UserDataProvider and UserRepository over Raw Entity",
   "type": "module",

@@ -1,5 +1,6 @@
 {
   "name": "@fae/http",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "Fetch-based HTTP data provider for FAE Entity Services",
   "type": "module",

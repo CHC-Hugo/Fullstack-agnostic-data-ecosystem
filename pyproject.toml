@@ -5,6 +5,8 @@ build-backend = "hatchling.build"
 [project]
 name = "fae-contracts"
 version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
 description = "Validate FAE entity responses against portable JSON schemas"
 requires-python = ">=3.10"
 dependencies = ["jsonschema>=4.23,<5"]

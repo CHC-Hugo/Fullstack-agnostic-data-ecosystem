@@ -1,0 +1,7 @@
+[
+  {"action":"select","state":{"status":"loading","data":null}},
+  {"action":"settle","state":{"status":"success","data":{"id":"A","email":"a@example.com"}}},
+  {"action":"select","state":{"status":"loading","data":{"id":"A"}}},
+  {"action":"settle","state":{"status":"success","data":{"id":"B","email":"b@example.com"}}},
+  {"action":"clear","state":{"status":"idle","data":null}}
+]

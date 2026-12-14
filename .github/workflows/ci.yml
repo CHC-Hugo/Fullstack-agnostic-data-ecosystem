@@ -77,6 +77,7 @@ jobs:
           cache-dependency-path: python/requirements.txt
       - run: python -m pip install -r python/requirements.txt
       - run: python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
+      - run: python python/verify_custom.py dotnet/bin/Release/net10.0/Fae.Contracts
       - run: python python/verify_mcp.py
 
       - name: Check Svelte interactions and Next.js and Nuxt hydration

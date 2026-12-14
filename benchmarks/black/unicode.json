@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "scenario": "black-unicode",
+  "steps": [
+    {
+      "action": "unicode",
+      "input": [
+        "--code",
+        "name = \"\\uABCD\""
+      ],
+      "expect": {
+        "exit": 0,
+        "stdout": "name = \"\\uABCD\"\n"
+      }
+    }
+  ]
+}

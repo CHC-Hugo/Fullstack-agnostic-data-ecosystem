@@ -1,0 +1,3 @@
+[
+  { "file": "consumer.ts", "export": "observe", "name": "Black CLI replay", "scenarios": ["black-cli"] }
+]

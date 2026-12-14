@@ -12,22 +12,19 @@ AI 程式助理讓重寫前端、後端或資料層變得很便宜，但要證�
 
 ## 快速開始
 
-在 GitHub 選擇包含這份教學的分支，點選 **Code → Download ZIP**。解壓縮後，在包含 `package.json` 的資料夾開啟終端機。如果已經用 Git 下載專案，直接從專案根目錄開始。
-
-準備 Node.js 22.13 以上版本和 npm。這項檢查會將兩份狀態紀錄與[同一個情境](contracts/behavior/switch-user.json)比對，無須資料庫、環境檔或 API 金鑰，也不必在應用程式中安裝 FAE SDK。
+準備 Node.js 22.13 以上版本，在一個空資料夾開啟終端機。下列指令會下載一個[情境](contracts/behavior/switch-user.json)和兩份狀態紀錄，再用 npm 上的 [`@faehq/verify`](https://www.npmjs.com/package/@faehq/verify) 逐一檢查。無須下載專案、資料庫、環境檔或 API 金鑰，也不必在應用程式中安裝 FAE SDK。
 
 ~~~sh
-npm ci
-npm run build -w @faehq/verify
-node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/reference.json
-node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/stale.json
+curl -fsSL -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/contracts/behavior/switch-user.json -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/examples/behavior/reference.json -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/examples/behavior/stale.json
+npx -p @faehq/verify fae-verify --spec switch-user.json --trace reference.json
+npx -p @faehq/verify fae-verify --spec switch-user.json --trace stale.json
 ~~~
 
 第一份紀錄會通過。第二份會刻意以結束碼 1 結束，因為第 3 步切換到 B 時，畫面仍保留 A 的資料。修正方式是在開始載入 B 時先清空舊資料。
 
 ~~~text
 error[FAE202]: Behavior differs from switch-user
-  --> examples/behavior/stale.json:4:50
+  --> stale.json:4:50
    = step 3: select
    |
    | $[2].state.data
@@ -38,6 +35,8 @@ error[FAE202]: Behavior differs from switch-user
 ~~~
 
 加上 `--json` 可取得供程式讀取的報告。預設只比對情境指定的步驟與欄位。需要比對每個狀態的所有欄位時，用 `--baseline` 指定已通過情境檢查的參考紀錄。
+
+以下各節使用這個專案裡的檔案。請先下載專案，在根目錄執行 `npm ci` 和 `npm run build`。
 
 ## 比對兩個實作
 

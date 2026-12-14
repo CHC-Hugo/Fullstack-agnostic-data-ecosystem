@@ -1,11 +1,35 @@
 {
   "name": "@faehq/verify",
-  "license": "MIT",
   "version": "0.1.0",
+  "description": "Check that a rewrite or migration preserves API contracts and application behavior. Compare JSON Schemas and replay traces without an SDK.",
+  "keywords": [
+    "migration",
+    "refactoring",
+    "behavior-testing",
+    "regression-testing",
+    "contract-testing",
+    "json-schema",
+    "equivalence",
+    "ai-coding",
+    "coding-agents"
+  ],
+  "homepage": "https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem.git",
+    "directory": "packages/verify"
+  },
+  "bugs": {
+    "url": "https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
   "type": "module",
   "bin": {
-    "fae-verify": "./cli.mjs",
-    "fae": "./fae.mjs"
+    "fae-verify": "cli.mjs",
+    "fae": "fae.mjs"
   },
   "exports": {
     ".": "./dist/index.js",

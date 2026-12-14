@@ -12,24 +12,19 @@ Coding agents have made rewriting a frontend, backend or data layer cheap. Showi
 
 ## Quick start
 
-On GitHub, select the branch containing this guide and choose **Code → Download ZIP**.
-Extract the archive and open a terminal in the folder containing `package.json`.
-If you already have a Git checkout, start in its root directory.
-
-Use Node.js 22.13 or newer and npm. This check compares two recorded traces against the [same scenario](contracts/behavior/switch-user.json). It needs no database, environment file, API keys or application SDK.
+Use Node.js 22.13 or newer. Open a terminal in an empty folder. These commands download a [scenario](contracts/behavior/switch-user.json) and two recorded traces, then check each trace with [`@faehq/verify`](https://www.npmjs.com/package/@faehq/verify) from npm. No clone, database, environment file, API keys or application SDK is needed.
 
 ~~~sh
-npm ci
-npm run build -w @faehq/verify
-node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/reference.json
-node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/stale.json
+curl -fsSL -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/contracts/behavior/switch-user.json -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/examples/behavior/reference.json -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/examples/behavior/stale.json
+npx -p @faehq/verify fae-verify --spec switch-user.json --trace reference.json
+npx -p @faehq/verify fae-verify --spec switch-user.json --trace stale.json
 ~~~
 
 The first trace passes. The second exits with code 1 because selecting B leaves A's data visible while B loads. The fix is to clear the previous result when loading B starts.
 
 ~~~text
 error[FAE202]: Behavior differs from switch-user
-  --> examples/behavior/stale.json:4:50
+  --> stale.json:4:50
    = step 3: select
    |
    | $[2].state.data
@@ -40,6 +35,8 @@ error[FAE202]: Behavior differs from switch-user
 ~~~
 
 Append `--json` for a machine-readable report. The verifier checks the steps and fields you specify. Add a passing reference trace with `--baseline` to compare every recorded state field.
+
+The sections below use files in this repository. Clone it, then run `npm ci` and `npm run build` in its root directory.
 
 ## Compare two implementations
 

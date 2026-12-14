@@ -6,14 +6,17 @@ type Key<F extends Fields> = {
 }[keyof F] & string;
 type Related<F extends Fields, R> = R extends Relation<infer M, infer D, infer S>
   ? D extends Target ? Values<D['fields']> : Values<F> : never;
-type Loaded<F extends Fields, K extends Key<F>> = Values<F> & {
+type Expanded<F extends Fields, K extends Key<F>> = {
   [P in K]: F[P] extends { mode: 'many' } ? Related<F, F[P]>[] : Related<F, F[P]> | null
 };
+type Loaded<F extends Fields, K extends readonly Key<F>[]> = Values<F> &
+  (number extends K['length'] ? Partial<Expanded<F, K[number]>> : Expanded<F, K[number]>);
 type Loader = (ids: string[], signal?: AbortSignal) => Promise<readonly unknown[]>;
 export type Loaders<F extends Fields> = Partial<Record<Key<F>, Loader>>;
 export interface Selection<F extends Fields> extends EntityService<Values<F>> {
   fetch(id: string, signal?: AbortSignal): Promise<Values<F>>;
-  fetch<K extends Key<F>>(id: string, options: { include: readonly K[]; signal?: AbortSignal }): Promise<Loaded<F, K>>;
+  fetch<const K extends readonly Key<F>[]>(id: string, options: { include: K; signal?: AbortSignal }): Promise<Loaded<F, K>>;
+  including<const K extends readonly Key<F>[]>(...keys: K): EntityService<Loaded<F, K>>;
 }
 
 function fail(key: string, message: string): never {
@@ -55,20 +58,22 @@ export function selection<F extends Fields>(
     if (unique.size !== byId.size) fail(key, 'Missing related row');
     return relation.mode === 'many' ? ids.map(id => byId.get(id)) : byId.get(ids[0]);
   }
-  function fetch(id: string, options?: AbortSignal | { include: readonly Key<F>[]; signal?: AbortSignal }) {
-    if (!options || !('include' in options)) return base.fetch(id, options);
-    const keys = [...new Set(options.include)];
-    const selected = createEntityService({
+  function including<const K extends readonly Key<F>[]>(...include: K): EntityService<Loaded<F, K>> {
+    const keys = [...new Set(include)];
+    return createEntityService({
       provider: {
         async fetchRaw(id, signal) {
           const raw = await read.fetch(id, signal);
           const extra = await Promise.all(keys.map(async key => [key, await expand(key, raw, signal)] as const));
-          return { ...map(raw), ...Object.fromEntries(extra) };
+          return { ...map(raw), ...Object.fromEntries(extra) } as Loaded<F, K>;
         },
       },
       toEntity: value => value,
     });
-    return selected.fetch(id, options.signal);
   }
-  return { subscribe: base.subscribe, fetch } as Selection<F>;
+  function fetch(id: string, options?: AbortSignal | { include: readonly Key<F>[]; signal?: AbortSignal }) {
+    if (!options || !('include' in options)) return base.fetch(id, options);
+    return including(...options.include).fetch(id, options.signal);
+  }
+  return { subscribe: base.subscribe, fetch, including } as Selection<F>;
 }

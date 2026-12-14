@@ -12,6 +12,24 @@ const User = defineEntity('User', {
 
 const raw = { id: 'a', user_name: 'Ada', email_address: 'a@example.com' };
 
+it('exposes an included view as a subscribable service for framework bindings', async () => {
+  const Team = defineEntity('Team', {
+    id: field.string(), lead: field.one(() => User).from('lead_id'),
+  });
+  const service = Team.service({ fetchRaw: async id => ({ id, lead_id: 'a' }) }, {
+    lead: async () => [raw],
+  }).including('lead');
+  const states: unknown[] = [];
+  await new Promise<void>(resolve => {
+    service.subscribe('team', state => {
+      if (state.status === 'success') expectTypeOf(state.data!.lead?.name).toEqualTypeOf<string | undefined>();
+      states.push([state.status, state.data?.lead?.name]);
+      if (state.status !== 'loading') resolve();
+    });
+  });
+  expect(states).toEqual([['loading', undefined], ['success', 'Ada']]);
+});
+
 it('rejects broken links, preserves cancellation and validates raw field paths', async () => {
   const Social = User.extend({ friends: field.many() });
   const provider = { fetchRaw: async () => ({ ...raw, friends: ['b'] }) };

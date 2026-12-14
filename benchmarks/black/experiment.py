@@ -26,7 +26,9 @@ for version, (revision, _) in read("versions.json").items():
         suite = ET.parse("/tmp/upstream.xml").getroot()
         failed = [t.get("name") for t in suite.iter("testcase") if t.find("failure") is not None]
         count = len(suite.findall(".//testcase"))
-        if (result.returncode != int(bool(failed)) or not count or
+        if variant == "clean" and failed:
+            raise RuntimeError(f"Upstream control failed on Black {version}: {failed}")
+        if (result.returncode != int(bool(failed)) or count != 11 or
                 suite.findall(".//error") or suite.findall(".//skipped")):
             raise RuntimeError(result.stdout.decode()[-1800:])
         detected = []

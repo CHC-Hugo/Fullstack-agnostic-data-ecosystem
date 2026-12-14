@@ -33,10 +33,17 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         image_file.unlink(missing_ok=True)
 setup = round(perf_counter() - start, 3)
-data = json.loads(subprocess.check_output([
+command = [
     "docker", "run", "--rm", "--network", "none", "-v", f"{here}:/case:ro",
     "-v", f"{Path('python/fae_behavior.py').resolve()}:/case-reader/fae_behavior.py:ro",
-    "-e", "PYTHONPATH=/case-reader", image, "python", "/case/experiment.py"]))
+    "-e", "PYTHONPATH=/case-reader"]
+execute = [image, "python", "/case/experiment.py"]
+control = subprocess.run([*command, "-v",
+                          f"{here / 'failing-control.py'}:/pilot/24.10.0/clean/tests/test_black.py:ro",
+                          *execute], capture_output=True, text=True, timeout=90)
+if control.returncode != 1 or "Upstream control failed on Black 24.10.0: ['test_code_option_control[0]']" not in control.stderr:
+    raise RuntimeError("Failed to reject the broken upstream control. " + control.stderr[-800:])
+data = json.loads(subprocess.check_output([*command, *execute]))
 data["setupSeconds"] = setup
 print(json.dumps(data["comparisons"], indent=2))
 if any(r["actual"] != r["expected"] for r in data["rows"]):

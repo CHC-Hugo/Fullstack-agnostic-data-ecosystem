@@ -8,6 +8,34 @@ a verified mapping into a temporary directory and starts a new application
 process that consumes the mapping. The final comparison uses the original
 scenario and reference with no runner-side field changes.
 
+## Capture and compare
+
+Run the [two commands in the README](../README.md#roadmap) after building.
+Use [this action list](../examples/behavior/switch-user.actions.json) to
+describe an existing test without writing expectations first. Each step
+selects scalar leaves by dotted identifier path. Select `data` when it
+should be null and `data.id` when a user should be present. Arrays and whole
+objects cannot be captured as leaves. For those cases use a handwritten spec.
+
+Capture starts two fresh processes. Each has 15 seconds to run the actions
+and dispose the adapter. Both observations must agree. A successful capture
+creates a new draft and exits 0. Existing files are protected. Inspect the
+actions, inputs, revision, fixture and proposed expectations before approving.
+The review flag documents a human decision. Enforce review in version control.
+
+Pair comparison uses fresh processes with the same inputs. The adapter is
+responsible for resetting external state and supplying the named fixture.
+The report compares each run with the reviewed specification and the two
+runs with each other. Exit 0 requires all three checks to pass. Exit 1 means
+drift. Exit 2 requires review, including missing observations, adapter crashes
+and unapproved drafts. The replay array contains the command and arguments.
+
+Only run trusted code. Child processes inherit the environment and can access
+local files. Adapter output is suppressed, but inputs and selected fields
+are stored in the draft. Use synthetic fixtures and never select sensitive
+values. The example deliberately excludes email, so it cannot detect email
+renames. Use the full specification below to check those.
+
 ## Verify another application
 
 Run `npm pack -w @fae/verify` in the workspace. Install the resulting tarball

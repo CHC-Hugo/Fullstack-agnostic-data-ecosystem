@@ -1,6 +1,6 @@
 # Verifying a migration with FAE
 
-Proposed work, in dependency order. The first deliverable is a reproducible
+Work in dependency order. The first deliverable is a reproducible
 comparison of two applications using the same actions. A team should be able
 to try it without adopting the FAE SDK or describing every field dependency.
 
@@ -23,7 +23,7 @@ across frameworks as described in [ADR 8](adr/0008-frontend-parity-is-semantic.m
 
 ## Wave 1 — Compare two implementations
 
-- [ ] **1. Capture a draft baseline from an existing test.** Start with the
+- [x] **1. Capture a draft baseline from an existing test.** Start with the
   [external client](../examples/external/app.mjs). A test adapter supplies
   actions and an allowlist of observable fields. Record the results without
   requiring the author to write expectations first. Save a new draft with
@@ -32,13 +32,16 @@ across frameworks as described in [ADR 8](adr/0008-frontend-parity-is-semantic.m
   secret never reaches disk or logs, and that unstable values trigger review.
   Never replace a reviewed baseline.
 
-- [ ] **2. Run a paired comparison.** After 1, drive two isolated application
+- [x] **2. Run a paired comparison.** After 1, drive two isolated application
   processes with identical actions and fresh synthetic fixtures. Report
   differences between runs separately from violations of reviewed expectations.
   Include step, field path, expected and actual values, and a replay command.
   Exercise equal runs, stale user data, and 1,500 vs 15 cents. Two identically
   wrong runs must still fail the reviewed amount check. Missing observations
   or a crashed adapter must block a pass.
+
+Run `npm run verify:migration` after the build for the [paired comparison](behavior-verification.md#capture-and-compare).
+The first implementation supports explicitly selected scalar leaves.
 
 **Exit criterion.** From a clean checkout, reproduce a failure, fix only the
 candidate and rerun successfully without touching the baseline. Record the

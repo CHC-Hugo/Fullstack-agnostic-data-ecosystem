@@ -571,6 +571,24 @@ fullstack-agnostic-data-ecosystem/
 
 ## Roadmap
 
+The [migration roadmap](docs/verification-roadmap.md) tracks seven deliverables.
+After the SDK quick start, capture a draft from the external HTTP client.
+
+```sh
+node packages/verify/fae.mjs baseline capture examples/behavior/switch-user.actions.json examples/external/adapter.mjs draft.json
+```
+
+Review the expected values. Save a copy as `reviewed.json` and change its
+top-level `status` from `draft` to `reviewed` only if the behavior is correct.
+Compare both clients with that same file.
+
+```sh
+node packages/verify/fae.mjs baseline compare reviewed.json examples/external/adapter.mjs examples/behavior/fae.mjs
+```
+
+Use trusted adapters and synthetic inputs. The example checks status, user IDs
+and when data clears. Email addresses are outside its [selected fields](docs/behavior-verification.md#capture-and-compare).
+
 ### First publishable milestone
 
 - [x] `@fae/core` — Entity Service, types, transforms, User example, mock provider

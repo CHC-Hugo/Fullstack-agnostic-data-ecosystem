@@ -534,6 +534,20 @@ fullstack-agnostic-data-ecosystem/
 
 ## 開發路線圖
 
+[遷移驗證路線圖](docs/verification-roadmap.md)列出七項工作與驗收條件。完成快速開始後，可以從獨立的 HTTP 用戶端擷取行為基準草稿。
+
+```sh
+node packages/verify/fae.mjs baseline capture examples/behavior/switch-user.actions.json examples/external/adapter.mjs draft.json
+```
+
+逐步確認預期結果，另存成 `reviewed.json`。確認行為正確後，將最外層的 `status` 從 `draft` 改為 `reviewed`，再用同一份基準比對兩個用戶端。
+
+```sh
+node packages/verify/fae.mjs baseline compare reviewed.json examples/external/adapter.mjs examples/behavior/fae.mjs
+```
+
+請使用可信任的配接器與合成測試資料。範例檢查狀態、使用者 ID 及資料清空時機。電子郵件不在這次的[指定欄位](docs/behavior-verification.md#capture-and-compare)內。
+
 ### 第一個可發布的里程碑
 
 - [x] `@fae/core` 的 Entity Service、型別、轉換、User 範例與模擬資料來源

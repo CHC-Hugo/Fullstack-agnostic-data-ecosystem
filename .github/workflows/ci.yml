@@ -105,6 +105,7 @@ jobs:
           cache-dependency-path: python/requirements.txt
       - run: npm run verify:conformance
       - run: npm run verify:differential
+      - run: npm run verify:properties
       - name: Verify MIT notices in release packages
         run: |
           npm run pack:workspaces

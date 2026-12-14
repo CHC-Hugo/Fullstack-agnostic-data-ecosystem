@@ -59,8 +59,12 @@ function checkObservation(value: unknown, path: (string | number)[], parents: Se
     });
   }
   parents.add(value);
-  for (const key of Object.keys(value)) {
-    path.push(Array.isArray(value) ? Number(key) : key);
+  const keys = Array.isArray(value) ? value.keys() : Object.keys(value);
+  for (const key of keys) {
+    path.push(key);
+    if (!Object.hasOwn(value, key)) throw Object.assign(new Error('Sparse observation array'), {
+      code: 'FAE001', path: jsonPath(path), help: 'Supply an explicit JSON value at the missing index.',
+    });
     checkObservation(Reflect.get(value, key), path, parents);
     path.pop();
   }

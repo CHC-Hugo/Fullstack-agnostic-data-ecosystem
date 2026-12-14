@@ -6,10 +6,12 @@ import { selection } from './selection.js';
 import type { Loaders, Selection } from './selection.js';
 
 export { field } from './fields.js';
+export type { Column, Bounded, Relation, Fields } from './fields.js';
+export type { Loaders, Selection } from './selection.js';
 export type EntityOf<D extends { fields: Fields }> = Values<D['fields']>;
 export type RawOf<D extends { fields: Fields }> = Raw<D['fields']>;
 
-interface EntityAdapter<F extends Fields> {
+export interface EntityAdapter<F extends Fields> {
   service: Selection<F>;
   provider: DataProvider<unknown>;
   repository: ReturnType<typeof documentRepository<Raw<F> & { id: string }>>;
@@ -20,7 +22,7 @@ export function defineEntity<F extends Fields>(name: string, fields: F) {
   return new Definition(name, fields);
 }
 
-class Definition<F extends Fields> {
+export class Definition<F extends Fields> {
   private readonly compiled;
   readonly fields: F;
 

@@ -9,6 +9,11 @@ export class Column<S extends z.ZodType, K extends string = never> {
   }
 }
 
+export class Bounded<S extends z.ZodString | z.ZodNumber> extends Column<S> {
+  min(value: number): Bounded<S> { return new Bounded(this.schema.min(value) as S); }
+  max(value: number): Bounded<S> { return new Bounded(this.schema.max(value) as S); }
+}
+
 export type Fields = Record<string, { schema: z.ZodType; source?: string }>;
 export type Target = { fields: Fields };
 const references = {
@@ -62,12 +67,12 @@ export function compile<F extends Fields>(fields: F) {
 export const field = {
   many: <D extends Target | undefined = undefined>(target?: () => D) => new Relation('many', target),
   one: <D extends Target | undefined = undefined>(target?: () => D) => new Relation('one', target),
-  string: () => new Column(z.string()),
+  string: () => new Bounded(z.string()),
   email: () => new Column(z.email()),
   uuid: () => new Column(z.uuid()),
   datetime: () => new Column(z.iso.datetime({ offset: true })),
-  number: () => new Column(z.number()),
-  integer: () => new Column(z.int()),
+  number: () => new Bounded(z.number()),
+  integer: () => new Bounded(z.int()),
   boolean: () => new Column(z.boolean()),
   enum: <const T extends [string, ...string[]]>(values: T) => new Column(z.enum(values)),
   array: <S extends z.ZodType>(item: Column<S>) => new Column(z.array(item.schema)),

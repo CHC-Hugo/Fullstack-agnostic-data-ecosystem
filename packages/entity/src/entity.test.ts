@@ -12,6 +12,19 @@ const User = defineEntity('User', {
 
 const raw = { id: 'a', user_name: 'Ada', email_address: 'a@example.com' };
 
+it('enforces declared limits and enums before exposing a public profile', async () => {
+  const Profile = defineEntity('Profile', {
+    id: field.string(), name: field.string().min(2).max(20).from('display_name'),
+    level: field.integer().min(0).max(10).default(1),
+    status: field.enum(['active', 'inactive']),
+  });
+  const service = Profile.service({ fetchRaw: async id => ({ id, display_name: id, status: 'active' }) });
+  await expect(service.fetch('x')).rejects.toMatchObject({ code: 'INVALID_RAW_ENTITY', path: '$.display_name' });
+  const profile = await service.fetch('Ada');
+  expectTypeOf(profile.status).toEqualTypeOf<'active' | 'inactive'>();
+  expect(profile.level).toBe(1);
+});
+
 it('pinpoints the invalid field inside a related provider response', async () => {
   const Social = User.extend({ friends: field.many() });
   const users = Social.service({ fetchRaw: async () => ({ ...raw, friends: ['b'] }) }, {

@@ -1,0 +1,483 @@
+{
+  "comparisons": [
+    {
+      "version": "24.10.0",
+      "variant": "clean",
+      "upstreamTests": 11,
+      "failed": [],
+      "upstreamMs": 714.142,
+      "faeMs": 1645.919,
+      "detected": []
+    },
+    {
+      "version": "24.10.0",
+      "variant": "check",
+      "upstreamTests": 11,
+      "failed": [
+        "test_code_option_check_changed",
+        "test_code_option_safe"
+      ],
+      "upstreamMs": 988.252,
+      "faeMs": 2014.473,
+      "detected": [
+        "check"
+      ]
+    },
+    {
+      "version": "24.10.0",
+      "variant": "quotes",
+      "upstreamTests": 11,
+      "failed": [],
+      "upstreamMs": 1103.446,
+      "faeMs": 1550.699,
+      "detected": [
+        "quotes"
+      ]
+    },
+    {
+      "version": "25.1.0",
+      "variant": "clean",
+      "upstreamTests": 11,
+      "failed": [],
+      "upstreamMs": 1337.119,
+      "faeMs": 1193.365,
+      "detected": []
+    },
+    {
+      "version": "25.1.0",
+      "variant": "check",
+      "upstreamTests": 11,
+      "failed": [
+        "test_code_option_check_changed",
+        "test_code_option_safe"
+      ],
+      "upstreamMs": 697.701,
+      "faeMs": 1562.946,
+      "detected": [
+        "check"
+      ]
+    },
+    {
+      "version": "25.1.0",
+      "variant": "quotes",
+      "upstreamTests": 11,
+      "failed": [],
+      "upstreamMs": 743.739,
+      "faeMs": 1116.51,
+      "detected": [
+        "quotes"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-format",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "clean",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 551.559,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-quotes",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "clean",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 450.33,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-check",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "clean",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 328.495,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-unicode",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "clean",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 315.535,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-format",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "check",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 615.542,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-quotes",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "check",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 571.929,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-check",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "check",
+      "expected": "drift",
+      "actual": "drift",
+      "durationMs": 520.86,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-unicode",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "check",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 306.142,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-format",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "quotes",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 311.464,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-quotes",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "quotes",
+      "expected": "drift",
+      "actual": "drift",
+      "durationMs": 301.164,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-check",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "quotes",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 668.009,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-24.10.0",
+      "versions": {
+        "black": "24.10.0",
+        "python": "3.12.16"
+      },
+      "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+      "scenario": "black-unicode",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "quotes",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 270.062,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-format",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "clean",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 354.868,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-quotes",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "clean",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 336.104,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-check",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "clean",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 249.491,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-unicode",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "clean",
+      "expected": "drift",
+      "actual": "drift",
+      "durationMs": 252.902,
+      "approved": true,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-format",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "check",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 435.681,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-quotes",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "check",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 546.128,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-check",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "check",
+      "expected": "drift",
+      "actual": "drift",
+      "durationMs": 266.534,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-unicode",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "check",
+      "expected": "drift",
+      "actual": "drift",
+      "durationMs": 314.603,
+      "approved": true,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-format",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "quotes",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 286.54,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-quotes",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "quotes",
+      "expected": "drift",
+      "actual": "drift",
+      "durationMs": 278.968,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-check",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "quotes",
+      "expected": "pass",
+      "actual": "pass",
+      "durationMs": 297.486,
+      "approved": false,
+      "command": "python benchmarks/black/run.py"
+    },
+    {
+      "stack": "black-25.1.0",
+      "versions": {
+        "black": "25.1.0",
+        "python": "3.12.16"
+      },
+      "revision": "8a737e727ac5ab2f1d4cf5876720ed276dc8dc4b",
+      "scenario": "black-unicode",
+      "version": 1,
+      "seed": "black-cli-v1",
+      "variant": "quotes",
+      "expected": "drift",
+      "actual": "drift",
+      "durationMs": 253.516,
+      "approved": true,
+      "command": "python benchmarks/black/run.py"
+    }
+  ],
+  "setupSeconds": 13.065
+}

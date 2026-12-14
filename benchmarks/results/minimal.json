@@ -1,0 +1,24 @@
+{
+  "status": "reviewed",
+  "adapter": "reference.mjs",
+  "fixture": "black-cli-v1",
+  "revision": "1b2427a2b785cc4aac97c19bb4b9a0de063f9547",
+  "spec": {
+    "version": 1,
+    "scenario": "black-cli",
+    "steps": [
+      {
+        "action": "quotes",
+        "input": [
+          "--skip-string-normalization",
+          "--code",
+          "msg='tea'"
+        ],
+        "expect": {
+          "exit": 0,
+          "stdout": "msg = 'tea'\n"
+        }
+      }
+    ]
+  }
+}

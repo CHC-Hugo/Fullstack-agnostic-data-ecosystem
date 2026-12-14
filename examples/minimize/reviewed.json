@@ -1,0 +1,17 @@
+{
+  "status": "reviewed",
+  "adapter": "examples/minimize/reference.mjs",
+  "revision": "v1",
+  "fixture": "tea",
+  "spec": {
+    "version": 1,
+    "scenario": "cart-total",
+    "steps": [
+      { "action": "read", "expect": { "totalCents": 0 } },
+      { "action": "add", "input": 1500, "expect": { "saved": true } },
+      { "action": "refresh", "expect": { "ready": true } },
+      { "action": "read", "expect": { "totalCents": 1500 } },
+      { "action": "refresh", "expect": { "ready": true } }
+    ]
+  }
+}

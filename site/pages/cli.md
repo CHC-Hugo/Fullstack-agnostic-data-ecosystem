@@ -9,6 +9,8 @@ node packages/verify/cli.mjs --spec spec.json (--trace trace.json | --adapter tr
 
 node packages/verify/fae.mjs baseline capture actions.json adapter.mjs draft.json
 node packages/verify/fae.mjs baseline compare reviewed.json old.mjs new.mjs
+node packages/verify/fae.mjs baseline minimize reviewed.json old.mjs new.mjs reduced.json [budget]
+node packages/verify/fae.mjs discover targets.json suggested.json [manual.json]
 node packages/verify/fae.mjs migrate plan before.json after.json [consumers.json]
 node packages/verify/fae.mjs verify change evidence.json
 node packages/verify/fae.mjs generate schema.json Model new-directory

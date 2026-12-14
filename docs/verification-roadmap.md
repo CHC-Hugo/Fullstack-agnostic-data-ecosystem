@@ -52,20 +52,25 @@ setup time and number of manual steps. Use this demo to recruit a pilot.
 The following three tasks can proceed independently after wave 1. Keep the
 full scenario suite running while measuring the accuracy of impact analysis.
 
-- [ ] **3. Minimize a failing replay.** Remove groups of actions, reset both
+- [x] **3. Minimize a failing replay.** Remove groups of actions, reset both
   fixtures and rerun. Preserve the failing action identity, diagnostic code
   and field path even when step indexes shift. Produce a standalone example
   and command. On a deterministic padded fixture, deleting any remaining
   single step must lose the original failure. Label budget exhaustion or
   flaky results explicitly and retain the original trace.
 
-- [ ] **4. Discover field dependencies.** Use the TypeScript compiler to
+- [x] **4. Discover field dependencies.** Use the TypeScript compiler to
   trace typed property access, aliases and destructuring to source locations.
   Export suggestions in the current consumer manifest format for review.
   Compare with a hand-labelled fixture set and report false positives,
   misses and unresolved dynamic keys. Verify that changing cents selects
   Order summary and leaves Shipment badge unaffected. Unknown reads must
   trigger review or a full run. Preserve manually declared dependencies.
+
+Run `npm run verify:migration` and `npm run verify:discovery` after building.
+The [migration guide](../site/pages/migration.md) includes both CLI examples.
+Reduction requires replayable fixtures. Discovery covers selected typed
+functions and produces suggestions for review. Keep running the full suite.
 
 - [ ] **5. Publish a portable behavior specification draft.** Start from
   the existing [v1 schema](../packages/verify/behavior.schema.json). Document

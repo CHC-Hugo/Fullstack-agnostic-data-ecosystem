@@ -49,7 +49,7 @@ try {
       args.splice(0, 3, 'scripts/export-schema.mjs');
     } else assert.equal(executable, 'node');
     for (const [i, arg] of args.entries()) {
-      if (['draft.json', 'reviewed.json', 'dist/breaking.json'].includes(arg)) {
+      if (['draft.json', 'reviewed.json', 'dist/breaking.json', 'reduced.json', 'suggested.json'].includes(arg)) {
         args[i] = join(scratch, arg.split('/').pop());
       }
     }
@@ -61,6 +61,14 @@ try {
     }
     const output = run(args, command.includes('stale.json') || args.includes('migrate') ? 1 : 0);
     if (args.includes('compare')) assert.equal(JSON.parse(output).status, 'passed');
+    if (args.includes('minimize')) {
+      const report = JSON.parse(output);
+      assert.deepEqual(report.keptSteps, [2, 4]);
+      const replay = JSON.parse(run(['packages/verify/fae.mjs', ...report.replay.slice(1)], 1));
+      assert.equal(replay.candidate.diagnostics[0].path, '$[1].state.totalCents');
+    }
+    if (args.includes('discover')) assert.deepEqual(JSON.parse(read(join(scratch, 'suggested.json'))),
+      JSON.parse(read('../examples/consumers.json')));
     if (args.includes('migrate')) assert.deepEqual(JSON.parse(output).replay, ['order-total']);
   }
   const files = ['../packages', '../scripts'].flatMap(root =>

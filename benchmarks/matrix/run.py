@@ -1,6 +1,10 @@
 """Collect only verdicts and metadata. Traces stay in memory."""
 import argparse
 import asyncio
+import hashlib
+import os
+import tempfile
+import uuid
 from collections import Counter
 from importlib.metadata import version
 import json
@@ -73,9 +77,26 @@ async def collect(port, api_port=None):
 
 
 asyncio.run(serve(args.dotnet, collect))
+study = None
 if args.pilot:
-    pilot = json.loads(Path("dist/black/results.json").read_text())
-    rows.extend(row for row in pilot["rows"] if row["variant"] == "clean")
+    run_id = uuid.uuid4().hex
+    with tempfile.TemporaryDirectory() as directory:
+        receipt = Path(directory, "sha256")
+        subprocess.run([sys.executable, "benchmarks/black/run.py"], check=True,
+                       env=dict(os.environ, FAE_STUDY_ID=run_id, FAE_STUDY_RECEIPT=str(receipt)))
+        payload = Path("dist/black/results.json").read_bytes()
+        digest = hashlib.sha256(payload).hexdigest()
+        if digest != receipt.read_text():
+            raise RuntimeError("Black results changed during collection")
+    pilot = json.loads(payload)
+    if pilot["revision"] != revision or pilot["runId"] != run_id:
+        raise RuntimeError("Black results belong to a different revision or run")
+    pins = json.loads(Path("benchmarks/black/versions.json").read_text())
+    clean = [row for row in pilot["rows"] if row["variant"] == "clean"]
+    if len(clean) != 8 or any(row["revision"] != pins[row["versions"]["black"]][0] for row in clean):
+        raise RuntimeError("Incomplete or unpinned Black results")
+    rows.extend(clean)
+    study = dict(runId=run_id, sha256=digest)
 keys = {(r["stack"], r["scenario"]) for r in rows}
 assert len(rows) == len(keys)
 counts = Counter(row["actual"] for row in rows)
@@ -83,6 +104,8 @@ totals = {key: counts[key] for key in ("pass", "drift", "review", "skipped", "un
 assert sum(totals.values()) == len(rows)
 unexpected = sum(r["actual"] != r["expected"] for r in rows)
 report = dict(revision=revision, distinct=len(keys), totals=totals, unexpected=unexpected, rows=rows)
+if study:
+    report["study"] = study
 Path("dist").mkdir(exist_ok=True)
 Path("dist/compatibility.json").write_text(json.dumps(report, indent=2) + "\n")
 print(len(rows), "pairs", totals, "unexpected", unexpected)

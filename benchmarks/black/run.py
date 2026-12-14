@@ -6,10 +6,13 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import uuid
 from time import perf_counter
 from urllib.request import urlopen
 
 here = Path("benchmarks/black").resolve()
+revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+run_id = os.environ.get("FAE_STUDY_ID") or uuid.uuid4().hex
 out = Path("dist/black")
 out.mkdir(parents=True, exist_ok=True)
 start = perf_counter()
@@ -53,5 +56,10 @@ with tempfile.TemporaryDirectory() as tmp:
     replay = subprocess.run(["node", "packages/verify/fae.mjs", *report["replay"][1:]], capture_output=True)
     assert replay.returncode == 1 and json.loads(replay.stdout)["candidate"]["diagnostics"][0]["path"] == "$[0].state.stdout"
     shutil.copy(minimal, out / "minimal.json")
-(out / "results.json").write_text(json.dumps(data, indent=2) + "\n")
+data.update(revision=revision, runId=run_id)
+payload = (json.dumps(data, indent=2) + "\n").encode()
+(out / "results.json").write_bytes(payload)
+if receipt := os.environ.get("FAE_STUDY_RECEIPT"):
+    with Path(receipt).open("x") as handle:
+        handle.write(hashlib.sha256(payload).hexdigest())
 print("PASS quote regression reduced to one action. Setup seconds:", setup)

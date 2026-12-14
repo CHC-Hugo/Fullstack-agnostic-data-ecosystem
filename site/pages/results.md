@@ -36,7 +36,6 @@ python -m pip install -r python/requirements.txt
 python benchmarks/matrix/run.py --smoke
 dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
 dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore
-python benchmarks/black/run.py
 python benchmarks/matrix/run.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api --pilot
 ```
 

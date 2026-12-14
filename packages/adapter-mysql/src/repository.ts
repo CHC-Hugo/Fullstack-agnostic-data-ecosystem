@@ -1,11 +1,12 @@
-import type { CoreDataError, UserDataProvider, UserEntityRaw } from '@fae/core';
+import { userAdapter } from '@fae/core/repository';
+import type {
+  UserDataProvider,
+  UserEntityRaw,
+  UserRepository,
+} from '@fae/core';
 import mysql, { type ResultSetHeader } from 'mysql2/promise';
 import { rowToUserEntityRaw } from './row-mapper.js';
-import type { MysqlAdapterConfig, MysqlAdapterHandle, UserRepository, UserRow } from './types.js';
-
-function createNotFoundError(id: string): CoreDataError {
-  return { code: 'USER_NOT_FOUND', message: `User "${id}" not found` };
-}
+import type { MysqlAdapterConfig, MysqlAdapterHandle, UserRow } from './types.js';
 
 function createPool(config: MysqlAdapterConfig) {
   return mysql.createPool({
@@ -27,9 +28,14 @@ function qualifiedTable(config: MysqlAdapterConfig): string {
 /**
  * Create a MySQL {@link UserRepository} with full CRUD.
  * Schema: see `schema/mysql.sql`.
+ *
+ * @param options.pool - Optional pool (for tests); defaults to a real mysql2 pool from config.
  */
-export function createMysqlUserRepository(config: MysqlAdapterConfig): UserRepository {
-  const pool = createPool(config);
+export function createMysqlUserRepository(
+  config: MysqlAdapterConfig,
+  options?: { pool?: Pick<mysql.Pool, 'execute' | 'end'> },
+): UserRepository {
+  const pool = options?.pool ?? createPool(config);
   const table = qualifiedTable(config);
 
   return {
@@ -107,18 +113,13 @@ export function createMysqlUserRepository(config: MysqlAdapterConfig): UserRepos
 /**
  * Create a {@link UserDataProvider} backed by MySQL — plugs directly into {@link CoreDataService}.
  */
-export function createMysqlUserProvider(config: MysqlAdapterConfig): UserDataProvider {
-  const repository = createMysqlUserRepository(config);
+export function createMysqlUserProvider(
+  config: MysqlAdapterConfig,
+  options?: { pool?: Pick<mysql.Pool, 'execute' | 'end'> },
+): UserDataProvider {
+  const repository = createMysqlUserRepository(config, options);
 
-  return {
-    async fetchRawUser(id: string): Promise<UserEntityRaw> {
-      const raw = await repository.findById(id);
-      if (!raw) {
-        throw createNotFoundError(id);
-      }
-      return raw;
-    },
-  };
+  return userAdapter(repository).provider;
 }
 
 /**
@@ -127,19 +128,5 @@ export function createMysqlUserProvider(config: MysqlAdapterConfig): UserDataPro
 export function createMysqlAdapter(config: MysqlAdapterConfig): MysqlAdapterHandle {
   const repository = createMysqlUserRepository(config);
 
-  const provider: UserDataProvider = {
-    async fetchRawUser(id: string): Promise<UserEntityRaw> {
-      const raw = await repository.findById(id);
-      if (!raw) {
-        throw createNotFoundError(id);
-      }
-      return raw;
-    },
-  };
-
-  return {
-    repository,
-    provider,
-    disconnect: () => repository.disconnect(),
-  };
+  return userAdapter(repository);
 }

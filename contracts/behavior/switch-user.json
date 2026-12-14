@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "scenario": "switch-user",
+  "steps": [
+    { "action": "select", "input": "A", "expect": { "status": "loading", "data": null } },
+    { "action": "settle", "expect": { "status": "success", "data": { "id": "A", "email": "a@example.com" } } },
+    { "action": "select", "input": "B", "expect": { "status": "loading", "data": null } },
+    { "action": "settle", "expect": { "status": "success", "data": { "id": "B", "email": "b@example.com" } } },
+    { "action": "clear", "expect": { "status": "idle", "data": null } }
+  ],
+  "aliases": [{ "parent": ["data"], "from": "email_address", "to": "email" }]
+}

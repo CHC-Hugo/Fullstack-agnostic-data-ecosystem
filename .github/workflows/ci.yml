@@ -9,6 +9,16 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: fae_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -20,3 +30,35 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - run: npm run check:size
+      - run: npm run contract:check
+      - run: npm run verify:behavior
+      - run: npm test
+        env:
+          FAE_TEST_POSTGRES_URL: postgres://postgres:fae_ci@127.0.0.1:5432/postgres
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: python/requirements.txt
+      - run: python -m pip install -r python/requirements.txt
+      - run: python python/verify.py
+      - run: python python/verify_mcp.py
+
+      - name: Check Svelte interactions and Next.js and Nuxt hydration
+        working-directory: examples/web
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NUXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npm run verify
+
+      - name: Verify Entity Service bindings with Angular 17
+        run: |
+          npm pkg set "devDependencies.@angular/core=17.3.12" -w @fae/angular
+          npm install --save-dev --save-exact --no-audit --no-fund @angular/core@17.3.12 @angular/compiler@17.3.12 @angular/common@17.3.12 @angular/platform-browser@17.3.12 @angular/platform-browser-dynamic@17.3.12 zone.js@0.14.10
+          npm run typecheck -w @fae/angular
+          npm test -- use-fae-entity

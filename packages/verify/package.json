@@ -1,0 +1,16 @@
+{
+  "name": "@fae/verify",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "fae-verify": "./cli.mjs" },
+  "exports": {
+    ".": "./index.mjs",
+    "./diagnostics": "./diagnostics.mjs",
+    "./spec": "./spec.mjs",
+    "./schema": "./schema.mjs",
+    "./repair": "./repair.mjs"
+  },
+  "files": ["*.mjs", "behavior.schema.json"],
+  "engines": { "node": ">=22.13" },
+  "dependencies": { "jsonc-parser": "^3.3.1", "zod": "^4.6.7" }
+}

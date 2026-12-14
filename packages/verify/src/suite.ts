@@ -4,9 +4,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { z } from 'zod';
-import { describeError, sourceDocument } from './diagnostics.js';
-import { parseSpec } from './spec.js';
-import { verifyFile } from './stream.js';
+import { describeError } from './diagnostics.js';
+import { readScenario, verifyFile } from './stream.js';
 
 const name = z.string().min(1);
 const manifest = z.array(z.strictObject({
@@ -56,10 +55,7 @@ export async function verifySuite(input: unknown, file: string, cacheDir?: strin
         checks.push({ id, status: 'passed', reused: true });
         continue;
       }
-      const parsed = await readFile(spec, 'utf8').then(text => {
-        const doc = sourceDocument(text, spec);
-        return parseSpec(doc.data, doc);
-      });
+      const parsed = await readScenario(spec);
       const result = await verifyFile(parsed, trace, baseline, 64, { offset: 0, limit: 20 });
       if (cacheDir && marker && key && result.passed) {
         if (key !== await keyForInputs()) throw new Error('Inputs changed during verification');

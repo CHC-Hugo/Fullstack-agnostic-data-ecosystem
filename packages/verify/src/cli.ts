@@ -23,18 +23,19 @@ async function run(): ReturnType<typeof import('./stream.js').verifyFile> {
   if (!values.spec || Boolean(values.trace) === Boolean(values.adapter)) {
     throw new Error('Usage: fae-verify --spec scenario.json (--trace states.json | --adapter trusted.mjs) [--baseline previous.json] [--record new.json] [--json]');
   }
-  const spec = await load(values.spec).then(doc => parseSpec(doc.data, doc));
   if (values.offset !== undefined && values.limit === undefined) throw new Error('--offset requires --limit');
   if (values.stream || values['batch-size'] !== undefined || values.limit !== undefined) {
     if (!values.trace || values.record || values.mapping || values.repair) {
       throw new Error('Use --stream with a recorded trace and no transformations.');
     }
-    const { verifyFile } = await import('./stream.js');
+    const { verifyFile, readScenario } = await import('./stream.js');
+    const spec = await readScenario(values.spec);
     const page = values.limit === undefined ? undefined : {
       limit: Number(values.limit), offset: Number(values.offset ?? 0),
     };
     return verifyFile(spec, values.trace, values.baseline, Number(values['batch-size'] ?? 64), page);
   }
+  const spec = await load(values.spec).then(doc => parseSpec(doc.data, doc));
   const source = values.trace ? await load(values.trace) : undefined;
   if (values.repair && values.mapping) throw new Error('Choose either --repair or --mapping');
   const original = source ? source.data : await capture(spec, await import(pathToFileURL(values.adapter!).href));

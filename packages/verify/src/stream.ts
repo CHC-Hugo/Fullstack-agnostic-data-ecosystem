@@ -1,7 +1,38 @@
 import { createReadStream } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { visit } from 'jsonc-parser';
 import { sourceDocument, type Diagnostic, type Keys } from './diagnostics.js';
 import { evaluate } from './engine.js';
-import type { Spec } from './spec.js';
+import { parseSpec, type Spec } from './spec.js';
+
+// Avoid retaining a source tree for successful rows. Fall back to the canonical
+// reader for detailed errors and build the location index only on demand.
+function compactSource(text: string, file: string) {
+  const scopes: Set<string>[] = [];
+  let invalid = false;
+  visit(text, {
+    onObjectBegin() { scopes.push(new Set()); },
+    onObjectEnd() { scopes.pop(); },
+    onObjectProperty(key) {
+      const names = scopes.at(-1);
+      if (!names || key === '__proto__' || names.has(key)) invalid = true;
+      else names.add(key);
+    },
+    onLiteralValue(value) { if (typeof value === 'number' && !Number.isFinite(value)) invalid = true; },
+    onError() { invalid = true; },
+  }, { disallowComments: true });
+  if (invalid) return sourceDocument(text, file);
+  let source: ReturnType<typeof sourceDocument> | undefined;
+  return { data: JSON.parse(text), file, location(keys: Keys) {
+    source ??= sourceDocument(text, file);
+    return source.location(keys);
+  } };
+}
+
+export async function readScenario(file: string) {
+  const doc = compactSource(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await readFile(file)), file);
+  return parseSpec(doc.data, doc);
+}
 
 async function* chunks(file: string) {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -65,7 +96,7 @@ function observation(text: string, file: string, index: number, line: number, co
     line: line + p.line - 1, column: p.column + (p.line === 1 ? column - 1 : 0),
   });
   try {
-    const doc = sourceDocument(text, file);
+    const doc = compactSource(text, file);
     return { data: doc.data, location(keys: Keys) {
       const loc = doc.location(keys.slice(1));
       if (!('line' in loc) || !loc.line) return { file };

@@ -31,6 +31,8 @@ try {
       const invalid = await probe({ [key]: raw.replace('"value":0', '"value":0,"extra":[1e999]') });
       assert.equal(invalid.exit, 2, script + ' overflow in ' + key);
       assert.equal(invalid.diagnostics[0].code, 'FAE001');
+      assert.equal(invalid.diagnostics[0].reason, 'non-finite');
+      assert.equal(invalid.diagnostics[0].suggestion.kind, 'check-number-range');
       const duplicate = await probe({ [key]: raw.replace('"value":0', '"value":1,\n"\\u0076alue":0') });
       assert.equal(duplicate.exit, 2, script + ' duplicate in ' + key);
       const issue = duplicate.diagnostics[0];
@@ -45,6 +47,14 @@ try {
       bin === process.execPath ? ['--record', record] : []);
     assert.equal(signed.exit, 1);
     assert.match(signed.diagnostics[0].actual, /^-0(?:\.0)?$/);
+    assert.equal(signed.diagnostics[0].reason, 'signed-zero');
+    assert.equal(signed.diagnostics[0].suggestion.kind, 'check-number-normalization');
+    assert.match(signed.diagnostics[0].help, /negative zero/i);
+    const human = spawnSync(bin, [...options, script, '--spec', join(dir, 'spec.json'),
+      '--trace', join(dir, 'trace.json')], { encoding: 'utf8' });
+    assert.equal(human.status, 1);
+    assert.match(human.stderr, /Signed zero mismatch/);
+    assert.match(human.stderr, /\^\^/);
     if (bin === process.execPath) assert.ok(Object.is(JSON.parse(await readFile(record, 'utf8'))[0].state.value, -0));
     for (const fixture of cases) {
       const args = [...options, script, '--json'];

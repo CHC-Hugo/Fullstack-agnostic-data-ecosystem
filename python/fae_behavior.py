@@ -29,13 +29,18 @@ def _number(value):
     return type(value) in (float, int)
 
 
-def _json(value):
+def _json(value, path="$"):
     if isinstance(value, dict):
-        return all(isinstance(k, str) and k != "__proto__" and _json(v) for k, v in value.items())
+        return all(isinstance(k, str) and k != "__proto__" and _json(v, path + _key(k)) for k, v in value.items())
     if isinstance(value, list):
-        return all(_json(v) for v in value)
+        return all(_json(v, f"{path}[{i}]") for i, v in enumerate(value))
     if _number(value):
-        return math.isfinite(value)
+        if not math.isfinite(value):
+            issue = Review("Number outside the finite binary64 range", path)
+            issue.details = dict(reason="non-finite", suggestion={"kind": "check-number-range"},
+                                 help="Use a finite number or encode an exact identifier as a string.")
+            raise issue
+        return True
     return value is None or isinstance(value, (str, bool))
 
 
@@ -116,12 +121,29 @@ def _run(spec, trace, reference=None):
         action = steps[i]["action"] if i < len(steps) else _MISSING
 
         def emit(path, expected, actual, code="FAE202"):
+            reason, kind = "value-mismatch", "check-mapper"
+            help_text = "Check the mapper, units and stale state at this step."
+            if code == "FAE201":
+                reason, kind = "action-order", "check-action-order"
+                help_text = "Record actions in scenario order."
+            elif (_number(expected) and _number(actual) and expected == actual == 0
+                  and not _SENSITIVE.search(path)):
+                reason, kind = "signed-zero", "check-number-normalization"
+                help_text = "Check whether rounding or serialization changed negative zero."
+            elif actual is _MISSING:
+                reason, kind = "missing-field", "restore-field"
+                help_text = "Restore the missing field in the response mapper."
+            elif expected is _MISSING:
+                reason, kind = "extra-field", "check-projection"
+                help_text = "Review the new field against the approved projection."
+            elif path.endswith(".data") and expected is None:
+                reason, kind = "unexpected-data", "clear-previous-result"
+                help_text = "Clear the previous result before exposing a new selection."
             diagnostics.append({
                 "code": code, "path": path, "step": i + 1,
                 "action": "end" if action is _MISSING else action,
                 "expected": _show(expected, path), "actual": _show(actual, path),
-                "help": ("Record actions in scenario order." if code == "FAE201"
-                         else "Check the mapper, units and stale state at this step."),
+                "help": help_text, "reason": reason, "suggestion": {"kind": kind},
             })
 
         if action != row["action"]:
@@ -164,6 +186,7 @@ def _duplicate(text, file):
             if name in scopes[-1]:
                 issue = Review("Duplicate JSON key")
                 issue.details = dict(file=str(file), **position(match.start()),
+                                     reason="duplicate-key", suggestion={"kind": "disambiguate-keys"},
                                      first=position(scopes[-1][name]),
                                      help="Remove the duplicate key or assign distinct names before verification.")
                 raise issue
@@ -214,8 +237,15 @@ def main():
             if "first" in d:
                 print(f"  --> {d['file']}:{d['line']}:{d['column']}\n"
                       f"   = first occurrence at {d['first']['line']}:{d['first']['column']}", file=sys.stderr)
-            detail = d.get("message") or f"expected {d['expected']}, got {d['actual']}"
-            print(f"error[{d['code']}] {d['path']}: {detail}\n  help: {d['help']}", file=sys.stderr)
+            detail = d.get("message") or ("Signed zero mismatch" if d.get("reason") == "signed-zero"
+                                          else "Behavior differs from " + report["scenario"])
+            print(f"error[{d['code']}]: {detail}", file=sys.stderr)
+            if "step" in d:
+                print(f"   = step {d['step']}: {d['action']}", file=sys.stderr)
+            print(f"   | {d['path']}\n   | {'^' * len(d['path'])}", file=sys.stderr)
+            if "expected" in d:
+                print(f"   = expected: {d['expected']}\n   = actual: {d['actual']}", file=sys.stderr)
+            print(f"   = help: {d['help']}", file=sys.stderr)
     return exit_code
 
 

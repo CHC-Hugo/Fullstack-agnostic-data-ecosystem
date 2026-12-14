@@ -28,6 +28,7 @@ describe('trace verification', () => {
     expect(result.passed).toBe(false);
     expect(result.diagnostics).toEqual([{
       code: 'FAE202', message: 'Behavior differs from switch-user', step: 3, action: 'select',
+      reason: 'unexpected-data', suggestion: { kind: 'clear-previous-result' },
       path: '$[2].state.data', file: 'stale.json', line: 4, column: 50, anchor: '$[2].state.data',
       expected: 'null', actual: 'object', help: 'Clear the previous result before exposing a new selection.',
     }]);

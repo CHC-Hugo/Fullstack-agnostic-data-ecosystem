@@ -15,6 +15,8 @@ export interface Diagnostic {
   line?: number;
   column?: number;
   first?: { line: number; column: number };
+  reason?: string;
+  suggestion?: { kind: string };
   anchor?: string;
   step?: number;
   action?: string;
@@ -53,6 +55,7 @@ export function sourceDocument(text: string, file: string) {
     if (node.type === 'number' && !Number.isFinite(node.value)) {
       throw Object.assign(new Error('Number outside the finite binary64 range'), {
         code: 'FAE001', file, path: jsonPath(keys), ...position(text, node.offset),
+        reason: 'non-finite', suggestion: { kind: 'check-number-range' },
         help: 'Use a finite number or encode an exact identifier as a string.',
       });
     }
@@ -64,6 +67,7 @@ export function sourceDocument(text: string, file: string) {
         if (offset !== undefined) {
           throw Object.assign(new Error('Duplicate JSON key'), {
             code: 'FAE001', file, path: jsonPath([...keys, key.value]),
+            reason: 'duplicate-key', suggestion: { kind: 'disambiguate-keys' },
             ...position(text, key.offset), first: position(text, offset),
             help: 'Remove the duplicate key or assign distinct names before verification.',
           });
@@ -99,7 +103,8 @@ export function sourceDocument(text: string, file: string) {
 export function describeError(cause: unknown, fallback: Partial<Diagnostic> = {}): Diagnostic {
   const error = (cause ?? {}) as Partial<Diagnostic>;
   const { code, message, path, expected, actual, help, file, line, column, anchor } = error;
-  const details = { path, expected, actual, help, file, line, column, anchor, first: error.first };
+  const details = { path, expected, actual, help, file, line, column, anchor, first: error.first,
+    reason: error.reason, suggestion: error.suggestion };
   return {
     code: code || 'FAE001', message: message || String(cause),
     ...fallback,

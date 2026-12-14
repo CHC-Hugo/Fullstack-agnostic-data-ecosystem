@@ -15,7 +15,7 @@ def verdict(case):
     try:
         kwargs = {"baseline": case["reference"]} if case["exact"] else {}
         report = verify(case["spec"], case["trace"], **kwargs)
-        return [0 if report["passed"] else 1, [[d["code"], d["step"], d["path"]] for d in report["diagnostics"]]]
+        return [0 if report["passed"] else 1, [[d["code"], d["step"], d["path"], d["reason"], d["suggestion"]["kind"]] for d in report["diagnostics"]]]
     except Review as e:
         return [2, [[e.code]]]
 print(json.dumps([verdict(case) for case in json.load(sys.stdin)]))
@@ -25,7 +25,7 @@ const expected = JSON.parse(python.stdout);
 function verdict({ spec, trace, reference, exact }) {
   try {
     const result = exact ? diff(spec, reference, trace) : verify(spec, trace);
-    return [result.passed ? 0 : 1, result.diagnostics.map(d => [d.code, d.step, d.path])];
+    return [result.passed ? 0 : 1, result.diagnostics.map(d => [d.code, d.step, d.path, d.reason, d.suggestion.kind])];
   } catch (error) {
     if (!['FAE001', 'FAE002'].includes(error.code)) throw error;
     return [2, [[error.code]]];

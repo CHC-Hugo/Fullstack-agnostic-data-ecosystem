@@ -10,12 +10,13 @@ export interface Observation { action: string; state: unknown }
 type Emit = (keys: Keys, expected: unknown, actual: unknown) => void;
 
 const object = (x: unknown): x is Record<string, unknown> => x !== null && typeof x === 'object' && !Array.isArray(x);
+const sensitive = (keys: Keys) => keys.some(key => /password|token|secret|authorization|cookie|email|api[_-]?key/i.test(String(key)));
 function show(value: unknown, keys: Keys) {
   if (value === undefined) return 'missing';
   if (value === null) return 'null';
   if (Array.isArray(value)) return `array (length ${value.length})`;
   if (object(value)) return 'object';
-  if (keys.some(key => /password|token|secret|authorization|cookie|email|api[_-]?key/i.test(String(key)))) {
+  if (sensitive(keys)) {
     return typeof value + ' (redacted)';
   }
   return Object.is(value, -0) ? '-0' : JSON.stringify(value)?.slice(0, 120);
@@ -40,9 +41,8 @@ function compare(expected: unknown, actual: unknown, keys: Keys, emit: Emit, exa
 }
 
 function advice(key: string | number | undefined, expected: unknown, actual: unknown) {
-  if (key === 'data' && expected === null) return 'Clear the previous result before exposing a new selection.';
-  if (key === 'action') return 'Record exactly one observation per action, in specification order.';
   if (actual === undefined) return `Expose ${key} in the response mapper or restore the missing producer field.`;
+  if (key === 'data' && expected === null) return 'Clear the previous result before exposing a new selection.';
   if (key === 'status') return 'Check subscription order and state transitions for the selected id.';
   return 'Check the producer and mapper for this step. Verify units and stale request handling.';
 }
@@ -93,12 +93,24 @@ export function verify(spec: unknown, trace: unknown, { source, exact = false }:
   for (let index = 0; index < Math.max(steps.length, trace.length); index++) {
     const step = steps[index], row = trace[index];
     const emit: Emit = (keys, wanted, got) => {
+      const action = keys[0] === 'action';
+      const signed = wanted === 0 && got === 0 && !sensitive(keys);
+      const [reason, kind] = action ? ['action-order', 'check-action-order']
+        : signed ? ['signed-zero', 'check-number-normalization']
+        : got === undefined ? ['missing-field', 'restore-field']
+        : wanted === undefined ? ['extra-field', 'check-projection']
+        : keys.at(-1) === 'data' && wanted === null ? ['unexpected-data', 'clear-previous-result']
+        : ['value-mismatch', 'check-mapper'];
       diagnostics.push({
-        code: keys[0] === 'action' ? 'FAE201' : 'FAE202',
-        message: 'Behavior differs from ' + scenario,
+        code: action ? 'FAE201' : 'FAE202', reason, suggestion: { kind },
+        message: signed ? 'Signed zero mismatch' : 'Behavior differs from ' + scenario,
         step: index + 1, action: step?.action ?? 'end',
         path: jsonPath([index, ...keys]), ...source?.location([index, ...keys]),
-        expected: show(wanted, keys), actual: show(got, keys), help: advice(keys.at(-1), wanted, got),
+        expected: show(wanted, keys), actual: show(got, keys),
+        help: signed ? 'Check whether rounding or serialization changed negative zero.'
+          : reason === 'extra-field' ? 'Review the new field against the approved projection.'
+          : action ? 'Record exactly one observation per action, in specification order.'
+          : advice(keys.at(-1), wanted, got),
       });
     };
     if (!step || step.action !== row.action) {

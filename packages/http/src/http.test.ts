@@ -49,11 +49,14 @@ it('distinguishes transport failure, timeout and caller cancellation', async () 
 });
 
 it('retains a remote diagnostic without copying the error body into the message', async () => {
-  const diagnostic = { path: '$.id', expected: 'string', actual: 'number', help: 'Return id as string' };
+  const details = { path: '$.id', expected: 'string', actual: 'number', help: 'Return id as string' };
+  const diagnostic = { code: 'FAE110', ...details };
   await withUsers((_, res) => {
     res.writeHead(422).end(JSON.stringify({ code: 'INVALID_USER_RAW', message: 'private data', diagnostic }));
   }, async users => {
-    await expect(users.fetch('1')).rejects.toEqual({ code: 'INVALID_USER_RAW', message: 'HTTP 422', status: 422, ...diagnostic });
+    await expect(users.fetch('1')).rejects.toEqual({
+      code: 'INVALID_USER_RAW', message: 'HTTP 422', status: 422, diagnosticCode: 'FAE110', ...details,
+    });
   });
 });
 

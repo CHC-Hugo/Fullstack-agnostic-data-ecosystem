@@ -14,6 +14,10 @@ function httpError(status: number, body: unknown) {
   const code = typeof data?.code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(data.code)
     ? data.code : 'HTTP_' + status;
   const details: Record<string, string> = {};
+  const diagnosticCode = data?.diagnostic?.code;
+  if (typeof diagnosticCode === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(diagnosticCode)) {
+    details.diagnosticCode = diagnosticCode;
+  }
   for (const key of ['path', 'expected', 'actual', 'help']) {
     const value = data?.diagnostic?.[key];
     if (typeof value === 'string') details[key] = value.slice(0, 512);

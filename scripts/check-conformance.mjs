@@ -31,6 +31,14 @@ try {
       const invalid = await probe({ [key]: raw.replace('"value":0', '"value":0,"extra":[1e999]') });
       assert.equal(invalid.exit, 2, script + ' overflow in ' + key);
       assert.equal(invalid.diagnostics[0].code, 'FAE001');
+      const duplicate = await probe({ [key]: raw.replace('"value":0', '"value":1,\n"\\u0076alue":0') });
+      assert.equal(duplicate.exit, 2, script + ' duplicate in ' + key);
+      const issue = duplicate.diagnostics[0];
+      assert.equal(issue.code, 'FAE001');
+      assert.equal(issue.line, 2);
+      assert.equal(issue.column, 1);
+      assert.equal(issue.first.line, 1);
+      assert.equal(issue.first.column, raw.indexOf('"value"') + 1);
     }
     for (const fixture of cases) {
       const args = [...options, script, '--json'];

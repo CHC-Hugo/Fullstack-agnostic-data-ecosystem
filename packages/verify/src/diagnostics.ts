@@ -14,6 +14,7 @@ export interface Diagnostic {
   file?: string;
   line?: number;
   column?: number;
+  first?: { line: number; column: number };
   anchor?: string;
   step?: number;
   action?: string;
@@ -56,8 +57,18 @@ export function sourceDocument(text: string, file: string) {
       });
     }
     if (node.type === 'object') {
+      const seen = new Map<string, number>();
       for (const property of node.children ?? []) {
         const [key, value] = property.children!;
+        const offset = seen.get(key.value);
+        if (offset !== undefined) {
+          throw Object.assign(new Error('Duplicate JSON key'), {
+            code: 'FAE001', file, path: jsonPath([...keys, key.value]),
+            ...position(text, key.offset), first: position(text, offset),
+            help: 'Remove the duplicate key or assign distinct names before verification.',
+          });
+        }
+        seen.set(key.value, key.offset);
         inspect(value, [...keys, key.value]);
       }
     } else if (node.type === 'array') {
@@ -88,7 +99,7 @@ export function sourceDocument(text: string, file: string) {
 export function describeError(cause: unknown, fallback: Partial<Diagnostic> = {}): Diagnostic {
   const error = (cause ?? {}) as Partial<Diagnostic>;
   const { code, message, path, expected, actual, help, file, line, column, anchor } = error;
-  const details = { path, expected, actual, help, file, line, column, anchor };
+  const details = { path, expected, actual, help, file, line, column, anchor, first: error.first };
   return {
     code: code || 'FAE001', message: message || String(cause),
     ...fallback,
@@ -101,6 +112,7 @@ export function render(d: Diagnostic) {
   const location = [d.file, d.line, d.column].filter(Boolean).join(':');
   const result = [`error[${d.code}]: ${d.message}`];
   if (location) result.push('  --> ' + location);
+  if (d.first) result.push('   = first occurrence at ' + d.first.line + ':' + d.first.column);
   if (d.step !== undefined) result.push(`   = step ${d.step}: ${d.action}`);
   if (d.path) {
     const start = Math.max(d.path.lastIndexOf('.'), d.path.lastIndexOf('[')) + 1;

@@ -145,12 +145,45 @@ def verify(spec, trace, *, baseline=_MISSING):
     return _run(spec, trace, baseline)
 
 
+def _duplicate(text, file):
+    # Only rescan invalid input. Quoted strings can contain escaped keys and braces.
+    scopes = []
+    def position(offset):
+        prefix = text[:offset]
+        return dict(line=prefix.count("\n") + 1,
+                    column=len(prefix.rsplit("\n", 1)[-1].encode("utf-16-le")) // 2 + 1)
+
+    for match in re.finditer(r'"(?:[^"\\]|\\.)*"\s*:?|[{}]', text):
+        token = match.group()
+        if token == "{":
+            scopes.append({})
+        elif token == "}":
+            scopes.pop()
+        elif token.endswith(":"):
+            name = json.loads(token[:-1])
+            if name in scopes[-1]:
+                issue = Review("Duplicate JSON key")
+                issue.details = dict(file=str(file), **position(match.start()),
+                                     first=position(scopes[-1][name]),
+                                     help="Remove the duplicate key or assign distinct names before verification.")
+                raise issue
+            scopes[-1][name] = match.start()
+    raise Review("Duplicate JSON key")
+
+
 def _load(file):
     # Retain the sign of JSON -0 as in the JavaScript reader.
     def integer(token):
         return int(token) if token != "-0" and len(token) < 16 else float(token)
 
-    return json.loads(Path(file).read_text(encoding="utf-8"), parse_int=integer)
+    text = Path(file).read_text(encoding="utf-8")
+    def unique(pairs):
+        values = dict(pairs)
+        if len(values) != len(pairs):
+            _duplicate(text, file)
+        return values
+
+    return json.loads(text, parse_int=integer, object_pairs_hook=unique)
 
 
 def main():
@@ -169,6 +202,7 @@ def main():
         report = {"passed": False, "diagnostics": [{
             "code": issue.code, "message": str(issue), "path": issue.path,
             "help": "Check input files, v1 syntax and observation coverage.",
+            **getattr(issue, "details", {}),
         }]}
         exit_code = 2
     if args.json:
@@ -177,6 +211,9 @@ def main():
         print(f"PASS {report['scenario']} ({report['steps']} steps)")
     else:
         for d in report["diagnostics"]:
+            if "first" in d:
+                print(f"  --> {d['file']}:{d['line']}:{d['column']}\n"
+                      f"   = first occurrence at {d['first']['line']}:{d['first']['column']}", file=sys.stderr)
             detail = d.get("message") or f"expected {d['expected']}, got {d['actual']}"
             print(f"error[{d['code']}] {d['path']}: {detail}\n  help: {d['help']}", file=sys.stderr)
     return exit_code

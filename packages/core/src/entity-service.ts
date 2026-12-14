@@ -1,15 +1,26 @@
-import { normalizeError } from './errors.js';
+import { createError, normalizeError } from './errors.js';
 import type { AsyncState, DataProvider, DataSubscriber, Unsubscribe } from './types.js';
 
 /** Framework-agnostic service for fetching and subscribing to a single entity type by id. */
 export interface EntityService<T> {
-  fetch(id: string): Promise<T>;
+  fetch(id: string, signal?: AbortSignal): Promise<T>;
   subscribe(id: string, subscriber: DataSubscriber<T>): Unsubscribe;
 }
 
 export interface CreateEntityServiceOptions<T, TRaw> {
   toEntity: (raw: TRaw) => T;
   provider: DataProvider<TRaw>;
+}
+
+export interface ContractEntityServiceOptions<T, TRaw> {
+  contract: {
+    safeParseAsync(input: unknown): Promise<
+      | { success: true; data: TRaw }
+      | { success: false; error: { issues: Array<{ path: PropertyKey[]; message: string }> } }
+    >;
+  };
+  provider: DataProvider<unknown>;
+  toEntity: (raw: TRaw) => T;
 }
 
 /**
@@ -19,29 +30,48 @@ export interface CreateEntityServiceOptions<T, TRaw> {
  * - **Subscribe API**: `subscribe(id, cb)` for Vue ref / React Hook / Angular Signal bridges.
  */
 export function createEntityService<T, TRaw>(
+  options: ContractEntityServiceOptions<T, TRaw>,
+): EntityService<T>;
+export function createEntityService<T, TRaw>(
   options: CreateEntityServiceOptions<T, TRaw>,
+): EntityService<T>;
+export function createEntityService<T, TRaw>(
+  options: ContractEntityServiceOptions<T, TRaw> | CreateEntityServiceOptions<T, TRaw>,
 ): EntityService<T> {
-  const { toEntity, provider } = options;
-
-  async function fetch(id: string): Promise<T> {
+  async function fetch(id: string, signal?: AbortSignal): Promise<T> {
     try {
-      const raw = await provider.fetchRaw(id);
-      return toEntity(raw);
+      signal?.throwIfAborted();
+      if (!('contract' in options)) {
+        const raw = await options.provider.fetchRaw(id, signal);
+        signal?.throwIfAborted();
+        return options.toEntity(raw);
+      }
+      const raw = await options.provider.fetchRaw(id, signal);
+      signal?.throwIfAborted();
+      const result = await options.contract.safeParseAsync(raw);
+      signal?.throwIfAborted();
+      if (!result.success) {
+        const issue = result.error.issues[0];
+        const path = issue.path.join('.') || '$';
+        throw createError('INVALID_RAW_ENTITY', `${path}: ${issue.message}`);
+      }
+      return options.toEntity(result.data);
     } catch (err) {
+      if (signal?.aborted) throw createError('ABORTED', 'Request aborted');
       throw normalizeError(err);
     }
   }
 
   function subscribe(id: string, subscriber: DataSubscriber<T>): Unsubscribe {
-    let cancelled = false;
+    const controller = new AbortController();
 
     const emit = (state: AsyncState<T>) => {
-      if (!cancelled) subscriber(state);
+      if (!controller.signal.aborted) subscriber(state);
     };
 
     emit({ status: 'loading', data: null, error: null });
 
-    fetch(id)
+    fetch(id, controller.signal)
       .then((data) => {
         emit({ status: 'success', data, error: null });
       })
@@ -53,9 +83,7 @@ export function createEntityService<T, TRaw>(
         });
       });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }
 
   return { fetch, subscribe };

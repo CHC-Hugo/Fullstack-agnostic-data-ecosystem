@@ -17,9 +17,11 @@ export type {
 
 export type {
   CreateEntityServiceOptions,
+  ContractEntityServiceOptions,
   EntityService,
 } from './entity-service.js';
 export { createEntityService } from './entity-service.js';
+export { toRawSchema } from './portable-contract.js';
 
 export type { CreateUserEntityServiceOptions } from './user-service.js';
 export { createUserEntityService, defaultUserEntityService } from './user-service.js';

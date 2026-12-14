@@ -1,3 +1,5 @@
+import type { userRawSchema } from './user-contract.js';
+
 /**
  * 統一資料模型 — 所有 Adapter（Vue / React / Angular）皆以此為契約。
  */
@@ -13,11 +15,7 @@ export interface UserEntity {
  * 後端原始 DTO（常見 snake_case 欄位）。
  * 核心層負責將此格式轉換為 {@link UserEntity}。
  */
-export interface UserEntityRaw {
-  id: string;
-  user_name: string;
-  email_address: string;
-}
+export interface UserEntityRaw extends Record<keyof typeof userRawSchema.properties, string> {}
 
 /** 非同步資源的三態，供各框架 Adapter 對齊 UI 狀態 */
 export type AsyncStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -46,12 +44,12 @@ export type Unsubscribe = () => void;
 
 /** 通用原始資料提供者 — 依 id 取得單筆 DTO */
 export interface DataProvider<TRaw> {
-  fetchRaw(id: string): Promise<TRaw>;
+  fetchRaw(id: string, signal?: AbortSignal): Promise<TRaw>;
 }
 
 /** User 專用 provider — 與 {@link DataProvider} 對齊，供既有 adapter 使用 */
 export interface UserDataProvider {
-  fetchRawUser(id: string): Promise<UserEntityRaw>;
+  fetchRawUser(id: string, signal?: AbortSignal): Promise<UserEntityRaw>;
 }
 
 /**

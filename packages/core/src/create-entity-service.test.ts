@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { createEntityService } from './entity-service.js';
 import type { AsyncState, DataProvider } from './types.js';
 
@@ -17,6 +18,39 @@ function toWidget(raw: WidgetRaw): Widget {
 }
 
 describe('createEntityService (custom Entity)', () => {
+  it('rejects a cancelled fetch even if the provider ignores cancellation', async () => {
+    const controller = new AbortController();
+    const service = createEntityService({
+      contract: z.string(),
+      provider: { fetchRaw: async id => id },
+      toEntity: id => id,
+    });
+    const pending = service.fetch('A', controller.signal);
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ code: 'ABORTED' });
+  });
+
+  it('maps parsed data including a default for a missing field', async () => {
+    const orders = createEntityService({
+      contract: z.object({ id: z.string(), shipped: z.boolean().default(false) }),
+      provider: { fetchRaw: async (id): Promise<unknown> => ({ id }) },
+      toEntity: (raw) => ({ orderId: raw.id, shipped: raw.shipped }),
+    });
+    await expect(orders.fetch('a')).resolves.toEqual({ orderId: 'a', shipped: false });
+  });
+
+  it('rejects an invalid nested response before mapping it', async () => {
+    const orders = createEntityService({
+      contract: z.object({ items: z.array(z.object({ cents: z.number() })) }),
+      provider: { fetchRaw: async (): Promise<unknown> => ({ items: [{ cents: '99' }] }) },
+      toEntity: (raw) => raw.items[0].cents / 100,
+    });
+    await expect(orders.fetch('1')).rejects.toMatchObject({
+      code: 'INVALID_RAW_ENTITY',
+      message: expect.stringContaining('items.0.cents'),
+    });
+  });
+
   it('fetch maps Raw Entity to custom Entity via toEntity', async () => {
     const provider: DataProvider<WidgetRaw> = {
       async fetchRaw(id) {

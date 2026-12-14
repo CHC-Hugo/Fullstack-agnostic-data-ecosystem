@@ -2,6 +2,7 @@ import { createEntityService, type EntityService } from './entity-service.js';
 import { createError } from './errors.js';
 import type { UserDataProvider, UserEntity, UserEntityRaw } from './types.js';
 import { toUserEntity } from './utils/transform.js';
+import { parseRawUser } from './user-contract.js';
 
 /** 模擬後端回傳的 in-memory 資料（snake_case） */
 const MOCK_USERS: Record<string, UserEntityRaw> = {
@@ -19,8 +20,8 @@ const MOCK_USERS: Record<string, UserEntityRaw> = {
 
 function createDefaultUserProvider(): UserDataProvider {
   return {
-    async fetchRawUser(id: string): Promise<UserEntityRaw> {
-      await delay(120);
+    async fetchRawUser(id, signal): Promise<UserEntityRaw> {
+      await delay(120, signal);
       const raw = MOCK_USERS[id];
       if (!raw) {
         throw createError('USER_NOT_FOUND', `User "${id}" not found`);
@@ -41,15 +42,27 @@ export function createUserEntityService(
   const provider = options.provider ?? createDefaultUserProvider();
 
   return createEntityService({
-    toEntity: toUserEntity,
+    toEntity(raw) {
+      return toUserEntity(parseRawUser(raw));
+    },
     provider: {
-      fetchRaw: (id) => provider.fetchRawUser(id),
+      fetchRaw: (id, signal) => provider.fetchRawUser(id, signal),
     },
   });
 }
 
 export const defaultUserEntityService = createUserEntityService();
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function delay(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, ms);
+    function abort() {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    }
+    signal?.addEventListener('abort', abort, { once: true });
+  });
 }

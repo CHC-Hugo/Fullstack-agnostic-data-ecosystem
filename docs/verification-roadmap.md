@@ -87,7 +87,7 @@ The [Python reader](../python/fae_behavior.py) can also run on its own.
 
 ## Wave 3 — Validate on independent projects
 
-- [ ] **6. Reproduce a real open-source migration.** Shortlist projects
+- [x] **6. Reproduce a real open-source migration.** Shortlist projects
   during wave 1. Select a maintained multi-module application with a documented
   migration, two buildable revisions, a reusable test dataset and suitable
   redistribution terms. After 2, pilot one workflow without the SDK. Use
@@ -96,7 +96,7 @@ The [Python reader](../python/fae_behavior.py) can also run on its own.
   regression and its minimized replay. Report integration effort, false alarms
   and missed seeded defects separately from genuine upstream findings.
 
-- [ ] **7. Build a compatibility dataset.** Start collecting after 2, then
+- [x] **7. Build a compatibility dataset.** Start collecting after 2, then
   use 5 to validate records and 6 to add independent cases. Begin with
   user switching, missing data, renamed fields, subscription ordering and
   order totals. Record scenario version, stack versions, revision, fixture
@@ -111,3 +111,9 @@ The [Python reader](../python/fae_behavior.py) can also run on its own.
 using the same revisions and injected defects. Publish setup time, runtime,
 detected regressions and false alarms for both. If FAE adds no coverage or
 saves no investigation time, document the gap before expanding the matrix.
+
+The [Black pilot](../site/pages/results.md) caught a seeded quote regression
+outside the selected upstream tests, with longer runtime. Keep upstream tests
+and add focused consumer checks. The [initial dataset](../benchmarks/results/compatibility.json)
+covers 53 distinct pairs. Next, measure investigation time in a second project
+before drawing broader conclusions.

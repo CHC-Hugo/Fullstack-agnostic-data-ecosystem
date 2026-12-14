@@ -9,6 +9,7 @@ export const groups = [
   ['Verify a migration', '驗證遷移', [
     ['migration', 'Compare applications', '比對新舊系統'],
     ['spec', 'Behavior specification v1', '行為規格 v1'],
+    ['results', 'Migration study and dataset', '遷移實驗與相容性資料'],
     ['agents', 'AI agents and MCP', 'AI 助理與 MCP'],
   ]],
   ['Integrate', '整合指南', [

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import ts from 'typescript';
 import { pages } from './navigation.mjs';
 import { errors } from './errors.mjs';
+import '../benchmarks/matrix/check.mjs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const blocks = path => [...read(path).matchAll(/^```(\w+)\n([\s\S]*?)\n```/gm)];

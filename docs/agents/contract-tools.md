@@ -1,6 +1,6 @@
 # Local contract tools for coding agents
 
-Run `npm ci` at the repository root and install `python/requirements.txt` in
+Run `npm ci` and `npm run build -w @fae/verify` at the repository root and install `python/requirements.txt` in
 a virtual environment. Use the following stdio settings in a local MCP client.
 Replace both paths with absolute paths for this checkout. Node must be on PATH.
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { jsonPath } from './diagnostics.mjs';
+import { jsonPath, type Source, type Keys } from './diagnostics.js';
 
 const step = z.strictObject({
   action: z.string().min(1),
@@ -19,7 +19,8 @@ export const behaviorSpec = z.strictObject({
   })).optional(),
 });
 
-export function parseSpec(input, source) {
+export type Spec = z.infer<typeof behaviorSpec>;
+export function parseSpec(input: unknown, source?: Source) {
   const result = behaviorSpec.safeParse(input);
   if (result.success) {
     for (const [index, { expect }] of result.data.steps.entries()) {
@@ -35,7 +36,7 @@ export function parseSpec(input, source) {
   }
   const issue = result.error.issues[0];
   throw Object.assign(new Error(issue.message), {
-    code: 'FAE002', path: jsonPath(issue.path), ...source?.location(issue.path),
+    code: 'FAE002', path: jsonPath(issue.path as Keys), ...source?.location(issue.path as Keys),
     help: 'Use version 1 with a scenario and ordered steps containing action and expect.',
   });
 }

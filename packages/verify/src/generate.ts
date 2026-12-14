@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { parseSchema } from './schema.mjs';
+import { parseSchema, type Schema } from './schema.js';
 
 // Use schema text only as quoted data or a checked identifier, never as source code.
 const reserved = new Set(('abstract assert boolean break byte case catch char class const continue default do double else enum extends false final finally float for goto if implements import instanceof int interface long native new null package private protected public return short static strictfp super switch synchronized this throw throws transient true try void volatile while _ clone finalize getClass hashCode notify notifyAll toString wait').split(' '));
@@ -11,16 +11,16 @@ const primitives = {
   boolean: ['boolean', 'bool', 'bool', 'java.lang.Boolean'],
 };
 
-export function generate(schema, name) {
+export function generate(schema: unknown, name: string) {
   const root = parseSchema(schema);
   if (root.type !== 'object' || !/^[A-Z][A-Za-z0-9_]{0,63}$/.test(name) ||
       ['BaseModel', 'Field', 'System', 'None', 'True', 'False'].includes(name)) {
     throw new Error('Use an object schema and a PascalCase model name');
   }
-  const ts = [], py = [], cs = [], java = [];
+  const ts: string[] = [], py: string[] = [], cs: string[] = [], java: string[] = [];
   let count = 0;
-  function types(node) {
-    if (node.variants) {
+  function types(node: Schema): string[] {
+    if ('variants' in node) {
       const nonNull = node.variants.filter(v => v.type !== 'null');
       if (nonNull.length !== 1 || node.variants.length !== 2) throw new Error('Only nullable unions can be generated');
       const [t, p, c, j] = types(nonNull[0]);
@@ -35,10 +35,10 @@ export function generate(schema, name) {
       record(node, child);
       return [child, child, child, child];
     }
-    if (!Object.hasOwn(primitives, node.type)) throw new Error('Unsupported model type ' + node.type);
+    if (node.type === 'null') throw new Error('Unsupported model type ' + node.type);
     return primitives[node.type];
   }
-  function record(node, model) {
+  function record(node: Extract<Schema, { type: 'object' }>, model: string) {
     const fields = Object.entries(node.properties).map(([key, sub]) => {
       if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || reserved.has(key)) throw new Error('Invalid Java record field ' + key);
       const [t, p, c, j] = types(sub);
@@ -51,7 +51,7 @@ export function generate(schema, name) {
         java: j + ' ' + key,
       };
     });
-    const lines = (language, separator) => fields.map(f => f[language]).join(separator);
+    const lines = (language: keyof typeof fields[number], separator: string) => fields.map(f => f[language]).join(separator);
     ts.push('export interface ' + model + ' {\n' + lines('ts', '\n') + '\n}');
     py.push('class ' + model + '(BaseModel):\n' + (lines('py', '\n') || '    pass'));
     cs.push('public record ' + model + '(\n' + lines('cs', ',\n') + '\n);');
@@ -70,7 +70,7 @@ export function generate(schema, name) {
   };
 }
 
-export async function writeModels(schema, name, dir) {
+export async function writeModels(schema: unknown, name: string, dir: string) {
   const files = generate(schema, name);
   await mkdir(dir);
   for (const [file, text] of Object.entries(files)) {

@@ -16,10 +16,10 @@
     "pack:workspaces": "node scripts/pack-workspaces.mjs",
     "verify:behavior": "node scripts/check-behavior.mjs",
     "test": "vitest run",
-    "check:user": "npm run build -w @fae/core && node examples/check-user.mjs",
+    "check:user": "npm run build -w @fae/core -w @fae/verify && node examples/check-user.mjs",
     "contract:export": "node scripts/export-schema.mjs",
     "contract:diff": "node scripts/diff-schema.mjs",
-    "contract:check": "npm run build -w @fae/core -w @fae/order && npm run contract:export -- examples/order.mjs dist/order.schema.json && npm run contract:diff -- contracts/user.v1.json packages/core/dist/user-raw.schema.json && npm run contract:diff -- contracts/order.v1.json dist/order.schema.json"
+    "contract:check": "npm run build -w @fae/verify -w @fae/core -w @fae/order && npm run contract:export -- examples/order.mjs dist/order.schema.json && npm run contract:diff -- contracts/user.v1.json packages/core/dist/user-raw.schema.json && npm run contract:diff -- contracts/order.v1.json dist/order.schema.json"
   },
   "devDependencies": {
     "@angular/common": "^19.2.25",

@@ -3,16 +3,37 @@
   "license": "MIT",
   "version": "0.1.0",
   "type": "module",
-  "bin": { "fae-verify": "./cli.mjs", "fae": "./fae.mjs" },
-  "exports": {
-    ".": "./index.mjs",
-    "./diagnostics": "./diagnostics.mjs",
-    "./spec": "./spec.mjs",
-    "./schema": "./schema.mjs",
-    "./plan": "./plan.mjs",
-    "./repair": "./repair.mjs"
+  "bin": {
+    "fae-verify": "./cli.mjs",
+    "fae": "./fae.mjs"
   },
-  "files": ["*.mjs", "behavior.schema.json"],
-  "engines": { "node": ">=22.13" },
-  "dependencies": { "jsonc-parser": "^3.3.1", "zod": "^4.6.7" }
+  "exports": {
+    ".": "./dist/index.js",
+    "./diagnostics": "./dist/diagnostics.js",
+    "./spec": "./dist/spec.js",
+    "./schema": "./dist/schema.js",
+    "./plan": "./dist/plan.js",
+    "./repair": "./dist/repair.js"
+  },
+  "files": [
+    "dist",
+    "*.mjs",
+    "behavior.schema.json"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/node": "^22.15.0"
+  }
 }

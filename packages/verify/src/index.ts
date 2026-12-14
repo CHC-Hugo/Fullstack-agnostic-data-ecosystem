@@ -1,20 +1,27 @@
 import { isDeepStrictEqual } from 'node:util';
-import { jsonPath } from './diagnostics.mjs';
-import { parseSpec } from './spec.mjs';
+import { jsonPath, type Keys, type Source, type Diagnostic } from './diagnostics.js';
+import { parseSpec } from './spec.js';
 
-const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
-function show(value, keys) {
+export interface Adapter {
+  perform(action: string, input: unknown): unknown;
+  dispose?(): unknown;
+}
+export interface Observation { action: string; state: unknown }
+type Emit = (keys: Keys, expected: unknown, actual: unknown) => void;
+
+const object = (x: unknown): x is Record<string, unknown> => x !== null && typeof x === 'object' && !Array.isArray(x);
+function show(value: unknown, keys: Keys) {
   if (value === undefined) return 'missing';
   if (value === null) return 'null';
   if (Array.isArray(value)) return `array (length ${value.length})`;
   if (object(value)) return 'object';
-  if (keys.some(key => /password|token|secret|authorization|cookie|email|api[_-]?key/i.test(key))) {
+  if (keys.some(key => /password|token|secret|authorization|cookie|email|api[_-]?key/i.test(String(key)))) {
     return typeof value + ' (redacted)';
   }
   return JSON.stringify(value)?.slice(0, 120);
 }
 
-function compare(expected, actual, keys, emit, exact) {
+function compare(expected: unknown, actual: unknown, keys: Keys, emit: Emit, exact: boolean) {
   if (isDeepStrictEqual(expected, actual)) return;
   if (object(expected) && object(actual)) {
     for (const [key, value] of Object.entries(expected)) {
@@ -32,7 +39,7 @@ function compare(expected, actual, keys, emit, exact) {
   }
 }
 
-function advice(key, expected, actual) {
+function advice(key: string | number | undefined, expected: unknown, actual: unknown) {
   if (key === 'data' && expected === null) return 'Clear the previous result before exposing a new selection.';
   if (key === 'action') return 'Record exactly one observation per action, in specification order.';
   if (actual === undefined) return `Expose ${key} in the response mapper or restore the missing producer field.`;
@@ -41,13 +48,13 @@ function advice(key, expected, actual) {
 }
 
 /** Trace entries are { action, state }. Expected object fields are a subset, arrays are ordered. */
-export function verify(spec, trace, { source, exact = false } = {}) {
+export function verify(spec: unknown, trace: unknown, { source, exact = false }: { source?: Source; exact?: boolean } = {}) {
   const { scenario, steps } = parseSpec(spec);
   if (!Array.isArray(trace)) throw new Error('Expected a JSON array of {action, state} observations');
-  const diagnostics = [];
+  const diagnostics: Diagnostic[] = [];
   for (let index = 0; index < Math.max(steps.length, trace.length); index++) {
     const step = steps[index], row = trace[index];
-    const emit = (keys, wanted, got) => {
+    const emit: Emit = (keys, wanted, got) => {
       diagnostics.push({
         code: keys[0] === 'action' ? 'FAE201' : 'FAE202',
         message: 'Behavior differs from ' + scenario,
@@ -66,16 +73,17 @@ export function verify(spec, trace, { source, exact = false } = {}) {
 }
 
 /** Require a passing reference before treating its entire state as a golden trace. */
-export function diff(spec, baseline, candidate, source) {
+export function diff(input: unknown, baseline: Observation[], candidate: unknown, source?: Source) {
+  const spec = parseSpec(input);
   if (!verify(spec, baseline).passed) throw new Error('Baseline fails its own specification');
   return verify({ ...spec, steps: spec.steps.map((step, i) => ({
     ...step, expect: baseline[i].state,
   })) }, candidate, { source, exact: true });
 }
 
-export async function capture(spec, adapter) {
+export async function capture(spec: unknown, adapter: Adapter) {
   const { steps } = parseSpec(spec);
-  const trace = [];
+  const trace: Observation[] = [];
   try {
     for (const { action, input } of steps) {
       const state = await adapter.perform(action, structuredClone(input));

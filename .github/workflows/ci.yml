@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.14'
       - run: npm ci
-      - run: npm run build -w @fae/core -w @fae/adapter-sqlite -w @fae/order -w @fae/http
+      - run: npm run build -w @fae/core -w @fae/adapter-sqlite -w @fae/order -w @fae/http -w @fae/verify
       - run: python -m pip install -r python/requirements.txt
       - run: dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
       - run: dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore

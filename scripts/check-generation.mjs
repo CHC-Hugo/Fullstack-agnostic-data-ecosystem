@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { generate, writeModels } from '../packages/verify/generate.mjs';
+import { generate, writeModels } from '../packages/verify/dist/generate.js';
 import member from '../examples/member.mjs';
 
 const out = process.argv[2];

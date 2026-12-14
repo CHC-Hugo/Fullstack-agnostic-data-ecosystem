@@ -1,4 +1,4 @@
-import { jsonPath } from './diagnostics.mjs';
+import { jsonPath, type Source, type Keys, type Diagnostic } from './diagnostics.js';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 
@@ -10,7 +10,15 @@ const annotations = {
   default: z.json().optional(),
   'x-fae-relation': z.enum(['one', 'many']).optional(),
 };
-const node = z.lazy(() => z.discriminatedUnion('type', [
+export type Schema = { 'x-fae-relation'?: 'one' | 'many'; default?: unknown; title?: string; description?: string } & (
+  | { type: 'object'; properties: Record<string, Schema>; required: string[]; additionalProperties: boolean }
+  | { type: 'array'; items: Schema; minItems?: number; maxItems?: number }
+  | { type: 'anyOf' | 'oneOf'; variants: Schema[] }
+  | { type: 'number' | 'integer'; minimum?: number; maximum?: number }
+  | { type: 'string'; format?: string; pattern?: string; enum?: Set<string>; minLength?: number; maxLength?: number }
+  | { type: 'boolean' | 'null' }
+);
+const node: z.ZodType<Schema> = z.lazy(() => z.discriminatedUnion('type', [
   z.strictObject({
     ...annotations,
     type: z.literal('object'),
@@ -42,16 +50,16 @@ const node = z.lazy(() => z.discriminatedUnion('type', [
 ]));
 
 
-export function parseSchema(input, source) {
+export function parseSchema(input: unknown, source?: Source) {
   let budget = 10000;
-  function expand(value, path = [], stack = new Set()) {
-    function review(message) {
+  function expand(value: unknown, path: Keys = [], stack = new Set<string>()): Record<string, unknown> {
+    function review(message: string): never {
       throw Object.assign(new Error(message), { code: 'FAE100', path: jsonPath(path),
         ...source?.location(path), help: 'Use an acyclic local definition and supported JSON Schema keywords.' });
     }
     if (--budget < 0 || path.length > 128 || stack.size > 64) review('Schema expansion limit exceeded');
     if (!value || typeof value !== 'object' || Array.isArray(value)) review('Expected a schema object');
-    const copy = { ...value };
+    const copy: Record<string, unknown> = { ...value };
     if (!path.length) delete copy.$defs;
     if ('$ref' in copy) {
       const ref = copy.$ref;
@@ -61,11 +69,11 @@ export function parseSchema(input, source) {
       let target = input;
       for (const key of parts) {
         if (!target || !Object.hasOwn(target, key)) review('Missing local definition');
-        target = target[key];
+        target = (target as Record<string, unknown>)[key];
       }
       return expand(target, parts, new Set([...stack, ref]));
     }
-    if (['anyOf', 'oneOf'].includes(copy.type)) review('Invalid schema type');
+    if (copy.type === 'anyOf' || copy.type === 'oneOf') review('Invalid schema type');
     if (Array.isArray(copy.type)) {
       if (new Set(copy.type).size !== copy.type.length || copy.anyOf || copy.oneOf) review('Ambiguous type list');
       copy.anyOf = copy.type.map(type => ({ type }));
@@ -91,19 +99,19 @@ export function parseSchema(input, source) {
   if (result.success) return result.data;
   const issue = result.error.issues[0];
   throw Object.assign(new Error(issue.message), {
-    code: 'FAE100', path: jsonPath(issue.path), ...source?.location(issue.path),
+    code: 'FAE100', path: jsonPath(issue.path as Keys), ...source?.location(issue.path as Keys),
     help: 'Review this schema manually. Unsupported keywords cannot be certified compatible.',
   });
 }
 
-export function compareSchemas(before, after, source, reference) {
+export function compareSchemas(before: unknown, after: unknown, source?: Source, reference?: Source) {
   return compareParsed(parseSchema(before, reference), parseSchema(after, source), source);
 }
 
-export function compareParsed(before, after, source) {
-  const diagnostics = [];
-  function compare(a, b, path, keys) {
-    function fail(code, message, expected, actual, help, field = [], target = path) {
+export function compareParsed(before: Schema, after: Schema, source?: Source) {
+  const diagnostics: (Diagnostic & { path: string; help: string })[] = [];
+  function compare(a: Schema, b: Schema, path: string, keys: Keys): void {
+    function fail(code: string, message: string, expected: string, actual: string, help: string, field: Keys = [], target = path) {
       diagnostics.push({
         code, message, path: target, ...source?.location([...keys, ...field]),
         expected, actual, help,
@@ -116,19 +124,19 @@ export function compareParsed(before, after, source) {
     }
     for (const key of ['minimum', 'maximum', 'enum', 'additionalProperties', 'format', 'pattern',
       'minLength', 'maxLength', 'minItems', 'maxItems', 'default', 'x-fae-relation']) {
-      if (!isDeepStrictEqual(a[key], b[key])) {
-        const format = v => v === undefined ? 'unset' : JSON.stringify(v instanceof Set ? [...v] : v);
-        fail('FAE102', key + ' changed', format(a[key]), format(b[key]),
+      if (!isDeepStrictEqual(Reflect.get(a, key), Reflect.get(b, key))) {
+        const format = (v: unknown) => v === undefined ? 'unset' : JSON.stringify(v instanceof Set ? [...v] : v);
+        fail('FAE102', key + ' changed', format(Reflect.get(a, key)), format(Reflect.get(b, key)),
           'Keep the original rule until both versions can accept the new contract.', [key]);
       }
     }
-    if (a.variants) {
+    if ('variants' in a && 'variants' in b) {
       if (!isDeepStrictEqual(a.variants, b.variants)) fail('FAE106', 'Union alternatives changed',
         'previous alternatives', 'different alternatives', 'Review each union branch before deploying.', [a.type]);
       return;
     }
-    if (a.type === 'array') return compare(a.items, b.items, path + '[]', [...keys, 'items']);
-    if (a.type !== 'object') return;
+    if (a.type === 'array' && b.type === 'array') return compare(a.items, b.items, path + '[]', [...keys, 'items']);
+    if (a.type !== 'object' || b.type !== 'object') return;
     for (const [key, field] of Object.entries(a.properties)) {
       const name = path + jsonPath([key]).slice(1);
       if (!Object.hasOwn(b.properties, key)) {
@@ -137,7 +145,7 @@ export function compareParsed(before, after, source) {
         continue;
       }
       if (a.required.includes(key) !== b.required.includes(key)) {
-        const rule = obj => obj.required.includes(key) ? 'required' : 'optional';
+        const rule = (obj: { required: string[] }) => obj.required.includes(key) ? 'required' : 'optional';
         fail('FAE104', 'Required status changed', rule(a), rule(b),
           'Keep the previous presence rule until older clients are retired.', ['properties', key], name);
       }
@@ -154,5 +162,5 @@ export function compareParsed(before, after, source) {
     }
   }
   compare(before, after, '$', []);
-  return { status: diagnostics.length ? 'breaking' : 'compatible', diagnostics };
+  return { status: diagnostics.length ? 'breaking' : 'compatible', diagnostics } as const;
 }

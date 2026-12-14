@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from 'node:util';
-import { verify } from './index.mjs';
-import { parseSpec } from './spec.mjs';
+import { verify, type Observation } from './index.js';
+import { parseSpec, type Spec } from './spec.js';
 
 const reserved = new Set(['__proto__', 'prototype', 'constructor']);
 
 /** Project observations using approved field moves only. Never synthesize a value. */
-export function mapTrace(spec, trace, rules) {
+export function mapTrace(spec: unknown, trace: Observation[], rules: NonNullable<Spec['aliases']>) {
   const allowed = parseSpec(spec).aliases ?? [];
   if (!Array.isArray(rules) || rules.some(rule => !allowed.some(a => isDeepStrictEqual(a, rule)))) {
     throw new Error('Every mapping must match an alias declared by the specification');
@@ -16,23 +16,24 @@ export function mapTrace(spec, trace, rules) {
       throw new Error('Invalid mapping path');
     }
     for (const row of copy) {
-      let target = row.state;
+      let target: unknown = row.state;
       for (const key of parent) {
-        target = target && Object.hasOwn(target, key) ? target[key] : null;
+        target = target && typeof target === 'object' && Object.hasOwn(target, key) ? Reflect.get(target, key) : null;
       }
       if (!target || typeof target !== 'object' || Array.isArray(target) || !Object.hasOwn(target, from)) continue;
       if (Object.hasOwn(target, to)) throw new Error('Ambiguous mapping, both fields exist: ' + to);
-      target[to] = target[from];
-      delete target[from];
+      const fields = target as Record<string, unknown>;
+      fields[to] = fields[from];
+      delete fields[from];
     }
   }
   return copy;
 }
 
-export function proposeRepair(spec, trace) {
+export function proposeRepair(spec: Spec, trace: Observation[]) {
   const before = verify(spec, trace);
   if (before.passed) return { before, after: before, mapping: [] };
-  const rules = [];
+  const rules: NonNullable<Spec['aliases']> = [];
   let current = trace;
   let after = before;
   for (const alias of spec.aliases ?? []) {

@@ -4,6 +4,8 @@ import * as reader from '@faehq/verify';
 import { samples, seed } from './behavior-samples.mjs';
 
 export function properties({ verify, diff }, count = 500) {
+  const nullable = { version: 1, scenario: 'null', steps: [{ action: 'read', expect: { x: null } }] };
+  assert.equal(verify(nullable, [{ action: 'read', state: {} }]).passed, false);
   for (const { spec, reference } of samples(seed, count)) {
     const label = spec.scenario;
     const key = Object.keys(reference[0].state)[0];
@@ -35,7 +37,7 @@ export function properties({ verify, diff }, count = 500) {
     assert.throws(() => verify(spec, reference.slice(1)), { code: 'FAE001' }, label);
     const swapped = structuredClone(reference);
     swapped[0].action = 'different';
-    assert.equal(verify(spec, swapped).diagnostics[0].code, 'FAE201', label);
+    assert.equal(verify(spec, swapped).diagnostics[0]?.code, 'FAE201', label);
     const extra = verify(spec, [...reference, reference[0]]);
     assert.equal(extra.passed, false, label);
     assert.equal(extra.diagnostics[0].step, reference.length + 1, label);

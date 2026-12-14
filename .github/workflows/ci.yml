@@ -106,6 +106,7 @@ jobs:
       - run: npm run verify:conformance
       - run: npm run verify:differential
       - run: npm run verify:properties
+      - run: npm run verify:mutations
       - name: Verify MIT notices in release packages
         run: |
           npm run pack:workspaces

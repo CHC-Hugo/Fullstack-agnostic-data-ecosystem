@@ -11,6 +11,10 @@ export function createMongodbDocumentStore(config: MongodbAdapterConfig, kind = 
     async get(id) {
       return (await docs.findOne({ _id: { kind, id } }))?.payload ?? null;
     },
+    async getMany(ids) {
+      const rows = await docs.find({ _id: { $in: ids.map(id => ({ kind, id })) } }).toArray();
+      return rows.map(row => row.payload);
+    },
     async list() {
       const rows = await docs.find({ '_id.kind': kind }).sort({ '_id.id': 1 }).toArray();
       return rows.map(row => row.payload);

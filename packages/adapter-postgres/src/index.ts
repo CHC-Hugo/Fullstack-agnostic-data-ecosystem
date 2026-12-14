@@ -9,6 +9,10 @@ export function createPostgresDocumentStore(config: PoolConfig | Client = {}, ki
       const result = await db.query('SELECT payload FROM fae_documents WHERE kind=$1 AND id=$2', [kind, id]);
       return result.rows[0]?.payload ?? null;
     },
+    async getMany(ids) {
+      const result = await db.query('SELECT payload FROM fae_documents WHERE kind=$1 AND id=ANY($2::text[])', [kind, ids]);
+      return result.rows.map(row => row.payload);
+    },
     async list() {
       const result = await db.query('SELECT payload FROM fae_documents WHERE kind=$1 ORDER BY id', [kind]);
       return result.rows.map(row => row.payload);

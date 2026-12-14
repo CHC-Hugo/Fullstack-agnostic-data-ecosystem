@@ -11,6 +11,13 @@ export function createMysqlDocumentStore(config: MysqlAdapterConfig, kind = 'ord
         'SELECT payload FROM fae_documents WHERE kind=? AND id=?', [kind, id]);
       return rows[0]?.payload ?? null;
     },
+    async getMany(ids) {
+      if (!ids.length) return [];
+      const placeholders = ids.map(() => '?').join(',');
+      const [rows] = await pool.execute<RowDataPacket[]>(
+        `SELECT payload FROM fae_documents WHERE kind=? AND id IN (${placeholders})`, [kind, ...ids]);
+      return rows.map(row => row.payload);
+    },
     async list() {
       const [rows] = await pool.execute<RowDataPacket[]>(
         'SELECT payload FROM fae_documents WHERE kind=? ORDER BY id', [kind]);

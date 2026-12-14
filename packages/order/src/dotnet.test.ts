@@ -35,3 +35,20 @@ function orders(cents: unknown) {
 integration('maps an Order after .NET validates its nested fields', async () => {
   await expect(orders(125).fetch('2')).resolves.toMatchObject({ totalCents: 125, shipped: false });
 });
+
+integration('explains the nested type mismatch before Order mapping', async () => {
+  await expect(orders('125').fetch('2')).rejects.toMatchObject({
+    code: 'FAE110', path: '$.items[0].cents', expected: 'number', actual: 'string',
+    help: expect.stringContaining('number'),
+  });
+});
+
+integration('identifies a missing User field without returning its renamed value', async () => {
+  const service = createUserEntityService({
+    provider: { fetchRawUser: async id => validate('user', { id, user_name: 'A', email: 'private' }) },
+  });
+  await expect(service.fetch('1')).rejects.toMatchObject({
+    code: 'FAE110', path: '$.email_address', expected: 'string', actual: 'missing',
+    help: expect.stringContaining('email_address'),
+  });
+});

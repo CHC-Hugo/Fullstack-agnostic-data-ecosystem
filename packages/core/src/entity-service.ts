@@ -12,6 +12,17 @@ export interface SubscriptionOptions {
   onSubscriberError?: (error: unknown) => void;
 }
 
+export function notifySubscriber<T>(
+  subscriber: DataSubscriber<T>, state: AsyncState<T>, report = console.error as (error: unknown) => void,
+) {
+  try {
+    const result: unknown = subscriber(state);
+    if (result) void Promise.resolve(result).catch(report);
+  } catch (error) {
+    report(error);
+  }
+}
+
 export interface CreateEntityServiceOptions<T, TRaw> extends SubscriptionOptions {
   toEntity: (raw: TRaw) => T;
   provider: DataProvider<TRaw>;
@@ -73,13 +84,7 @@ export function createEntityService<T, TRaw>(
 
     const emit = (state: AsyncState<T>) => {
       if (controller.signal.aborted) return;
-      const report = options.onSubscriberError ?? console.error;
-      try {
-        const result: unknown = subscriber(state);
-        if (result) void Promise.resolve(result).catch(report);
-      } catch (error) {
-        report(error);
-      }
+      notifySubscriber(subscriber, state, options.onSubscriberError);
     };
 
     emit({ status: 'loading', data: null, error: null });

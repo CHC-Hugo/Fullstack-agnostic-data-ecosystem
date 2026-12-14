@@ -22,6 +22,7 @@ export type {
   SubscriptionOptions,
 } from './entity-service.js';
 export { createEntityService } from './entity-service.js';
+export { createEntityController, withSharedRequests } from './controller.js';
 export { toRawSchema } from './portable-contract.js';
 
 export type { CreateUserEntityServiceOptions } from './user-service.js';

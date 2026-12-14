@@ -36,6 +36,9 @@ are stored in the draft. Use synthetic fixtures and never select sensitive
 values. The example deliberately excludes email, so it cannot detect email
 renames. Use the full specification below to check those.
 
+Missing observations or malformed rows require review (exit 2).
+A complete observation with a missing expected state field is drift (exit 1).
+
 ## Verify another application
 
 Run `npm pack -w @faehq/verify` in the workspace. Install the resulting tarball

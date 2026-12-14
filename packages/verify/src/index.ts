@@ -51,6 +51,19 @@ function advice(key: string | number | undefined, expected: unknown, actual: unk
 export function verify(spec: unknown, trace: unknown, { source, exact = false }: { source?: Source; exact?: boolean } = {}) {
   const { scenario, steps } = parseSpec(spec);
   if (!Array.isArray(trace)) throw new Error('Expected a JSON array of {action, state} observations');
+  if (trace.length < steps.length) throw Object.assign(new Error('Incomplete trace'), {
+    code: 'FAE001', path: jsonPath([trace.length]),
+    help: 'Record one observation for each action before comparing behavior.',
+  });
+  for (const [i, row] of trace.entries()) {
+    if (!object(row) || !Object.hasOwn(row, 'action') || typeof row.action !== 'string' ||
+        !row.action || !Object.hasOwn(row, 'state') || row.state === undefined) {
+      throw Object.assign(new Error('Malformed observation'), {
+        code: 'FAE001', path: jsonPath([i]), ...source?.location([i]),
+        help: 'Supply a nonempty action name and a state for every observation.',
+      });
+    }
+  }
   const diagnostics: Diagnostic[] = [];
   for (let index = 0; index < Math.max(steps.length, trace.length); index++) {
     const step = steps[index], row = trace[index];
@@ -63,7 +76,7 @@ export function verify(spec: unknown, trace: unknown, { source, exact = false }:
         expected: show(wanted, keys), actual: show(got, keys), help: advice(keys.at(-1), wanted, got),
       });
     };
-    if (!step || !object(row) || step.action !== row.action) {
+    if (!step || step.action !== row.action) {
       emit(['action'], step?.action, row?.action);
       continue;
     }

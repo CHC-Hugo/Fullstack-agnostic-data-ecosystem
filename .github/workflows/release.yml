@@ -34,6 +34,7 @@ jobs:
       - run: python -I -c "from fae_contracts import validate; validate('order', dict(id='1', items=[]))"
       - run: dotnet restore dotnet/Fae.Contracts.csproj --locked-mode
       - run: dotnet pack dotnet/Fae.Contracts.csproj -c Release --no-restore -o dist/release
+      - run: python scripts/check-licenses.py
       - run: cd dist/release && sha256sum * > ../SHA256SUMS && mv ../SHA256SUMS .
       - uses: actions/upload-artifact@v7
         with:

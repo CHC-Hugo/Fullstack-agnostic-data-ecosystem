@@ -93,6 +93,13 @@ jobs:
           python-version: '3.14'
           cache: pip
           cache-dependency-path: python/requirements.txt
+      - name: Verify MIT notices in release packages
+        run: |
+          npm run pack:workspaces
+          python -m pip install build
+          python -m build --outdir dist/release
+          dotnet pack dotnet/Fae.Contracts.csproj -c Release --no-restore -o dist/release
+          python scripts/check-licenses.py
       - run: python -m pip install -r python/requirements.txt
       - run: python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
       - run: python python/verify_custom.py dotnet/bin/Release/net10.0/Fae.Contracts

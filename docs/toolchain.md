@@ -102,6 +102,7 @@ python -m pip install build
 python -m build --outdir dist/release
 dotnet restore dotnet/Fae.Contracts.csproj --locked-mode
 dotnet pack dotnet/Fae.Contracts.csproj -c Release --no-restore -o dist/release
+python scripts/check-licenses.py
 ```
 
 Use the [version policy](../CHANGELOG.md). The manual Release candidates
@@ -109,5 +110,9 @@ workflow checks aligned versions and npm entry points, builds the Python
 validator and NuGet package, and uploads artifacts with checksums. On an
 existing matching version tag the optional draft input creates a GitHub
 draft. No registry credentials are required for building. Before publishing,
-confirm license terms, registry namespace ownership and dependency versions,
+confirm registry namespace ownership and dependency versions,
 then review the exact artifacts. The workflow never publishes to registries.
+
+CI and the release workflow check each archive for MIT metadata and the
+full [license](../LICENSE). Keep each npm workspace's LICENSE identical to
+the root file so direct workspace packing also includes the notice.

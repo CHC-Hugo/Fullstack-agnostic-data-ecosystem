@@ -2,75 +2,21 @@
 
 **English** · [繁體中文](./README.zh-TW.md)
 
-**Check that a refactor preserves API contracts and application behavior across stacks.**
+**Check that a rewrite or migration preserves API contracts and application behavior.**
 
-After a framework migration, an API can still return valid JSON while the UI briefly shows the previous user's data. FAE checks both the response shape and the sequence of states a user sees. Run the same checks in CI or give a coding agent the failing step, field path and repair hint.
+Coding agents have made rewriting a frontend, backend or data layer cheap. Showing that the new version still behaves like the old one has not become cheaper. After a framework migration, an API can still return valid JSON while the UI briefly shows the previous user's data. FAE checks both the response shape and the sequence of states a user sees, and reports each difference with the failing step, field path and repair hint. Run the checks in CI or hand the report to a coding agent. The application under test does not need to adopt FAE.
 
 ![CI](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/actions/workflows/ci.yml/badge.svg)
 
-[Quick start](#sdk-quick-start) · [Add friends to a model](#add-friends-to-a-model) · [Verify an existing app](#try-a-failing-migration) · [Framework examples](#usage)
+[Quick start](#quick-start) · [Compare two implementations](#compare-two-implementations) · [Contract changes](#try-a-contract-change) · [Reference SDK](#reference-sdk)
 
-## SDK quick start
+## Quick start
 
 On GitHub, select the branch containing this guide and choose **Code → Download ZIP**.
 Extract the archive and open a terminal in the folder containing `package.json`.
 If you already have a Git checkout, start in its root directory.
 
-Use Node.js 22.13 or newer and npm. The example uses in-memory SQLite and
-needs no database server, environment file or API keys.
-
-```sh
-npm ci
-npm run build
-node examples/friends.mjs
-```
-
-You should see two reads of Ada. The first has no `friends` key. The second
-includes Bo exactly once, even though Bo also lists Ada as a friend.
-
-## Add friends to a model
-
-The [Member declaration](examples/member.mjs) maps the provider's
-`display_name` to `name`. Extend it when the app needs a social profile.
-
-```js
-import { defineEntity, field } from '@fae/entity';
-
-const Member = defineEntity('Member', {
-  id: field.string(),
-  name: field.string().from('display_name'),
-  email: field.email(),
-  phone: field.string().optional(),
-});
-
-const SocialMember = Member.extend({
-  friends: field.many().from('friend_ids'),
-});
-```
-
-The [runnable example](examples/friends.mjs) stores IDs in `friend_ids`.
-Only the second call loads related rows. Both calls use the same service.
-
-```js
-const plain = await service.fetch('a');
-const social = await service.fetch('a', { include: ['friends'] });
-console.log(plain.name, social.friends[0].name); // Ada Bo
-```
-
-**Try it yourself.** Add `phone: '123'` to Ada's row in
-[`examples/friends.mjs`](examples/friends.mjs) and rerun `node examples/friends.mjs`.
-Both results now include the phone number. The [declaration guide](docs/entity-declarations.md)
-covers typed subscriptions, custom providers and storage.
-
-Export the raw input schema for [Python or .NET](docs/entity-declarations.md#share-the-raw-contract).
-
-```sh
-npm run contract:export -- examples/member.mjs dist/member.json
-```
-
-## Try a failing migration
-
-From the repository root with Node.js 22.13 or newer, compare two recorded traces against the [same scenario](contracts/behavior/switch-user.json). No database or application SDK is required for this check.
+Use Node.js 22.13 or newer and npm. This check compares two recorded traces against the [same scenario](contracts/behavior/switch-user.json). It needs no database, environment file, API keys or application SDK.
 
 ~~~sh
 npm ci
@@ -79,7 +25,7 @@ node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace 
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/stale.json
 ~~~
 
-The first trace passes. The second exits with code 1 because selecting B leaves A's data visible while B loads.
+The first trace passes. The second exits with code 1 because selecting B leaves A's data visible while B loads. The fix is to clear the previous result when loading B starts.
 
 ~~~text
 error[FAE202]: Behavior differs from switch-user
@@ -95,79 +41,32 @@ error[FAE202]: Behavior differs from switch-user
 
 Append `--json` for a machine-readable report. The verifier checks the steps and fields you specify. Add a passing reference trace with `--baseline` to compare every recorded state field.
 
-## Choose a workflow
+## Compare two implementations
 
-| Goal | Start here |
-| --- | --- |
-| Plan and verify a rollout | [Migration plans, generated models and evidence](docs/toolchain.md) |
-| Read nested friends or change links | [Pagination and SQLite join tables](docs/relations.md) |
-| Check Spring Boot or Blazor | [Replay shared scenarios](docs/extra-stacks.md) |
-| Add fields or relationships in your application | [Declare a model and load friends on demand](docs/entity-declarations.md) |
-| Check an existing app without adopting the SDK | [Record a trace or run a trusted adapter](docs/behavior-verification.md) |
-| Catch a renamed field or a changed type before deployment | [Compare versioned JSON Schemas](#try-a-contract-change) |
-| Verify an AI-assisted change | [Inspect MCP diagnostics and replay approved field mappings](docs/agents/contract-tools.md) |
-| Share data access and selection logic | [Use the optional TypeScript SDK](#sdk-quick-start) with React, Vue, Angular or Svelte |
+Start from an existing test instead of writing expectations first. After
+`npm run build`, capture a draft baseline from the [external HTTP client](examples/external/app.mjs)
+with this [action list](examples/behavior/switch-user.actions.json).
 
-Run `npm run build` followed by `npm run verify:behavior` to exercise the SDK and a separate vanilla HTTP client. The example verifies a proposed field mapping, then starts a fresh client to check the actual fix against the original scenario.
-
-## SDK architecture
-
-```mermaid
-flowchart TB
-    subgraph databases [Database Adapters]
-        MySQL[MySQL]
-        MongoDB[MongoDB]
-        PostgreSQL[PostgreSQL]
-        SQLite[SQLite]
-    end
-
-    subgraph api [Consumer API - your code]
-        Routes[HTTP routes / BFF]
-    end
-
-    subgraph core ["@fae/core"]
-        Entity[Entity and Raw Entity]
-        EntityService[Entity Service]
-        Transform[toEntity transforms]
-    end
-
-    subgraph frontends [Frontend Adapters]
-        React[React]
-        Vue[Vue]
-        Angular[Angular]
-        Svelte[Svelte]
-    end
-
-    databases -->|"Repository + Data Provider"| api
-    api -->|Data Provider or DIY HTTP provider| EntityService
-    EntityService --> frontends
-    Entity --> EntityService
-    Transform --> EntityService
+```sh
+node packages/verify/fae.mjs baseline capture examples/behavior/switch-user.actions.json examples/external/adapter.mjs draft.json
 ```
 
-Use database adapters inside your own API. The [Python examples](docs/integrations.md#python-providers-and-coding-agents) validate FastAPI, Django and Flask responses against shared schemas. See the [domain vocabulary](CONTEXT.md) and [architecture decisions](docs/adr/) for design details.
+Review the expected values. Save a copy as `reviewed.json` and change its
+top-level `status` from `draft` to `reviewed` only if the behavior is correct.
+Compare both clients with that same file. One is the standalone HTTP client,
+the other is built on the reference SDK.
 
-## Packages
+```sh
+node packages/verify/fae.mjs baseline compare reviewed.json examples/external/adapter.mjs examples/behavior/fae.mjs
+```
 
-| Package | Status | Description |
-| --- | --- | --- |
-| `@fae/core` | ✅ Available | Entity Service, types, transforms, User example, `CoreDataService` facade |
-| `@fae/entity` | Local workspace | Typed field declarations, projections, relationship loading and JSON Schema export |
-| `@fae/order` | Local workspace | [Order service and storage](docs/integrations.md#orders) on all four database adapters |
-| `@fae/verify` | Local workspace | [Standalone behavior checks](docs/behavior-verification.md), trace comparison and mapping proposals |
-| `@fae/adapter-mysql` | ✅ Available | MySQL `UserRepository` + `UserDataProvider` |
-| `@fae/adapter-mongodb` | ✅ Available | MongoDB `UserRepository` + `UserDataProvider` |
-| `@fae/adapter-postgres` | Local workspace | PostgreSQL pool or connected client |
-| `@fae/adapter-sqlite` | Local workspace | Built-in Node SQLite, file or memory |
-| `@fae/react` | ✅ Available | `useFaeEntity`, `useUser`, `FaeProvider` |
-| `@fae/vue` | ✅ Available | `useFaeEntity`, `useUser`, `FaeProvider` / plugin |
-| `@fae/angular` | ✅ Available | `useFaeEntity`, `useUser`, `provideFae` |
-| `@fae/svelte` | Local workspace | Svelte 5 stores and User context |
-| Portable contracts | Prototype | JSON Schema export and compatibility checks for User and custom Entities |
-| [.NET 10 validator](docs/integrations.md#net-10) | Local example | Check User and Order JSON against embedded v1 contracts from C# or stdin |
-| [ASP.NET Core and EF Core](docs/integrations.md#aspnet-core-and-ef-core) | Integration example | Compare Minimal API and controller reads on SQLite or SQL Server with three Python providers |
-| `@fae/http` | Local workspace | [HTTP Data Provider and Node SQLite API](docs/http.md) |
-| Backend runtime adapters | ⏳ Deferred | Node / Java / Python / .NET official packages |
+Exit 0 requires both runs to match the reviewed scenario and each other. Exit 1
+means drift. Exit 2 needs review, for example after a missing observation or a
+crashed adapter. Use trusted adapters and synthetic inputs. The example checks
+status, user IDs and when data clears. Email addresses are outside its
+[selected fields](docs/behavior-verification.md#capture-and-compare).
+
+Run `npm run build` followed by `npm run verify:behavior` to exercise the SDK and a separate vanilla HTTP client. The example verifies a proposed field mapping, then starts a fresh client to check the actual fix against the original scenario.
 
 ## Try a contract change
 
@@ -181,38 +80,6 @@ npm run contract:export -- examples/order-breaking.mjs dist/breaking.json
 npm run contract:diff -- contracts/order.v1.json dist/breaking.json
 # error[FAE101] at $.items[].cents, expected number, actual string
 ```
-
-### Define a custom Raw Entity
-
-Use a Zod 4.6 schema to infer the mapping input and validate provider responses.
-Zod is a development dependency here. Consumers bring their own parser with
-`safeParseAsync` and, for export, an instance method `toJSONSchema`.
-With a contract, `fetch` rejects invalid input with `INVALID_RAW_ENTITY` and
-`subscribe` emits an error. The mapper receives the parsed result.
-
-```ts
-import { createEntityService, toRawSchema } from '@fae/core';
-import { z } from 'zod';
-
-const contract = z.object({ id: z.string(), total_cents: z.number() });
-const orders = createEntityService({
-  contract,
-  provider: {
-    async fetchRaw(id, signal): Promise<unknown> {
-      const response = await fetch(`/orders/${encodeURIComponent(id)}`, { signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
-    },
-  },
-  toEntity: raw => ({ id: raw.id, total: raw.total_cents / 100 }),
-});
-const schema = toRawSchema(contract);
-```
-
-For CLI export, default-export the definition from a trusted local module like
-[order.mjs](./examples/order.mjs). The export command executes that module
-and overwrites its output path. It describes JSON input. Custom refinements
-and transformations may only be enforced at runtime.
 
 ### Compatibility policy
 
@@ -257,14 +124,181 @@ The core build exports the same field definitions as JSON Schema 2020-12 at
 `@fae/core/user-raw.schema.json`). Other stacks can validate captured responses
 against this file. The check covers supplied samples only.
 
-## Usage
+## Choose a workflow
+
+| Goal | Start here |
+| --- | --- |
+| Check an existing app without adopting the SDK | [Record a trace or run a trusted adapter](docs/behavior-verification.md) |
+| Plan and verify a rollout | [Migration plans, generated models and evidence](docs/toolchain.md) |
+| Catch a renamed field or a changed type before deployment | [Compare versioned JSON Schemas](#try-a-contract-change) |
+| Verify an AI-assisted change | [Inspect MCP diagnostics and replay approved field mappings](docs/agents/contract-tools.md) |
+| Check Spring Boot or Blazor | [Replay shared scenarios](docs/extra-stacks.md) |
+| Add fields or relationships to an SDK model | [Declare a model and load friends on demand](docs/entity-declarations.md) |
+| Read nested friends or change links | [Pagination and SQLite join tables](docs/relations.md) |
+| Share data access and selection logic | [Use the reference SDK](#reference-sdk) with React, Vue, Angular or Svelte |
+
+## Packages
+
+| Package | Role | Status | Description |
+| --- | --- | --- | --- |
+| `@fae/verify` | Verification | Local workspace | [Standalone behavior checks](docs/behavior-verification.md), baseline capture, paired comparison, [migration plans and model generation](docs/toolchain.md) |
+| Portable contracts | Verification | Prototype | JSON Schema export and compatibility checks for User and custom Entities |
+| [Python MCP server](docs/agents/contract-tools.md) | Verification | Local example | Contract, diagnostic, behavior and repair tools for coding agents |
+| [.NET 10 validator](docs/integrations.md#net-10) | Verification | Local example | Check User and Order JSON against embedded v1 contracts from C# or stdin |
+| [ASP.NET Core and EF Core](docs/integrations.md#aspnet-core-and-ef-core) | Verification | Integration example | Compare Minimal API and controller reads on SQLite or SQL Server with three Python providers |
+| `@fae/core` | Reference SDK | ✅ Available | Entity Service, types, transforms, User example, `CoreDataService` facade |
+| `@fae/entity` | Reference SDK | Local workspace | Typed field declarations, projections, relationship loading and JSON Schema export |
+| `@fae/order` | Reference SDK | Local workspace | [Order service and storage](docs/integrations.md#orders) on all four database adapters |
+| `@fae/http` | Reference SDK | Local workspace | [HTTP Data Provider and Node SQLite API](docs/http.md) |
+| `@fae/adapter-mysql` | Reference SDK | ✅ Available | MySQL `UserRepository` + `UserDataProvider` |
+| `@fae/adapter-mongodb` | Reference SDK | ✅ Available | MongoDB `UserRepository` + `UserDataProvider` |
+| `@fae/adapter-postgres` | Reference SDK | Local workspace | PostgreSQL pool or connected client |
+| `@fae/adapter-sqlite` | Reference SDK | Local workspace | Built-in Node SQLite, file or memory |
+| `@fae/react` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `FaeProvider` |
+| `@fae/vue` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `FaeProvider` / plugin |
+| `@fae/angular` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `provideFae` |
+| `@fae/svelte` | Reference SDK | Local workspace | Svelte 5 stores and User context |
+| Backend runtime adapters | — | ⏳ Deferred | Node / Java / Python / .NET official packages |
+
+## Reference SDK
+
+The TypeScript SDK is optional for verification. It implements the behaviors the
+shared scenarios encode, such as clearing a stale selection, aborting superseded
+loads and validating raw input, and it is the easiest way for a TypeScript
+application to produce traces. [ADR 17](docs/adr/0017-migration-verification-first.md)
+explains why FAE moved from SDK-first to verification-first.
+
+### SDK quick start
+
+Use Node.js 22.13 or newer and npm. The example uses in-memory SQLite and
+needs no database server, environment file or API keys.
+
+```sh
+npm ci
+npm run build
+node examples/friends.mjs
+```
+
+You should see two reads of Ada. The first has no `friends` key. The second
+includes Bo exactly once, even though Bo also lists Ada as a friend.
+
+### Add friends to a model
+
+The [Member declaration](examples/member.mjs) maps the provider's
+`display_name` to `name`. Extend it when the app needs a social profile.
+
+```js
+import { defineEntity, field } from '@fae/entity';
+
+const Member = defineEntity('Member', {
+  id: field.string(),
+  name: field.string().from('display_name'),
+  email: field.email(),
+  phone: field.string().optional(),
+});
+
+const SocialMember = Member.extend({
+  friends: field.many().from('friend_ids'),
+});
+```
+
+The [runnable example](examples/friends.mjs) stores IDs in `friend_ids`.
+Only the second call loads related rows. Both calls use the same service.
+
+```js
+const plain = await service.fetch('a');
+const social = await service.fetch('a', { include: ['friends'] });
+console.log(plain.name, social.friends[0].name); // Ada Bo
+```
+
+**Try it yourself.** Add `phone: '123'` to Ada's row in
+[`examples/friends.mjs`](examples/friends.mjs) and rerun `node examples/friends.mjs`.
+Both results now include the phone number. The [declaration guide](docs/entity-declarations.md)
+covers typed subscriptions, custom providers and storage.
+
+Export the raw input schema for [Python or .NET](docs/entity-declarations.md#share-the-raw-contract).
+
+```sh
+npm run contract:export -- examples/member.mjs dist/member.json
+```
+
+### SDK architecture
+
+```mermaid
+flowchart TB
+    subgraph databases [Database Adapters]
+        MySQL[MySQL]
+        MongoDB[MongoDB]
+        PostgreSQL[PostgreSQL]
+        SQLite[SQLite]
+    end
+
+    subgraph api [Consumer API - your code]
+        Routes[HTTP routes / BFF]
+    end
+
+    subgraph core ["@fae/core"]
+        Entity[Entity and Raw Entity]
+        EntityService[Entity Service]
+        Transform[toEntity transforms]
+    end
+
+    subgraph frontends [Frontend Adapters]
+        React[React]
+        Vue[Vue]
+        Angular[Angular]
+        Svelte[Svelte]
+    end
+
+    databases -->|"Repository + Data Provider"| api
+    api -->|Data Provider or DIY HTTP provider| EntityService
+    EntityService --> frontends
+    Entity --> EntityService
+    Transform --> EntityService
+```
+
+Use database adapters inside your own API. The [Python examples](docs/integrations.md#python-providers-and-coding-agents) validate FastAPI, Django and Flask responses against shared schemas. See the [domain vocabulary](CONTEXT.md) and [architecture decisions](docs/adr/) for design details.
+
+### Define a custom Raw Entity
+
+Use a Zod 4.6 schema to infer the mapping input and validate provider responses.
+Zod is a development dependency here. Consumers bring their own parser with
+`safeParseAsync` and, for export, an instance method `toJSONSchema`.
+With a contract, `fetch` rejects invalid input with `INVALID_RAW_ENTITY` and
+`subscribe` emits an error. The mapper receives the parsed result.
+
+```ts
+import { createEntityService, toRawSchema } from '@fae/core';
+import { z } from 'zod';
+
+const contract = z.object({ id: z.string(), total_cents: z.number() });
+const orders = createEntityService({
+  contract,
+  provider: {
+    async fetchRaw(id, signal): Promise<unknown> {
+      const response = await fetch(`/orders/${encodeURIComponent(id)}`, { signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    },
+  },
+  toEntity: raw => ({ id: raw.id, total: raw.total_cents / 100 }),
+});
+const schema = toRawSchema(contract);
+```
+
+For CLI export, default-export the definition from a trusted local module like
+[order.mjs](./examples/order.mjs). The export command executes that module
+and overwrites its output path. It describes JSON input. Custom refinements
+and transformations may only be enforced at runtime.
+
+### Usage
 
 The snippets below show integration points. Supply your own `myApi`,
 `myProvider` and application components where referenced. See the
 [integration guide](docs/integrations.md) for database setup, browser tests,
 Python, .NET and MCP. Keep database credentials on the server.
 
-### Entity Service (preferred)
+#### Entity Service (preferred)
 
 Generic read + one-shot subscribe by id — the primary core API:
 
@@ -288,7 +322,7 @@ const orders = createEntityService({
 
 `subscribe` is a **one-shot async load bridge** (loading → success | error), not a live cache or push feed. Lists / filters / writes stay on **Repository**.
 
-### Selection and cancellation
+#### Selection and cancellation
 
 React, Vue, Angular and Svelte expose the same states for a selected ID. A new ID
 starts at `loading` with both data and error cleared. An empty string, `null`
@@ -302,7 +336,7 @@ Providers that ignore the signal can finish their work, but the service
 discards their result. For direct requests use `service.fetch(id, signal)`.
 Cancellation rejects with code `ABORTED` when the provider settles.
 
-### CoreDataService (compatibility facade)
+#### CoreDataService (compatibility facade)
 
 Thin User-oriented wrapper kept for existing call sites. Prefer Entity Service for new code:
 
@@ -314,11 +348,11 @@ const user = await service.fetchUser('1');
 // same as service.user.fetch('1')
 ```
 
-### Default mock provider
+#### Default mock provider
 
 If you omit a Data Provider, core uses an in-memory **mock** User provider (Alice / Bob) so frontend adapters work zero-config. This is simulation — not production persistence.
 
-### React adapter
+#### React adapter
 
 ```tsx
 import { CoreDataService } from '@fae/core';
@@ -368,7 +402,7 @@ export function AppWithCustomService() {
 
 Custom Entities: pass an `EntityService` into `useFaeEntity` — the provider is not a multi-entity registry.
 
-### Vue adapter
+#### Vue adapter
 
 ```ts
 import { createApp } from 'vue';
@@ -384,7 +418,7 @@ const state = useUser('1');
 
 Same semantics as React: `useFaeEntity`, `useUser`, provider/plugin. Names follow Vue conventions.
 
-### Angular adapter
+#### Angular adapter
 
 ```ts
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -400,7 +434,7 @@ const state = useUser('1');
 
 Same semantics: `useFaeEntity`, `useUser`, `provideFae` / `useFaeService`.
 
-### Svelte 5 adapter
+#### Svelte 5 adapter
 
 ```svelte
 <script>
@@ -416,7 +450,7 @@ Same semantics: `useFaeEntity`, `useUser`, `provideFae` / `useFaeService`.
 
 Use `entityStore(service, id)` for custom models.
 
-### MySQL adapter
+#### MySQL adapter
 
 Initialize schema (`packages/adapter-mysql/schema/mysql.sql`), then:
 
@@ -443,7 +477,7 @@ await disconnect();
 | `MYSQL_DATABASE` | `fae` | Database name |
 | `MYSQL_TABLE` | `users` | Users table name |
 
-### MongoDB adapter
+#### MongoDB adapter
 
 Documents store **Raw Entity** field names (`user_name`, `email_address`) so the boundary matches MySQL:
 
@@ -465,7 +499,7 @@ await disconnect();
 | `MONGODB_DATABASE` | `fae` | Database name |
 | `MONGODB_COLLECTION` | `users` | Collection name |
 
-### Custom HTTP Data Provider
+#### Custom HTTP Data Provider
 
 Use [`@fae/http`](docs/http.md) for standard reads. For a custom transport, implement the provider interface.
 
@@ -489,9 +523,9 @@ Typical full-stack flow:
 Browser → DIY HTTP Data Provider → your API → Database Adapter → MySQL / MongoDB
 ```
 
-## Core concepts
+### Core concepts
 
-### Entity (camelCase — consumer contract)
+#### Entity (camelCase — consumer contract)
 
 ```typescript
 interface UserEntity {
@@ -501,7 +535,7 @@ interface UserEntity {
 }
 ```
 
-### Raw Entity (snake_case — DB / transport contract)
+#### Raw Entity (snake_case — DB / transport contract)
 
 ```typescript
 interface UserEntityRaw {
@@ -513,7 +547,7 @@ interface UserEntityRaw {
 
 Core maps Raw Entity → Entity via `toUserEntity()` (or your `toEntity` for custom Entities).
 
-### AsyncState\<T\>
+#### AsyncState\<T\>
 
 Unified async state for all frontend adapters:
 
@@ -527,7 +561,7 @@ interface AsyncState<T> {
 }
 ```
 
-### UserRepository (Database Adapters)
+#### UserRepository (Database Adapters)
 
 ```typescript
 interface UserRepository {
@@ -551,10 +585,11 @@ fullstack-agnostic-data-ecosystem/
 ├── examples/
 ├── python/
 ├── packages/
+│   ├── verify/               # @fae/verify
 │   ├── core/                 # @fae/core
 │   ├── entity/               # @fae/entity
 │   ├── order/                # @fae/order
-│   ├── verify/               # @fae/verify
+│   ├── http/                 # @fae/http
 │   ├── adapter-mysql/        # @fae/adapter-mysql
 │   ├── adapter-mongodb/      # @fae/adapter-mongodb
 │   ├── adapter-postgres/     # @fae/adapter-postgres
@@ -571,25 +606,18 @@ fullstack-agnostic-data-ecosystem/
 
 ## Roadmap
 
-The [migration roadmap](docs/verification-roadmap.md) tracks seven deliverables.
-After the SDK quick start, capture a draft from the external HTTP client.
+The [migration roadmap](docs/verification-roadmap.md) tracks seven deliverables
+and their acceptance criteria.
 
-```sh
-node packages/verify/fae.mjs baseline capture examples/behavior/switch-user.actions.json examples/external/adapter.mjs draft.json
-```
+- [x] Capture a draft baseline from an existing test
+- [x] Run a paired comparison
+- [ ] Minimize a failing replay
+- [ ] Discover field dependencies
+- [ ] Publish a portable behavior specification draft
+- [ ] Reproduce a real open-source migration
+- [ ] Build a compatibility dataset
 
-Review the expected values. Save a copy as `reviewed.json` and change its
-top-level `status` from `draft` to `reviewed` only if the behavior is correct.
-Compare both clients with that same file.
-
-```sh
-node packages/verify/fae.mjs baseline compare reviewed.json examples/external/adapter.mjs examples/behavior/fae.mjs
-```
-
-Use trusted adapters and synthetic inputs. The example checks status, user IDs
-and when data clears. Email addresses are outside its [selected fields](docs/behavior-verification.md#capture-and-compare).
-
-### First publishable milestone
+### First publishable milestone (reference SDK)
 
 - [x] `@fae/core` — Entity Service, types, transforms, User example, mock provider
 - [x] `@fae/react` / `@fae/vue` / `@fae/angular` — semantic parity

@@ -10,7 +10,7 @@ scenario and reference with no runner-side field changes.
 
 ## Capture and compare
 
-Run the [two commands in the README](../README.md#roadmap) after building.
+Run the [two commands in the README](../README.md#compare-two-implementations) after building.
 Use [this action list](../examples/behavior/switch-user.actions.json) to
 describe an existing test without writing expectations first. Each step
 selects scalar leaves by dotted identifier path. Select `data` when it

@@ -15,20 +15,16 @@ try {
   }
   for (const [framework, serverPort] of endpoints) {
     const base = `http://127.0.0.1:${serverPort}/${framework}`;
-    const service = createUserEntityService({
-      provider: {
-        async fetchRawUser(id, signal) {
-          const url = `${base}/users/${encodeURIComponent(id)}`;
-          const timeout = AbortSignal.timeout(5000);
-          const response = await fetch(url, {
-            signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-          });
-          const data = await response.json();
-          if (!response.ok) throw { code: data.code, message: `HTTP ${response.status}` };
-          return data;
-        },
-      },
-    });
+    const read = resource => async (id, signal) => {
+      const timeout = AbortSignal.timeout(5000);
+      const response = await fetch(`${base}/${resource}/${encodeURIComponent(id)}`, {
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      });
+      const data = await response.json();
+      if (!response.ok) throw { code: data.code, message: `HTTP ${response.status}`, diagnostic: data.diagnostic };
+      return data;
+    };
+    const service = createUserEntityService({ provider: { fetchRawUser: read('users') } });
     for (const id of ['1', 'extra']) {
       assert.deepEqual(await service.fetch(id), await reference.fetch(id));
     }
@@ -44,27 +40,23 @@ try {
       { status: 'success', data: await reference.fetch('1'), error: null },
     ]);
     await assert.rejects(service.fetch('missing'), { code: 'USER_NOT_FOUND', message: 'HTTP 404' });
-    for (const id of ['renamed', 'wrong']) {
-      await assert.rejects(service.fetch(id), { code: 'INVALID_USER_RAW', message: 'HTTP 500' });
+    const orders = createOrderEntityService({ fetchRaw: read('orders') });
+    for (const [reader, id, code, path, expected, actual] of [
+      [service, 'renamed', 'INVALID_USER_RAW', '$.email_address', 'string', 'missing'],
+      [service, 'wrong', 'INVALID_USER_RAW', '$.id', 'string', 'number'],
+      [orders, 'wrong', 'INVALID_ORDER_RAW', '$.items[0].cents', 'number', 'string'],
+    ]) {
+      await assert.rejects(reader.fetch(id), error => {
+        assert.equal(error.code, code);
+        assert.equal(error.message, 'HTTP 500');
+        const d = error.diagnostic;
+        assert.ok(d, `${framework} omitted a diagnostic for ${path}`);
+        assert.deepEqual([d.code, d.path, d.expected, d.actual], ['FAE110', path, expected, actual]);
+        assert.ok(d.help.includes(path) && d.help.includes(expected));
+        return true;
+      });
     }
-    if (serverPort === apiPort) {
-      const response = await fetch(base + '/orders/wrong', { signal: AbortSignal.timeout(5000) });
-      const { diagnostic } = await response.json();
-      assert.equal(diagnostic.path, '$.items[0].cents');
-      assert.equal(diagnostic.expected, 'number');
-      assert.equal(diagnostic.actual, 'string');
-      assert.match(diagnostic.help, /number/);
-    }
-    const orders = createOrderEntityService({
-      async fetchRaw(id) {
-        const response = await fetch(`${base}/orders/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(5000) });
-        const data = await response.json();
-        if (!response.ok) throw { code: data.code, message: `HTTP ${response.status}` };
-        return data;
-      },
-    });
     await assert.rejects(orders.fetch('missing'), { code: 'ORDER_NOT_FOUND', message: 'HTTP 404' });
-    await assert.rejects(orders.fetch('wrong'), { code: 'INVALID_ORDER_RAW', message: 'HTTP 500' });
     assert.deepEqual(await orders.fetch('1'), {
       id: '1', items: [{ sku: '茶', cents: 125 }, { sku: 'B', cents: 50 }], totalCents: 175, shipped: false,
     });

@@ -9,7 +9,7 @@ from flask import Flask
 from asgiref.wsgi import WsgiToAsgi
 from jsonschema import ValidationError
 
-from fae_contracts import validate
+from fae_contracts import diagnostic, validate
 
 
 def user_response(user_id):
@@ -24,8 +24,8 @@ def user_response(user_id):
         raw["locale"] = "zh-TW"
     try:
         return validate("user", raw), 200
-    except ValidationError:
-        return {"code": "INVALID_USER_RAW"}, 500
+    except ValidationError as error:
+        return {"code": "INVALID_USER_RAW", "diagnostic": diagnostic(error)}, 500
 
 
 def order_response(order_id):
@@ -35,8 +35,8 @@ def order_response(order_id):
     raw = {"id": order_id, "items": [{"sku": "茶", "cents": cents}, {"sku": "B", "cents": 50}]}
     try:
         return validate("order", raw), 200
-    except ValidationError:
-        return {"code": "INVALID_ORDER_RAW"}, 500
+    except ValidationError as error:
+        return {"code": "INVALID_ORDER_RAW", "diagnostic": diagnostic(error)}, 500
 
 
 app = FastAPI()

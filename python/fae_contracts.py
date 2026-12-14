@@ -20,3 +20,17 @@ def validate(name, payload):
     """Raise ValidationError at the first incompatible field, otherwise preserve the payload."""
     validator(name).validate(payload)
     return payload
+
+
+def diagnostic(error):
+    """Describe a failing v1 field without echoing the payload."""
+    types = {str: "string", int: "number", float: "number", bool: "boolean",
+             list: "array", dict: "object", type(None): "null"}
+    result = {"code": "FAE110", "path": error.json_path, "rule": error.validator,
+              "expected": error.validator_value, "actual": types.get(type(error.instance), "unknown")}
+    if error.validator == "required":
+        missing = [key for key in error.validator_value if key not in error.instance]
+        result.update(missing=missing, actual="missing", expected=error.schema["properties"][missing[0]]["type"],
+                      path=error.json_path + "." + missing[0])
+    result["help"] = f"Return {result['path']} as {result['expected']} from the provider before mapping the entity."
+    return result

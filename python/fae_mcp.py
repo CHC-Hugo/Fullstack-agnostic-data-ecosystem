@@ -8,7 +8,7 @@ from jsonschema import ValidationError
 from mcp.server.fastmcp import Context, FastMCP
 from mcp.types import ToolAnnotations
 
-from fae_contracts import BASELINES, ROOT, validate
+from fae_contracts import BASELINES, ROOT, diagnostic, validate
 
 Contract = Literal["user", "order"]
 LIMIT = 1024 * 1024
@@ -74,17 +74,7 @@ def validate_response(name: Contract, payload: dict) -> dict:
         validate(name, payload)
         return {"valid": True}
     except ValidationError as error:
-        types = {str: "string", int: "number", float: "number", bool: "boolean",
-                 list: "array", dict: "object", type(None): "null"}
-        result = {"valid": False, "code": "FAE110", "path": error.json_path,
-                  "rule": error.validator, "expected": error.validator_value,
-                  "actual": types.get(type(error.instance), "unknown")}
-        if error.validator == "required":
-            missing = [key for key in error.validator_value if key not in error.instance]
-            result.update(missing=missing, actual="missing", expected="required field",
-                          path=error.json_path + "." + missing[0])
-        result["help"] = f"Return {result['path']} as a {result['expected']} in the provider response."
-        return result
+        return {"valid": False, **diagnostic(error)}
 
 
 @server.tool(annotations=read_only)

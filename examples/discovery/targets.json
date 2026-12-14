@@ -1,0 +1,4 @@
+[
+  { "file": "order.ts", "export": "summary", "name": "Order summary", "scenarios": ["order-total"] },
+  { "file": "order.ts", "export": "badge", "name": "Shipment badge", "scenarios": ["provider-parity"] }
+]

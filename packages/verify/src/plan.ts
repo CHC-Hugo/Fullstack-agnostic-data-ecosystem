@@ -1,14 +1,7 @@
-import { z } from 'zod';
+import { consumers, type Manifest } from './manifest.js';
 import { compareParsed, parseSchema, type Schema } from './schema.js';
 import { jsonPath } from './diagnostics.js';
 import { verify } from './index.js';
-
-const consumers = z.array(z.strictObject({
-  name: z.string().min(1), paths: z.array(z.string().startsWith('$')).min(1),
-  scenarios: z.array(z.string()).default([]),
-})).max(500);
-
-type Manifest = z.input<typeof consumers>;
 
 function covers(parent: string, child: string) {
   return child === parent || child.startsWith(parent + '.') || child.startsWith(parent + '[');

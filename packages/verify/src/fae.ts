@@ -8,7 +8,12 @@ async function load(file: string) {
 
 try {
   const [command, action, ...args] = process.argv.slice(2);
-  if (command === 'baseline' && action === 'minimize' && [4, 5].includes(args.length)) {
+  if (command === 'discover' && action && [1, 2].includes(args.length)) {
+    const { discover } = await import('./discovery.js');
+    const report = await discover(await load(action), action, args[0], args[1] ? await load(args[1]) : []);
+    console.log(JSON.stringify(report, null, 2));
+    if (report.status === 'review') process.exitCode = 2;
+  } else if (command === 'baseline' && action === 'minimize' && [4, 5].includes(args.length)) {
     const { minimize } = await import('./minimize.js');
     const result = await minimize(await load(args[0]), args[1], args[2], args[3], Number(args[4] ?? 64));
     console.log(JSON.stringify(result, null, 2));
@@ -34,7 +39,7 @@ try {
     const { writeModels } = await import('./generate.js');
     console.log(JSON.stringify(await writeModels(await load(action), args[0], args[1])));
   } else {
-    throw new Error('Usage: fae baseline minimize reviewed.json old.mjs new.mjs reduced.json [budget] | fae baseline capture actions.json adapter.mjs draft.json | fae baseline compare reviewed.json old.mjs new.mjs | fae migrate plan baseline.json candidate.json [consumers.json] | fae generate schema.json Model new-directory | fae verify change evidence.json');
+    throw new Error('Usage: fae discover targets.json new-manifest.json [manual.json] | fae baseline minimize reviewed.json old.mjs new.mjs reduced.json [budget] | fae baseline capture actions.json adapter.mjs draft.json | fae baseline compare reviewed.json old.mjs new.mjs | fae migrate plan baseline.json candidate.json [consumers.json] | fae generate schema.json Model new-directory | fae verify change evidence.json');
   }
 } catch (error) {
   console.error(JSON.stringify({ status: 'review', diagnostics: [describeError(error)] }));

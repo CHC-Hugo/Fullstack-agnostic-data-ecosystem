@@ -1,0 +1,15 @@
+export const errors = {
+  FAE001: ['Input or command failed. Check JSON syntax, paths and adapter exports.', '輸入或指令失敗。檢查 JSON 語法、路徑和配接器匯出。'],
+  FAE002: ['Invalid scenario. Use v1 and a nonempty expectation for each action.', '情境格式有誤。使用 v1 並為每個動作指定非空預期結果。'],
+  FAE100: ['Unsupported schema. Check keywords and cyclic references before review.', '無法判定契約。檢查關鍵字與循環引用並人工審查。'],
+  FAE101: ['Type changed. Keep the old type or introduce a versioned field.', '型別改變。保留舊型別或新增版本化欄位。'],
+  FAE102: ['Constraint changed. Check both producers and consumers before rollout.', '限制條件改變。上線前驗證資料提供端與使用端。'],
+  FAE103: ['Field removed. Restore it until readers migrate.', '欄位被刪除。讀取端遷移完畢前先恢復欄位。'],
+  FAE104: ['Required status changed. Preserve presence rules during migration.', '必填狀態改變。遷移期間保留原有必填規則。'],
+  FAE105: ['Incompatible new field. Try an optional field or version a closed schema.', '新增欄位不相容。改為選填，或為封閉契約建立新版本。'],
+  FAE106: ['Union changed. Review each alternative and its order.', '聯集型別變更。逐一檢查分支及順序。'],
+  FAE110: ['Invalid raw response. Check the reported provider key and value type.', '原始回應無效。查看指定的資料來源鍵名與值型別。'],
+  FAE201: ['Action differs. Record one observation for each step in order.', '動作不一致。依序為每一步記錄一筆結果。'],
+  FAE202: ['State differs. Check the reported path, units and stale results.', '狀態不一致。檢查指定路徑、單位和殘留的舊資料。'],
+  FAE301: ['Performance budget exceeded. Repeat on the baseline host and inspect medians.', '超過效能門檻。回到基準機器重測並比較中位數。'],
+};

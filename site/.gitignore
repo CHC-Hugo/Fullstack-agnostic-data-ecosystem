@@ -1,0 +1,8 @@
+/.vitepress/cache/
+/.vitepress/dist/
+/pages/api.md
+/pages/zh-TW/api.md
+/pages/errors.md
+/pages/zh-TW/errors.md
+/pages/public/
+/.snippets/

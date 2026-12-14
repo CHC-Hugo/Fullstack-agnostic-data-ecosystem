@@ -25,7 +25,7 @@ rows = []
 
 def dotnet_version():
     path = Path(args.dotnet)
-    config = path.with_name(path.stem + ".runtimeconfig.json")
+    config = path.with_name(path.name.removesuffix(".exe") + ".runtimeconfig.json")
     settings = json.loads(config.read_text())["runtimeOptions"]
     for framework in settings.get("includedFrameworks", []):
         if framework["name"] == "Microsoft.AspNetCore.App":

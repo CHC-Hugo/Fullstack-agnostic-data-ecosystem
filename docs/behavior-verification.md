@@ -69,6 +69,19 @@ and optionally `dispose()` for cleanup. Only load trusted local code.
 Use `--record new.json` to save a new trace. Use synthetic data throughout.
 Traces can contain full response values and diagnostics can include scalar values.
 
+## Verify a recorded Trace using only Python
+
+Use Python 3.10+ without installing the SDK or Node.js.
+
+```sh
+python python/fae_behavior.py --spec contracts/behavior/switch-user.json --trace examples/behavior/reference.json --json
+```
+
+Add `--baseline reference.json` for exact state comparison. The Python
+reader checks files only. Live adapters, recording and repair belong to
+the Node CLI. See the [v1 draft](../site/pages/spec.md) for the
+interoperability requirements.
+
 ## Interpret failures
 
 Exit 0 means the evaluated trace passed. Exit 1 indicates an action

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FAE v1 Trace",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": ["action", "state"],
+    "properties": {
+      "action": { "type": "string", "minLength": 1 },
+      "state": true
+    },
+    "additionalProperties": true
+  }
+}

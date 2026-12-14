@@ -72,13 +72,18 @@ The [migration guide](../site/pages/migration.md) includes both CLI examples.
 Reduction requires replayable fixtures. Discovery covers selected typed
 functions and produces suggestions for review. Keep running the full suite.
 
-- [ ] **5. Publish a portable behavior specification draft.** Start from
+- [x] **5. Publish a portable behavior specification draft.** Start from
   the existing [v1 schema](../packages/verify/behavior.schema.json). Document
   step ordering, absent vs null fields, object and array comparisons, error
   paths, version negotiation and handling of unsupported features. Ship
   valid and invalid fixtures with expected verdicts. Require an independent
   Python implementation with no Node subprocess and the JS runner to agree
   on every fixture before declaring the format stable.
+
+The [v1 draft](../site/pages/spec.md) covers recorded traces. Run
+`npm run verify:conformance` after building to compare both CLIs against
+the [shared fixtures](../contracts/conformance/behavior-v1.json).
+The [Python reader](../python/fae_behavior.py) can also run on its own.
 
 ## Wave 3 — Validate on independent projects
 

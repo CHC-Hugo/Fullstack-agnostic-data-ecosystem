@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- Verify recorded traces with standalone Python and the v1 conformance fixtures.
+- Return review (exit 2) for incomplete or malformed observations. A missing
+  expected field within an observed state still reports drift (exit 1).
+
 - License FAE under MIT.
 - Define application models, batch related reads and verify JSON contracts.
 - Compare recorded behavior and run Node HTTP, Python and .NET integration examples.

@@ -30,6 +30,13 @@ try {
       const path = locale + (slug === 'index' ? '' : slug + '.html');
       assert((await page.goto(root + path)).ok(), path);
       await page.locator('main h1').first().waitFor();
+      if (slug === 'spec') {
+        const pending = page.waitForEvent('download');
+        await page.locator('main a[download="fae_behavior.py"]').click();
+        const artifact = await pending;
+        assert.equal(artifact.suggestedFilename(), 'fae_behavior.py');
+        assert.deepEqual(readFileSync(await artifact.path()), readFileSync('.vitepress/dist/fae_behavior.py'));
+      }
       const count = {architecture:3, agents:1, migration:1, frontend:1}[slug];
       if (count) await page.locator('main svg[id^="mermaid"]').nth(count-1).waitFor();
       const links = await page.locator('main a[href]').evaluateAll(elements => elements.map(a => a.href));

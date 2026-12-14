@@ -44,6 +44,12 @@ write('public/api.json', JSON.stringify({ version, api }, null, 2));
 write('public/errors.json', JSON.stringify(Object.entries(errors).map(([code, [en, tw]]) =>
   ({ code, en, 'zh-TW': tw })), null, 2));
 copyFileSync('../packages/verify/behavior.schema.json', 'pages/public/behavior.schema.json');
+for (const file of ['trace.schema.json', 'behavior-v1.json']) {
+  copyFileSync('../contracts/conformance/' + file, 'pages/public/' + file);
+}
+const notice = read('../LICENSE').trim().split('\n').map(line => '# ' + line).join('\n');
+write('public/fae_behavior.py', notice + '\n' + read('../python/fae_behavior.py'));
+copyFileSync('../LICENSE', 'pages/public/LICENSE.txt');
 const index = ['# FAE ' + version, '> Cross-stack contract and behavior verification.'];
 const full = [...index];
 for (const [lang, prefix] of ['', 'zh-TW/'].entries()) {

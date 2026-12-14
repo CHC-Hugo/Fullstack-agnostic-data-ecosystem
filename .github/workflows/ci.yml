@@ -112,6 +112,7 @@ jobs:
           dotnet pack dotnet/Fae.Contracts.csproj -c Release --no-restore -o dist/release
           python scripts/check-licenses.py
       - run: python -m pip install -r python/requirements.txt
+      - run: python scripts/check-behavior-schemas.py
       - run: python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
       - run: python python/verify_custom.py dotnet/bin/Release/net10.0/Fae.Contracts
       - run: python python/verify_mcp.py

@@ -8,7 +8,41 @@ Coding agents have made rewriting a frontend, backend or data layer cheap. Showi
 
 ![CI](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/actions/workflows/ci.yml/badge.svg)
 
-[Quick start](#quick-start) · [Compare two implementations](#compare-two-implementations) · [Contract changes](#try-a-contract-change) · [Reference SDK](#reference-sdk)
+[What FAE checks](#what-fae-checks) · [Quick start](#quick-start) · [Compare two implementations](#compare-two-implementations) · [Contract changes](#try-a-contract-change) · [Reference SDK](#reference-sdk)
+
+## What FAE checks
+
+Use FAE when you, or a coding agent, rewrite part of a system and need to know
+that nothing users rely on has changed.
+
+| Question | Command | What you get |
+| --- | --- | --- |
+| Does the new version show the same states in the same order? | `fae-verify` | The step, field path and a fix hint, such as "step 3 still shows the previous user's data" |
+| Do the old and new applications behave the same for the same actions? | `fae baseline capture`, `fae baseline compare` | Differences from the reviewed baseline and between the two runs |
+| Will this API schema change break a consumer? | `fae migrate plan` | Breaking fields, affected consumers and the scenarios to replay |
+| Which code reads this field? | `fae discover` | Source locations, as suggestions to review |
+| Which steps actually cause the failure? | `fae baseline minimize` | The shortest replay that still fails |
+| Can a renamed field be mapped back? | `fae-verify --repair` | A field mapping, proposed only after it makes the trace pass |
+| How do I check a large trace or many scenarios? | `--stream`, `fae verify suite` | Batched reading, paged reports and reuse of unchanged passing cases |
+
+Every check ends with an exit code: 0 passed, 1 behavior or a contract
+changed, 2 a person needs to review. Run it in CI or give the JSON report to
+a coding agent.
+
+```text
+old app ── record actions and states ──▶ draft baseline ── a person reviews ──▶ reviewed baseline
+                                                                                       │
+new app ── replay the same actions ───────────────────────────────────────────────────▶ compare ──▶ pass, or the step and field that differ
+```
+
+FAE is not an application framework and does not replace unit tests. It
+checks only what a scenario names or a baseline records, so it cannot tell
+that cents became dollars when both are numbers. The application under test
+does not install FAE: any stack that can write JSON works.
+
+This repository started as a TypeScript data SDK. That code remains as the
+[reference SDK](#reference-sdk), used as an example and a test subject.
+Only [`@faehq/verify`](https://www.npmjs.com/package/@faehq/verify) is published.
 
 ## Quick start
 

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "scenario": "provider-parity",
+  "steps": [
+    {
+      "action": "user", "input": "1",
+      "expect": {"status":"success","data":{"id":"1","name":"小華","email":"1@example.com"}}
+    },
+    {
+      "action": "user", "input": "extra",
+      "expect": {"status":"success","data":{"id":"extra","name":"小華","email":"extra@example.com"}}
+    },
+    {
+      "action": "subscribe", "input": "1",
+      "expect": {"events":[{"status":"loading","data":null,"error":null},{"status":"success","data":{"id":"1","name":"小華","email":"1@example.com"},"error":null}]}
+    },
+    {
+      "action": "user", "input": "missing",
+      "expect": {"status":"error","code":"USER_NOT_FOUND","message":"HTTP 404"}
+    },
+    {
+      "action": "user", "input": "renamed",
+      "expect": {"status":"error","code":"INVALID_USER_RAW","message":"HTTP 500","diagnosticCode":"FAE110","path":"$.email_address","expected":"string","actual":"missing"}
+    },
+    {
+      "action": "user", "input": "wrong",
+      "expect": {"status":"error","code":"INVALID_USER_RAW","message":"HTTP 500","diagnosticCode":"FAE110","path":"$.id","expected":"string","actual":"number"}
+    },
+    {
+      "action": "order", "input": "1",
+      "expect": {"status":"success","data":{"id":"1","items":[{"sku":"茶","cents":125},{"sku":"B","cents":50}],"totalCents":175,"shipped":false}}
+    },
+    {
+      "action": "order", "input": "missing",
+      "expect": {"status":"error","code":"ORDER_NOT_FOUND","message":"HTTP 404"}
+    },
+    {
+      "action": "order", "input": "wrong",
+      "expect": {"status":"error","code":"INVALID_ORDER_RAW","message":"HTTP 500","diagnosticCode":"FAE110","path":"$.items[0].cents","expected":"number","actual":"string"}
+    }
+  ]
+}

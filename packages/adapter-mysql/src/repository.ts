@@ -1,9 +1,9 @@
-import { userAdapter } from '@fae/core/repository';
+import { userAdapter } from '@faehq/core/repository';
 import type {
   UserDataProvider,
   UserEntityRaw,
   UserRepository,
-} from '@fae/core';
+} from '@faehq/core';
 import mysql, { type ResultSetHeader } from 'mysql2/promise';
 import { rowToUserEntityRaw } from './row-mapper.js';
 import type { MysqlAdapterConfig, MysqlAdapterHandle, UserRow } from './types.js';

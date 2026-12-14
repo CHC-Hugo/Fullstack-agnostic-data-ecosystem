@@ -1,5 +1,5 @@
 import mysql, { type ResultSetHeader, type RowDataPacket } from 'mysql2/promise';
-import type { DocumentStore } from '@fae/core/repository';
+import type { DocumentStore } from '@faehq/core/repository';
 import type { MysqlAdapterConfig } from './types.js';
 
 // MariaDB exposes JSON as text while mysql2 normally decodes native MySQL JSON.

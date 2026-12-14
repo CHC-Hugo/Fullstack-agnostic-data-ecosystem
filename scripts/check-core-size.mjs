@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib';
 
 for (const name of ['createEntityService', 'createUserEntityService']) {
   const result = await build({
-    stdin: { contents: `export { ${name} } from '@fae/core'`, resolveDir: process.cwd() },
+    stdin: { contents: `export { ${name} } from '@faehq/core'`, resolveDir: process.cwd() },
     platform: 'browser', format: 'esm', bundle: true, minify: true, write: false, metafile: true,
   });
   const bytes = gzipSync(result.outputFiles[0].contents).length;

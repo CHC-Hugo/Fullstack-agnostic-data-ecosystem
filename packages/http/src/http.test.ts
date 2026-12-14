@@ -1,6 +1,6 @@
 import { createServer, type RequestListener } from 'node:http';
 import { once } from 'node:events';
-import { createUserEntityService } from '@fae/core';
+import { createUserEntityService } from '@faehq/core';
 import { expect, it } from 'vitest';
 import { createHttpUserProvider, type HttpOptions } from './index.js';
 

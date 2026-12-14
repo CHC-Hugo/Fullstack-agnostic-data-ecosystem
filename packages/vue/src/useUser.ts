@@ -5,7 +5,7 @@ import {
   type AsyncState,
   type EntityService,
   type UserEntity,
-} from '@fae/core';
+} from '@faehq/core';
 import { FaeServiceKey } from './keys.js';
 import { useFaeEntity } from './useFaeEntity.js';
 

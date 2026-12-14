@@ -6,8 +6,8 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w @fae/core && npm run build --workspaces --if-present",
-    "typecheck": "npm run build -w @fae/core && npm run typecheck --workspaces --if-present",
+    "build": "npm run build -w @faehq/core && npm run build --workspaces --if-present",
+    "typecheck": "npm run build -w @faehq/core && npm run typecheck --workspaces --if-present",
     "check:size": "node scripts/check-core-size.mjs",
     "benchmark": "node scripts/benchmark.mjs",
     "check:performance": "node scripts/check-performance.mjs",
@@ -18,10 +18,10 @@
     "verify:migration": "node scripts/check-migration.mjs",
     "verify:discovery": "node scripts/check-discovery.mjs",
     "test": "vitest run",
-    "check:user": "npm run build -w @fae/core -w @fae/verify && node examples/check-user.mjs",
+    "check:user": "npm run build -w @faehq/core -w @faehq/verify && node examples/check-user.mjs",
     "contract:export": "node scripts/export-schema.mjs",
     "contract:diff": "node scripts/diff-schema.mjs",
-    "contract:check": "npm run build -w @fae/verify -w @fae/core -w @fae/order && npm run contract:export -- examples/order.mjs dist/order.schema.json && npm run contract:diff -- contracts/user.v1.json packages/core/dist/user-raw.schema.json && npm run contract:diff -- contracts/order.v1.json dist/order.schema.json"
+    "contract:check": "npm run build -w @faehq/verify -w @faehq/core -w @faehq/order && npm run contract:export -- examples/order.mjs dist/order.schema.json && npm run contract:diff -- contracts/user.v1.json packages/core/dist/user-raw.schema.json && npm run contract:diff -- contracts/order.v1.json dist/order.schema.json"
   },
   "devDependencies": {
     "@angular/common": "^19.2.25",

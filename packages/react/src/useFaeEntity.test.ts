@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement, useLayoutEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { AsyncState } from '@fae/core';
+import type { AsyncState } from '@faehq/core';
 import { entityBridgeContract } from '../../core/src/testing/entity-bridge-contract.js';
 import { useFaeEntity } from './useFaeEntity.js';
 

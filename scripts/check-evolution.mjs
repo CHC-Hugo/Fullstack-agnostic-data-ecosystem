@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { compareSchemas } from '@fae/verify/schema';
+import { compareSchemas } from '@faehq/verify/schema';
 import member from '../examples/member.mjs';
 import { Member } from '../examples/member.mjs';
-import { plan } from '@fae/verify/plan';
+import { plan } from '@faehq/verify/plan';
 
 const schema = member.toJSONSchema();
 const additive = plan(Member.toJSONSchema(), schema);

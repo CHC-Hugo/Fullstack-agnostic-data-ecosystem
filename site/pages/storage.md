@@ -5,8 +5,8 @@
 Use Node 22.13+ for a local in-memory database. The synchronous driver can block the event loop. Close resources even when a read fails.
 
 ```ts
-import { createSqliteAdapter } from '@fae/adapter-sqlite';
-import { createUserEntityService } from '@fae/core';
+import { createSqliteAdapter } from '@faehq/adapter-sqlite';
+import { createUserEntityService } from '@faehq/core';
 
 const db = createSqliteAdapter();
 try {
@@ -22,9 +22,9 @@ try {
 
 | Database | Package | Test environment |
 | --- | --- | --- |
-| PostgreSQL | @fae/adapter-postgres | FAE_TEST_POSTGRES_URL |
-| MySQL / MariaDB | @fae/adapter-mysql | FAE_TEST_MYSQL_URL |
-| MongoDB | @fae/adapter-mongodb | FAE_TEST_MONGO_URL |
+| PostgreSQL | @faehq/adapter-postgres | FAE_TEST_POSTGRES_URL |
+| MySQL / MariaDB | @faehq/adapter-mysql | FAE_TEST_MYSQL_URL |
+| MongoDB | @faehq/adapter-mongodb | FAE_TEST_MONGO_URL |
 | SQL Server | .NET EF Core | FAE_TEST_SQLSERVER |
 
 Use disposable instances. Initialize the SQL document schema before Order tests. MongoDB creates and drops test databases. Run npm test for Node adapters. The SQL Server fixture runs separately via Python and ASP.NET Core. [Setup scripts and examples](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/integrations.md).

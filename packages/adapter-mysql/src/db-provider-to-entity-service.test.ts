@@ -1,4 +1,4 @@
-import { createUserEntityService } from '@fae/core';
+import { createUserEntityService } from '@faehq/core';
 import { describe, expect, it } from 'vitest';
 import {
   createMysqlUserProvider,

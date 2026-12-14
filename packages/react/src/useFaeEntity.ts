@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { AsyncState, EntityService } from '@fae/core';
+import type { AsyncState, EntityService } from '@faehq/core';
 
 function idleState<T>(): AsyncState<T> {
   return { status: 'idle', data: null, error: null };

@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { mkdtemp, rmdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { defineEntity, field } from '@fae/entity';
+import { defineEntity, field } from '@faehq/entity';
 import { createSqliteDocumentStore, createSqliteRelationStore } from './index.js';
 
 const Person = defineEntity('Person', {

@@ -1,5 +1,5 @@
 {
-  "name": "@fae/adapter-postgres",
+  "name": "@faehq/adapter-postgres",
   "license": "MIT",
   "version": "0.1.0",
   "type": "module",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fae/core": "*",
+    "@faehq/core": "*",
     "@types/pg": "^8.15.0",
     "pg": "^8.16.0"
   },

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createUserEntityService } from '@fae/core';
+import { createUserEntityService } from '@faehq/core';
 import { describeUserRepositoryContract } from '../../core/src/testing/user-repository-contract.js';
 import { createMongodbAdapter, createMongodbUserRepository } from './index.js';
 import { createFakeMongodbResources } from './testing/fake-resources.js';

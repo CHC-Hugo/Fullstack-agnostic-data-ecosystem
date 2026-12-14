@@ -1,5 +1,5 @@
 import { ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
-import type { AsyncState, EntityService } from '@fae/core';
+import type { AsyncState, EntityService } from '@faehq/core';
 import { idleState } from './async-state.js';
 
 /**

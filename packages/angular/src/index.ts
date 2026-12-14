@@ -21,10 +21,10 @@ export type {
   EntityService,
   UserEntity,
   UserRepository,
-} from '@fae/core';
+} from '@faehq/core';
 
 export {
   createEntityService,
   createUserEntityService,
   defaultUserEntityService,
-} from '@fae/core';
+} from '@faehq/core';

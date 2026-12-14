@@ -1,8 +1,8 @@
 {
-  "name": "@fae/core",
+  "name": "@faehq/core",
   "license": "MIT",
   "version": "0.1.0",
-  "description": "Fullstack-agnostic data adapter core — pure TypeScript, zero framework coupling",
+  "description": "Reference SDK core for FAE (Framework-Agnostic Equivalence) — pure TypeScript, zero framework coupling",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

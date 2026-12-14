@@ -1,4 +1,4 @@
-import type { DataProvider, UserDataProvider, UserEntityRaw } from '@fae/core';
+import type { DataProvider, UserDataProvider, UserEntityRaw } from '@faehq/core';
 
 export interface HttpOptions {
   /** Collection URL without an id, query or fragment. */

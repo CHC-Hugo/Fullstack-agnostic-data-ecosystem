@@ -1,6 +1,6 @@
 import { Pool, type Client, type PoolConfig } from 'pg';
-import type { UserEntityRaw, UserRepository } from '@fae/core';
-import { userAdapter, type DocumentStore } from '@fae/core/repository';
+import type { UserEntityRaw, UserRepository } from '@faehq/core';
+import { userAdapter, type DocumentStore } from '@faehq/core/repository';
 
 export function createPostgresDocumentStore(config: PoolConfig | Client = {}, kind = 'order'): DocumentStore {
   const db = 'query' in config ? config : new Pool(config);

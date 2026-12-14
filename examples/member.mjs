@@ -1,4 +1,4 @@
-import { defineEntity, field } from '@fae/entity';
+import { defineEntity, field } from '@faehq/entity';
 
 export const Member = defineEntity('Member', {
   id: field.string(),

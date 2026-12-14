@@ -1,4 +1,4 @@
-import type { UserEntityRaw } from '@fae/core';
+import type { UserEntityRaw } from '@faehq/core';
 import type { UserDocument } from './types.js';
 
 /** Map a MongoDB document to the shared {@link UserEntityRaw} contract */

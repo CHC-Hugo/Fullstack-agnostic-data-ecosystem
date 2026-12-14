@@ -3,7 +3,7 @@
 只有部分功能需要好友時，可以沿用原有欄位建立新定義，並保留資料來源使用的欄位名稱。
 
 ```ts
-import { defineEntity, field, type EntityOf, type RawOf } from '@fae/entity';
+import { defineEntity, field, type EntityOf, type RawOf } from '@faehq/entity';
 
 const User = defineEntity('User', {
   id: field.string(),

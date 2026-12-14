@@ -1,4 +1,4 @@
-import { createEntityService, createEntityController } from '@fae/core';
+import { createEntityService, createEntityController } from '@faehq/core';
 
 let finish;
 const selection = createEntityController(createEntityService({

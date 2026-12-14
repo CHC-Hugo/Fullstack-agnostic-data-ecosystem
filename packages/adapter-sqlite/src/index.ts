@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 export { createSqliteRelationStore } from './relations.js';
-import type { UserEntityRaw, UserRepository } from '@fae/core';
-import { userAdapter, type DocumentStore } from '@fae/core/repository';
+import type { UserEntityRaw, UserRepository } from '@faehq/core';
+import { userAdapter, type DocumentStore } from '@faehq/core/repository';
 
 export function createSqliteDocumentStore(filename = ':memory:', kind = 'order'): DocumentStore {
   const db = new DatabaseSync(filename);

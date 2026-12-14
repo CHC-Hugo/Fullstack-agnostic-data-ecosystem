@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { CoreDataService } from '@fae/core';
+import { CoreDataService } from '@faehq/core';
 
 export const FaeContext = createContext<CoreDataService | null>(null);
 

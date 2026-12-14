@@ -6,7 +6,7 @@ import { createEntityService } from './index.js';
  * can load workspace TypeScript and run a suite.
  */
 describe('monorepo test harness', () => {
-  it('loads @fae/core public API under Vitest', () => {
+  it('loads @faehq/core public API under Vitest', () => {
     expect(typeof createEntityService).toBe('function');
   });
 });

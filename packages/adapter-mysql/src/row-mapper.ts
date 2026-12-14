@@ -1,4 +1,4 @@
-import type { UserEntityRaw } from '@fae/core';
+import type { UserEntityRaw } from '@faehq/core';
 import type { UserRow } from './types.js';
 
 /** Map a MySQL row to the shared {@link UserEntityRaw} DTO */

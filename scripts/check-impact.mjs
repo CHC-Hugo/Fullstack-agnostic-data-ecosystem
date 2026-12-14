@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { createOrderEntityService } from '@fae/order';
-import { capture } from '@fae/verify';
-import { verifyChange } from '@fae/verify/plan';
+import { createOrderEntityService } from '@faehq/order';
+import { capture } from '@faehq/verify';
+import { verifyChange } from '@faehq/verify/plan';
 
 const load = async path => JSON.parse(await readFile(path, 'utf8'));
 const baseline = await load('contracts/order.v1.json');

@@ -1,6 +1,6 @@
 <script setup>
-import { createUserEntityService } from '@fae/core'
-import { useUser } from '@fae/vue'
+import { createUserEntityService } from '@faehq/core'
+import { useUser } from '@faehq/vue'
 
 const { data: initial } = await useAsyncData('first', () => createUserEntityService().fetch('1'))
 const id = ref(null)

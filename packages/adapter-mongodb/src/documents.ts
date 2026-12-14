@@ -1,5 +1,5 @@
 import { MongoClient } from 'mongodb';
-import type { DocumentStore } from '@fae/core/repository';
+import type { DocumentStore } from '@faehq/core/repository';
 import type { MongodbAdapterConfig } from './types.js';
 
 export function createMongodbDocumentStore(config: MongodbAdapterConfig, kind = 'order'): DocumentStore {

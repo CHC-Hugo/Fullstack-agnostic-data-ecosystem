@@ -1,4 +1,4 @@
--- FAE MySQL schema — aligns with @fae/core UserEntityRaw (snake_case DTO)
+-- FAE MySQL schema — aligns with @faehq/core UserEntityRaw (snake_case DTO)
 
 CREATE TABLE IF NOT EXISTS users (
   id            VARCHAR(36)  NOT NULL PRIMARY KEY,
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   UNIQUE KEY uk_users_email (email_address)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Seed data (matches @fae/core mock users)
+-- Seed data (matches @faehq/core mock users)
 INSERT INTO users (id, user_name, email_address) VALUES
   ('1', 'Alice Chen', 'alice@example.com'),
   ('2', 'Bob Lin',     'bob@example.com')

@@ -1,5 +1,5 @@
 {
-  "name": "@fae/vue",
+  "name": "@faehq/vue",
   "license": "MIT",
   "version": "0.1.0",
   "description": "Vue adapter for FAE — composables and provider bridging EntityService",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fae/core": "*"
+    "@faehq/core": "*"
   },
   "peerDependencies": {
     "vue": ">=3.3.0"

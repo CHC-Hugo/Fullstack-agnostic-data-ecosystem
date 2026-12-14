@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { capture, verify } from '@fae/verify';
+import { capture, verify } from '@faehq/verify';
 import { startApi } from '../examples/node-api/app.mjs';
 import { connect } from '../examples/node-api/client.mjs';
 

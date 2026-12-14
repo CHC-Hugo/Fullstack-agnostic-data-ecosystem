@@ -1,6 +1,6 @@
 import { Client } from 'pg';
 import { describe, afterEach, it, expect } from 'vitest';
-import { createUserEntityService } from '@fae/core';
+import { createUserEntityService } from '@faehq/core';
 import { describeUserRepositoryContract } from '../../core/src/testing/user-repository-contract.js';
 import { createPostgresAdapter } from './index.js';
 

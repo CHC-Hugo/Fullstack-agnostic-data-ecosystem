@@ -1,4 +1,4 @@
-import type { DocumentStore } from '@fae/core/repository';
+import type { DocumentStore } from '@faehq/core/repository';
 import { createPlanner } from './batch.js';
 import { Relation, type Fields } from './fields.js';
 import type { Loaders } from './selection.js';

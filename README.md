@@ -1,4 +1,4 @@
-# Fullstack-Agnostic Data Ecosystem (FAE)
+# FAE — Framework-Agnostic Equivalence
 
 **English** · [繁體中文](./README.zh-TW.md) · [Documentation](https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/)
 
@@ -20,7 +20,7 @@ Use Node.js 22.13 or newer and npm. This check compares two recorded traces agai
 
 ~~~sh
 npm ci
-npm run build -w @fae/verify
+npm run build -w @faehq/verify
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/reference.json
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/stale.json
 ~~~
@@ -121,7 +121,7 @@ Services without a contract and direct Repository calls keep their existing beha
 
 The core build exports the same field definitions as JSON Schema 2020-12 at
 `packages/core/dist/user-raw.schema.json` (package path
-`@fae/core/user-raw.schema.json`). Other stacks can validate captured responses
+`@faehq/core/user-raw.schema.json`). Other stacks can validate captured responses
 against this file. The check covers supplied samples only.
 
 ## Choose a workflow
@@ -139,25 +139,27 @@ against this file. The check covers supplied samples only.
 
 ## Packages
 
+npm packages use the `@faehq` scope because `@fae` belongs to another publisher. The CLI commands `fae` and `fae-verify`, PyPI `fae-contracts` and NuGet `FAE.Contracts` keep their names ([ADR 18](docs/adr/0018-rename-to-faehq-scope.md)).
+
 | Package | Role | Status | Description |
 | --- | --- | --- | --- |
-| `@fae/verify` | Verification | Local workspace | [Standalone behavior checks](docs/behavior-verification.md), baseline capture, paired comparison, [migration plans and model generation](docs/toolchain.md) |
+| `@faehq/verify` | Verification | Local workspace | [Standalone behavior checks](docs/behavior-verification.md), baseline capture, paired comparison, [migration plans and model generation](docs/toolchain.md) |
 | Portable contracts | Verification | Prototype | JSON Schema export and compatibility checks for User and custom Entities |
 | [Python MCP server](docs/agents/contract-tools.md) | Verification | Local example | Contract, diagnostic, behavior and repair tools for coding agents |
 | [.NET 10 validator](docs/integrations.md#net-10) | Verification | Local example | Check User and Order JSON against embedded v1 contracts from C# or stdin |
 | [ASP.NET Core and EF Core](docs/integrations.md#aspnet-core-and-ef-core) | Verification | Integration example | Compare Minimal API and controller reads on SQLite or SQL Server with three Python providers |
-| `@fae/core` | Reference SDK | ✅ Available | Entity Service, types, transforms, User example, `CoreDataService` facade |
-| `@fae/entity` | Reference SDK | Local workspace | Typed field declarations, projections, relationship loading and JSON Schema export |
-| `@fae/order` | Reference SDK | Local workspace | [Order service and storage](docs/integrations.md#orders) on all four database adapters |
-| `@fae/http` | Reference SDK | Local workspace | [HTTP Data Provider and Node SQLite API](docs/http.md) |
-| `@fae/adapter-mysql` | Reference SDK | ✅ Available | MySQL `UserRepository` + `UserDataProvider` |
-| `@fae/adapter-mongodb` | Reference SDK | ✅ Available | MongoDB `UserRepository` + `UserDataProvider` |
-| `@fae/adapter-postgres` | Reference SDK | Local workspace | PostgreSQL pool or connected client |
-| `@fae/adapter-sqlite` | Reference SDK | Local workspace | Built-in Node SQLite, file or memory |
-| `@fae/react` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `FaeProvider` |
-| `@fae/vue` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `FaeProvider` / plugin |
-| `@fae/angular` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `provideFae` |
-| `@fae/svelte` | Reference SDK | Local workspace | Svelte 5 stores and User context |
+| `@faehq/core` | Reference SDK | ✅ Available | Entity Service, types, transforms, User example, `CoreDataService` facade |
+| `@faehq/entity` | Reference SDK | Local workspace | Typed field declarations, projections, relationship loading and JSON Schema export |
+| `@faehq/order` | Reference SDK | Local workspace | [Order service and storage](docs/integrations.md#orders) on all four database adapters |
+| `@faehq/http` | Reference SDK | Local workspace | [HTTP Data Provider and Node SQLite API](docs/http.md) |
+| `@faehq/adapter-mysql` | Reference SDK | ✅ Available | MySQL `UserRepository` + `UserDataProvider` |
+| `@faehq/adapter-mongodb` | Reference SDK | ✅ Available | MongoDB `UserRepository` + `UserDataProvider` |
+| `@faehq/adapter-postgres` | Reference SDK | Local workspace | PostgreSQL pool or connected client |
+| `@faehq/adapter-sqlite` | Reference SDK | Local workspace | Built-in Node SQLite, file or memory |
+| `@faehq/react` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `FaeProvider` |
+| `@faehq/vue` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `FaeProvider` / plugin |
+| `@faehq/angular` | Reference SDK | ✅ Available | `useFaeEntity`, `useUser`, `provideFae` |
+| `@faehq/svelte` | Reference SDK | Local workspace | Svelte 5 stores and User context |
 | Backend runtime adapters | — | ⏳ Deferred | Node / Java / Python / .NET official packages |
 
 ## Reference SDK
@@ -188,7 +190,7 @@ The [Member declaration](examples/member.mjs) maps the provider's
 `display_name` to `name`. Extend it when the app needs a social profile.
 
 ```js
-import { defineEntity, field } from '@fae/entity';
+import { defineEntity, field } from '@faehq/entity';
 
 const Member = defineEntity('Member', {
   id: field.string(),
@@ -237,7 +239,7 @@ flowchart TB
         Routes[HTTP routes / BFF]
     end
 
-    subgraph core ["@fae/core"]
+    subgraph core ["@faehq/core"]
         Entity[Entity and Raw Entity]
         EntityService[Entity Service]
         Transform[toEntity transforms]
@@ -268,7 +270,7 @@ With a contract, `fetch` rejects invalid input with `INVALID_RAW_ENTITY` and
 `subscribe` emits an error. The mapper receives the parsed result.
 
 ```ts
-import { createEntityService, toRawSchema } from '@fae/core';
+import { createEntityService, toRawSchema } from '@faehq/core';
 import { z } from 'zod';
 
 const contract = z.object({ id: z.string(), total_cents: z.number() });
@@ -303,7 +305,7 @@ Python, .NET and MCP. Keep database credentials on the server.
 Generic read + one-shot subscribe by id — the primary core API:
 
 ```typescript
-import { createEntityService, createUserEntityService } from '@fae/core';
+import { createEntityService, createUserEntityService } from '@faehq/core';
 
 // Official User example
 const users = createUserEntityService();
@@ -341,7 +343,7 @@ Cancellation rejects with code `ABORTED` when the provider settles.
 Thin User-oriented wrapper kept for existing call sites. Prefer Entity Service for new code:
 
 ```typescript
-import { CoreDataService } from '@fae/core';
+import { CoreDataService } from '@faehq/core';
 
 const service = new CoreDataService();
 const user = await service.fetchUser('1');
@@ -355,8 +357,8 @@ If you omit a Data Provider, core uses an in-memory **mock** User provider (Alic
 #### React adapter
 
 ```tsx
-import { CoreDataService } from '@fae/core';
-import { FaeProvider, useUser, useFaeEntity } from '@fae/react';
+import { CoreDataService } from '@faehq/core';
+import { FaeProvider, useUser, useFaeEntity } from '@faehq/react';
 
 function UserProfile({ id }: { id: string }) {
   const { status, data, error } = useUser(id);
@@ -406,7 +408,7 @@ Custom Entities: pass an `EntityService` into `useFaeEntity` — the provider is
 
 ```ts
 import { createApp } from 'vue';
-import { createFaePlugin, useUser } from '@fae/vue';
+import { createFaePlugin, useUser } from '@faehq/vue';
 
 const app = createApp(App);
 app.use(createFaePlugin());
@@ -422,7 +424,7 @@ Same semantics as React: `useFaeEntity`, `useUser`, provider/plugin. Names follo
 
 ```ts
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideFae, useUser } from '@fae/angular';
+import { provideFae, useUser } from '@faehq/angular';
 
 bootstrapApplication(AppComponent, {
   providers: [provideFae()],
@@ -439,7 +441,7 @@ Same semantics: `useFaeEntity`, `useUser`, `provideFae` / `useFaeService`.
 ```svelte
 <script>
   import { writable } from 'svelte/store';
-  import { userStore } from '@fae/svelte';
+  import { userStore } from '@faehq/svelte';
   const id = writable('1');
   const state = userStore(id);
 </script>
@@ -455,8 +457,8 @@ Use `entityStore(service, id)` for custom models.
 Initialize schema (`packages/adapter-mysql/schema/mysql.sql`), then:
 
 ```typescript
-import { CoreDataService } from '@fae/core';
-import { createMysqlAdapter, mysqlConfigFromEnv } from '@fae/adapter-mysql';
+import { CoreDataService } from '@faehq/core';
+import { createMysqlAdapter, mysqlConfigFromEnv } from '@faehq/adapter-mysql';
 
 const { provider, repository, disconnect } = createMysqlAdapter(mysqlConfigFromEnv());
 
@@ -482,8 +484,8 @@ await disconnect();
 Documents store **Raw Entity** field names (`user_name`, `email_address`) so the boundary matches MySQL:
 
 ```typescript
-import { createUserEntityService } from '@fae/core';
-import { createMongodbAdapter, mongodbConfigFromEnv } from '@fae/adapter-mongodb';
+import { createUserEntityService } from '@faehq/core';
+import { createMongodbAdapter, mongodbConfigFromEnv } from '@faehq/adapter-mongodb';
 
 const { provider, repository, disconnect } = createMongodbAdapter(mongodbConfigFromEnv());
 
@@ -501,10 +503,10 @@ await disconnect();
 
 #### Custom HTTP Data Provider
 
-Use [`@fae/http`](docs/http.md) for standard reads. For a custom transport, implement the provider interface.
+Use [`@faehq/http`](docs/http.md) for standard reads. For a custom transport, implement the provider interface.
 
 ```typescript
-import { createUserEntityService, type UserDataProvider } from '@fae/core';
+import { createUserEntityService, type UserDataProvider } from '@faehq/core';
 
 const httpProvider: UserDataProvider = {
   async fetchRawUser(id, signal) {
@@ -585,19 +587,19 @@ fullstack-agnostic-data-ecosystem/
 ├── examples/
 ├── python/
 ├── packages/
-│   ├── verify/               # @fae/verify
-│   ├── core/                 # @fae/core
-│   ├── entity/               # @fae/entity
-│   ├── order/                # @fae/order
-│   ├── http/                 # @fae/http
-│   ├── adapter-mysql/        # @fae/adapter-mysql
-│   ├── adapter-mongodb/      # @fae/adapter-mongodb
-│   ├── adapter-postgres/     # @fae/adapter-postgres
-│   ├── adapter-sqlite/       # @fae/adapter-sqlite
-│   ├── svelte/               # @fae/svelte
-│   ├── react/                # @fae/react
-│   ├── vue/                  # @fae/vue
-│   └── angular/              # @fae/angular
+│   ├── verify/               # @faehq/verify
+│   ├── core/                 # @faehq/core
+│   ├── entity/               # @faehq/entity
+│   ├── order/                # @faehq/order
+│   ├── http/                 # @faehq/http
+│   ├── adapter-mysql/        # @faehq/adapter-mysql
+│   ├── adapter-mongodb/      # @faehq/adapter-mongodb
+│   ├── adapter-postgres/     # @faehq/adapter-postgres
+│   ├── adapter-sqlite/       # @faehq/adapter-sqlite
+│   ├── svelte/               # @faehq/svelte
+│   ├── react/                # @faehq/react
+│   ├── vue/                  # @faehq/vue
+│   └── angular/              # @faehq/angular
 ├── .env.example
 ├── package.json
 ├── README.md
@@ -619,10 +621,10 @@ and their acceptance criteria.
 
 ### First publishable milestone (reference SDK)
 
-- [x] `@fae/core` — Entity Service, types, transforms, User example, mock provider
-- [x] `@fae/react` / `@fae/vue` / `@fae/angular` — semantic parity
-- [x] `@fae/adapter-mysql`
-- [x] `@fae/adapter-mongodb`
+- [x] `@faehq/core` — Entity Service, types, transforms, User example, mock provider
+- [x] `@faehq/react` / `@faehq/vue` / `@faehq/angular` — semantic parity
+- [x] `@faehq/adapter-mysql`
+- [x] `@faehq/adapter-mongodb`
 - [x] README aligned with domain model (`CONTEXT.md` / ADRs)
 
 ### After milestone 1

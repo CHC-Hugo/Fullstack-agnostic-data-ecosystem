@@ -2,13 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
 import { MongoClient } from 'mongodb';
 import { expect, it } from 'vitest';
-import { createPostgresDocumentStore } from '@fae/adapter-postgres';
-import { createMysqlDocumentStore } from '@fae/adapter-mysql';
-import { createMongodbDocumentStore } from '@fae/adapter-mongodb';
-import type { DocumentStore } from '@fae/core/repository';
+import { createPostgresDocumentStore } from '@faehq/adapter-postgres';
+import { createMysqlDocumentStore } from '@faehq/adapter-mysql';
+import { createMongodbDocumentStore } from '@faehq/adapter-mongodb';
+import type { DocumentStore } from '@faehq/core/repository';
 import { createOrderAdapter } from './index.js';
-import { createSqliteDocumentStore } from '@fae/adapter-sqlite';
-import { defineEntity, field } from '@fae/entity';
+import { createSqliteDocumentStore } from '@faehq/adapter-sqlite';
+import { defineEntity, field } from '@faehq/entity';
 
 const Member = defineEntity('Member', {
   id: field.string(), name: field.string().from('display_name'),

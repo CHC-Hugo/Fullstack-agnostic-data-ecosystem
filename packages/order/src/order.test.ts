@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { createOrderAdapter, createOrderEntityService } from './index.js';
-import { createSqliteDocumentStore } from '@fae/adapter-sqlite';
+import { createSqliteDocumentStore } from '@faehq/adapter-sqlite';
 
 it('reads an order through the service after create, replacement and deletion', async () => {
   const adapter = createOrderAdapter(createSqliteDocumentStore());

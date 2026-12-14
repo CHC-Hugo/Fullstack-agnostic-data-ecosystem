@@ -38,8 +38,8 @@ renames. Use the full specification below to check those.
 
 ## Verify another application
 
-Run `npm pack -w @fae/verify` in the workspace. Install the resulting tarball
-with `npm install -D /path/to/fae-verify-0.1.0.tgz` in the test project.
+Run `npm pack -w @faehq/verify` in the workspace. Install the resulting tarball
+with `npm install -D /path/to/faehq-verify-0.1.0.tgz` in the test project.
 Use `npx fae-verify` there in place of `node packages/verify/cli.mjs`.
 The application needs no SDK. A client written in any language can record JSON.
 

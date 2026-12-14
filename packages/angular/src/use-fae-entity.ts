@@ -1,5 +1,5 @@
 import { computed, effect, signal, untracked, type Signal } from '@angular/core';
-import type { AsyncState, EntityService } from '@fae/core';
+import type { AsyncState, EntityService } from '@faehq/core';
 import { idleState, loadingState } from './async-state.js';
 
 export type FaeEntityIdSource = string | null | undefined | Signal<string | null | undefined>;

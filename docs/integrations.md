@@ -22,8 +22,8 @@ default. Supply a filename for local persistence. Keep blocking queries off
 latency-sensitive servers. Node may print an experimental SQLite warning.
 
 ```ts
-import { createSqliteAdapter } from '@fae/adapter-sqlite';
-import { createUserEntityService } from '@fae/core';
+import { createSqliteAdapter } from '@faehq/adapter-sqlite';
+import { createUserEntityService } from '@faehq/core';
 
 const db = createSqliteAdapter();
 try {
@@ -41,7 +41,7 @@ adapter in the example. A configuration object creates a pool. Passing an
 already connected `pg.Client` transfers ownership to the adapter, including shutdown.
 
 ```ts
-import { createPostgresAdapter } from '@fae/adapter-postgres';
+import { createPostgresAdapter } from '@faehq/adapter-postgres';
 const db = createPostgresAdapter({ connectionString: process.env.DATABASE_URL });
 ```
 
@@ -57,8 +57,8 @@ It derives `totalCents` on read. The v1 schema checks the number type.
 The service additionally rejects fractional cents and unsafe integer totals.
 
 ```ts
-import { createOrderAdapter } from '@fae/order';
-import { createSqliteDocumentStore } from '@fae/adapter-sqlite';
+import { createOrderAdapter } from '@faehq/order';
+import { createSqliteDocumentStore } from '@faehq/adapter-sqlite';
 
 const orders = createOrderAdapter(createSqliteDocumentStore());
 try {
@@ -85,7 +85,7 @@ a temporary database. SQLite runs by default.
 
 ## Selection and performance
 
-Use `createEntityController(withSharedRequests(service))` from `@fae/core`
+Use `createEntityController(withSharedRequests(service))` from `@faehq/core`
 for an optional selection owner. Subscribe to receive the current snapshot,
 call `select(id)` to replace a selection, `select(null)` to clear it and
 `dispose()` when its owner closes. The service also accepts an
@@ -105,7 +105,7 @@ microseconds per operation on the same machine and Node version. SQLite uses
 ```svelte
 <script>
   import { writable } from 'svelte/store';
-  import { userStore } from '@fae/svelte';
+  import { userStore } from '@faehq/svelte';
   const id = writable('1');
   const state = userStore(id);
 </script>

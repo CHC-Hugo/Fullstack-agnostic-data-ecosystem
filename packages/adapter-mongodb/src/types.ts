@@ -1,6 +1,6 @@
-import type { UserDataProvider, UserRepository } from '@fae/core';
+import type { UserDataProvider, UserRepository } from '@faehq/core';
 
-export type { UserRepository } from '@fae/core';
+export type { UserRepository } from '@faehq/core';
 
 /** MongoDB connection settings — use {@link mongodbConfigFromEnv} for consistent env vars */
 export interface MongodbAdapterConfig {
@@ -12,7 +12,7 @@ export interface MongodbAdapterConfig {
 
 /**
  * Document shape stored in MongoDB.
- * Uses the same snake_case fields as {@link import('@fae/core').UserEntityRaw}
+ * Uses the same snake_case fields as {@link import('@faehq/core').UserEntityRaw}
  * so the Raw Entity boundary is never skipped.
  */
 export interface UserDocument {

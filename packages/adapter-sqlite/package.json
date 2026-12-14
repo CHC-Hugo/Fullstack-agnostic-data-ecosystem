@@ -1,5 +1,5 @@
 {
-  "name": "@fae/adapter-sqlite",
+  "name": "@faehq/adapter-sqlite",
   "license": "MIT",
   "version": "0.1.0",
   "type": "module",
@@ -19,7 +19,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fae/core": "*"
+    "@faehq/core": "*"
   },
   "engines": {
     "node": ">=22.13"

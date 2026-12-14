@@ -1,4 +1,4 @@
-# Fullstack-Agnostic Data Ecosystem (FAE)
+# FAE — Framework-Agnostic Equivalence
 
 [English](./README.md) · **繁體中文** · [技術文件](https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/zh-TW/)
 
@@ -18,7 +18,7 @@ AI 程式助理讓重寫前端、後端或資料層變得很便宜，但要證�
 
 ~~~sh
 npm ci
-npm run build -w @fae/verify
+npm run build -w @faehq/verify
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/reference.json
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/stale.json
 ~~~
@@ -93,7 +93,7 @@ npm run check:user -- examples/user-renamed.json
 
 內建 User 服務在轉換前會檢查 `id`、`user_name`、`email_address` 是否都是字串。格式錯誤時，`fetch` 會回報 `INVALID_USER_RAW`，`subscribe` 會依序送出 `loading`、`error`。內建範例會忽略額外欄位，且只檢查電子郵件的型別。如果需要檢查地址格式，可以使用參考 SDK 的 `field.email()`。未指定契約的服務和直接呼叫 Repository 的行為維持不變。
 
-核心建置時，會把同一份欄位定義輸出成 JSON Schema 2020-12，位置在 `packages/core/dist/user-raw.schema.json`。其他技術棧可使用這份檔案或套件路徑 `@fae/core/user-raw.schema.json` 驗證已取得的回應。檢查結果只涵蓋提供的樣本。
+核心建置時，會把同一份欄位定義輸出成 JSON Schema 2020-12，位置在 `packages/core/dist/user-raw.schema.json`。其他技術棧可使用這份檔案或套件路徑 `@faehq/core/user-raw.schema.json` 驗證已取得的回應。檢查結果只涵蓋提供的樣本。
 
 ## 依需求選擇教學
 
@@ -110,25 +110,27 @@ npm run check:user -- examples/user-renamed.json
 
 ## 套件與工具
 
+npm 的 `@fae` scope 屬於其他發布者，所以 npm 套件改用 `@faehq`。CLI 指令 `fae`、`fae-verify`，PyPI 的 `fae-contracts` 和 NuGet 的 `FAE.Contracts` 名稱不變（[ADR 18](docs/adr/0018-rename-to-faehq-scope.md)）。
+
 | 套件 | 角色 | 狀態 | 用途 |
 | --- | --- | --- | --- |
-| `@fae/verify` | 驗證 | 本機工作區 | [獨立行為驗證](docs/behavior-verification.md)、擷取基準、成對比較、[遷移計畫與模型產生](docs/toolchain.md) |
+| `@faehq/verify` | 驗證 | 本機工作區 | [獨立行為驗證](docs/behavior-verification.md)、擷取基準、成對比較、[遷移計畫與模型產生](docs/toolchain.md) |
 | 跨語言契約 | 驗證 | 原型 | 匯出 User 與自訂模型的 JSON Schema，檢查相容性 |
 | [Python MCP 伺服器](docs/agents/contract-tools.md) | 驗證 | 本機範例 | 提供 AI 程式助理契約、診斷、行為驗證與修復建議工具 |
 | [.NET 10 驗證器](docs/integrations.md#net-10) | 驗證 | 本機範例 | 用 C# 或標準輸入比對 User、Order 與內嵌的 v1 契約 |
 | [ASP.NET Core 與 EF Core](docs/integrations.md#aspnet-core-and-ef-core) | 驗證 | 整合範例 | 在 SQLite 或 SQL Server 上比較 Minimal API、Controllers 與三種 Python 框架的讀取行為 |
-| `@fae/core` | 參考 SDK | 可用 | Entity Service、型別、轉換、User 範例與 `CoreDataService` 相容介面 |
-| `@fae/entity` | 參考 SDK | 本機工作區 | 欄位宣告、欄位選取、關聯載入、JSON Schema 匯出 |
-| `@fae/order` | 參考 SDK | 本機工作區 | 四種資料庫的[訂單服務與儲存](docs/integrations.md#orders) |
-| `@fae/http` | 參考 SDK | 本機工作區 | [HTTP 資料來源與 Node SQLite API](docs/http.md) |
-| `@fae/adapter-mysql` | 參考 SDK | 可用 | MySQL 的 `UserRepository` 和 `UserDataProvider` |
-| `@fae/adapter-mongodb` | 參考 SDK | 可用 | MongoDB 的 `UserRepository` 和 `UserDataProvider` |
-| `@fae/adapter-postgres` | 參考 SDK | 本機工作區 | PostgreSQL 連線池或已連線的用戶端 |
-| `@fae/adapter-sqlite` | 參考 SDK | 本機工作區 | Node.js 內建 SQLite，支援檔案和記憶體 |
-| `@fae/react` | 參考 SDK | 可用 | `useFaeEntity`、`useUser`、`FaeProvider` |
-| `@fae/vue` | 參考 SDK | 可用 | `useFaeEntity`、`useUser`、`FaeProvider` 和外掛 |
-| `@fae/angular` | 參考 SDK | 可用 | `useFaeEntity`、`useUser`、`provideFae` |
-| `@fae/svelte` | 參考 SDK | 本機工作區 | Svelte 5 store 與 User context |
+| `@faehq/core` | 參考 SDK | 可用 | Entity Service、型別、轉換、User 範例與 `CoreDataService` 相容介面 |
+| `@faehq/entity` | 參考 SDK | 本機工作區 | 欄位宣告、欄位選取、關聯載入、JSON Schema 匯出 |
+| `@faehq/order` | 參考 SDK | 本機工作區 | 四種資料庫的[訂單服務與儲存](docs/integrations.md#orders) |
+| `@faehq/http` | 參考 SDK | 本機工作區 | [HTTP 資料來源與 Node SQLite API](docs/http.md) |
+| `@faehq/adapter-mysql` | 參考 SDK | 可用 | MySQL 的 `UserRepository` 和 `UserDataProvider` |
+| `@faehq/adapter-mongodb` | 參考 SDK | 可用 | MongoDB 的 `UserRepository` 和 `UserDataProvider` |
+| `@faehq/adapter-postgres` | 參考 SDK | 本機工作區 | PostgreSQL 連線池或已連線的用戶端 |
+| `@faehq/adapter-sqlite` | 參考 SDK | 本機工作區 | Node.js 內建 SQLite，支援檔案和記憶體 |
+| `@faehq/react` | 參考 SDK | 可用 | `useFaeEntity`、`useUser`、`FaeProvider` |
+| `@faehq/vue` | 參考 SDK | 可用 | `useFaeEntity`、`useUser`、`FaeProvider` 和外掛 |
+| `@faehq/angular` | 參考 SDK | 可用 | `useFaeEntity`、`useUser`、`provideFae` |
+| `@faehq/svelte` | 參考 SDK | 本機工作區 | Svelte 5 store 與 User context |
 | 後端執行環境配接器 | — | 暫緩 | Node、Java、Python、.NET 的正式套件 |
 
 ## 參考 SDK
@@ -152,7 +154,7 @@ node examples/friends.mjs
 [Member 宣告](examples/member.mjs)會將資料來源的 `display_name` 對應到程式裡的 `name`。需要好友功能時，用 `extend()` 建立新模型，原本的 `Member` 保持不變。
 
 ```js
-import { defineEntity, field } from '@fae/entity';
+import { defineEntity, field } from '@faehq/entity';
 
 const Member = defineEntity('Member', {
   id: field.string(),
@@ -197,7 +199,7 @@ flowchart TB
         Routes[HTTP routes / BFF]
     end
 
-    subgraph core ["@fae/core"]
+    subgraph core ["@faehq/core"]
         Entity[Entity and Raw Entity]
         EntityService[Entity Service]
         Transform[toEntity transforms]
@@ -226,7 +228,7 @@ flowchart TB
 指定契約後，若資料格式錯誤，`fetch` 會以 `INVALID_RAW_ENTITY` 拒絕請求，`subscribe` 會送出錯誤狀態。驗證通過後，`toEntity` 會收到解析完成的資料。
 
 ```ts
-import { createEntityService, toRawSchema } from '@fae/core';
+import { createEntityService, toRawSchema } from '@faehq/core';
 import { z } from 'zod';
 
 const contract = z.object({ id: z.string(), total_cents: z.number() });
@@ -255,7 +257,7 @@ const schema = toRawSchema(contract);
 使用 `fetch` 依 ID 讀取單筆資料，或用 `subscribe` 接收一次載入過程中的狀態。
 
 ```typescript
-import { createEntityService, createUserEntityService } from '@fae/core';
+import { createEntityService, createUserEntityService } from '@faehq/core';
 
 // Official User example
 const users = createUserEntityService();
@@ -285,7 +287,7 @@ React、Vue、Angular 與 Svelte 對選取 ID 的狀態處理一致。切換到�
 既有 User 程式碼可以繼續使用這個包裝介面。新程式建議使用 Entity Service。
 
 ```typescript
-import { CoreDataService } from '@fae/core';
+import { CoreDataService } from '@faehq/core';
 
 const service = new CoreDataService();
 const user = await service.fetchUser('1');
@@ -299,8 +301,8 @@ const user = await service.fetchUser('1');
 #### React 配接器
 
 ```tsx
-import { CoreDataService } from '@fae/core';
-import { FaeProvider, useUser, useFaeEntity } from '@fae/react';
+import { CoreDataService } from '@faehq/core';
+import { FaeProvider, useUser, useFaeEntity } from '@faehq/react';
 
 function UserProfile({ id }: { id: string }) {
   const { status, data, error } = useUser(id);
@@ -350,7 +352,7 @@ export function AppWithCustomService() {
 
 ```ts
 import { createApp } from 'vue';
-import { createFaePlugin, useUser } from '@fae/vue';
+import { createFaePlugin, useUser } from '@faehq/vue';
 
 const app = createApp(App);
 app.use(createFaePlugin());
@@ -366,7 +368,7 @@ Vue 提供 `useFaeEntity`、`useUser` 和 Provider／外掛，選取行為與 Re
 
 ```ts
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideFae, useUser } from '@fae/angular';
+import { provideFae, useUser } from '@faehq/angular';
 
 bootstrapApplication(AppComponent, {
   providers: [provideFae()],
@@ -383,7 +385,7 @@ Angular 透過 `useFaeEntity`、`useUser`、`provideFae` 和 `useFaeService` 提
 ```svelte
 <script>
   import { writable } from 'svelte/store';
-  import { userStore } from '@fae/svelte';
+  import { userStore } from '@faehq/svelte';
   const id = writable('1');
   const state = userStore(id);
 </script>
@@ -399,8 +401,8 @@ Angular 透過 `useFaeEntity`、`useUser`、`provideFae` 和 `useFaeService` 提
 先執行 [mysql.sql](packages/adapter-mysql/schema/mysql.sql) 建立資料表，再從伺服器端讀取資料。
 
 ```typescript
-import { CoreDataService } from '@fae/core';
-import { createMysqlAdapter, mysqlConfigFromEnv } from '@fae/adapter-mysql';
+import { CoreDataService } from '@faehq/core';
+import { createMysqlAdapter, mysqlConfigFromEnv } from '@faehq/adapter-mysql';
 
 const { provider, repository, disconnect } = createMysqlAdapter(mysqlConfigFromEnv());
 
@@ -426,8 +428,8 @@ await disconnect();
 文件使用原始資料欄位名稱 `user_name` 和 `email_address`，讓 MongoDB 與 MySQL 提供相同的輸入格式。
 
 ```typescript
-import { createUserEntityService } from '@fae/core';
-import { createMongodbAdapter, mongodbConfigFromEnv } from '@fae/adapter-mongodb';
+import { createUserEntityService } from '@faehq/core';
+import { createMongodbAdapter, mongodbConfigFromEnv } from '@faehq/adapter-mongodb';
 
 const { provider, repository, disconnect } = createMongodbAdapter(mongodbConfigFromEnv());
 
@@ -445,10 +447,10 @@ await disconnect();
 
 #### 自訂 HTTP 資料來源
 
-一般讀取可用 [`@fae/http`](docs/http.md)。如果要自訂傳輸方式，可依下列範例實作 Data Provider。
+一般讀取可用 [`@faehq/http`](docs/http.md)。如果要自訂傳輸方式，可依下列範例實作 Data Provider。
 
 ```typescript
-import { createUserEntityService, type UserDataProvider } from '@fae/core';
+import { createUserEntityService, type UserDataProvider } from '@faehq/core';
 
 const httpProvider: UserDataProvider = {
   async fetchRawUser(id, signal) {
@@ -535,19 +537,19 @@ fullstack-agnostic-data-ecosystem/
 ├── examples/
 ├── python/
 ├── packages/
-│   ├── verify/               # @fae/verify
-│   ├── core/                 # @fae/core
-│   ├── entity/               # @fae/entity
-│   ├── order/                # @fae/order
-│   ├── http/                 # @fae/http
-│   ├── adapter-mysql/        # @fae/adapter-mysql
-│   ├── adapter-mongodb/      # @fae/adapter-mongodb
-│   ├── adapter-postgres/     # @fae/adapter-postgres
-│   ├── adapter-sqlite/       # @fae/adapter-sqlite
-│   ├── svelte/               # @fae/svelte
-│   ├── react/                # @fae/react
-│   ├── vue/                  # @fae/vue
-│   └── angular/              # @fae/angular
+│   ├── verify/               # @faehq/verify
+│   ├── core/                 # @faehq/core
+│   ├── entity/               # @faehq/entity
+│   ├── order/                # @faehq/order
+│   ├── http/                 # @faehq/http
+│   ├── adapter-mysql/        # @faehq/adapter-mysql
+│   ├── adapter-mongodb/      # @faehq/adapter-mongodb
+│   ├── adapter-postgres/     # @faehq/adapter-postgres
+│   ├── adapter-sqlite/       # @faehq/adapter-sqlite
+│   ├── svelte/               # @faehq/svelte
+│   ├── react/                # @faehq/react
+│   ├── vue/                  # @faehq/vue
+│   └── angular/              # @faehq/angular
 ├── .env.example
 ├── package.json
 ├── README.md
@@ -568,10 +570,10 @@ fullstack-agnostic-data-ecosystem/
 
 ### 第一個可發布的里程碑（參考 SDK）
 
-- [x] `@fae/core` 的 Entity Service、型別、轉換、User 範例與模擬資料來源
-- [x] `@fae/react`、`@fae/vue`、`@fae/angular` 行為一致
-- [x] `@fae/adapter-mysql`
-- [x] `@fae/adapter-mongodb`
+- [x] `@faehq/core` 的 Entity Service、型別、轉換、User 範例與模擬資料來源
+- [x] `@faehq/react`、`@faehq/vue`、`@faehq/angular` 行為一致
+- [x] `@faehq/adapter-mysql`
+- [x] `@faehq/adapter-mongodb`
 - [x] README 與領域模型文件（`CONTEXT.md` 和 ADR）對齊
 
 ### 後續項目

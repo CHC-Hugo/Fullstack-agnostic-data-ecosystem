@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFile, mkdtemp, readFile, unlink, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { behaviorSpec } from '@fae/verify/spec';
+import { behaviorSpec } from '@faehq/verify/spec';
 
 const spec = 'contracts/behavior/switch-user.json';
 const cli = 'packages/verify/cli.mjs';

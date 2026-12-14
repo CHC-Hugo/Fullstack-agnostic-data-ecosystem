@@ -1,4 +1,4 @@
-import { createEntityService, type EntityService } from '@fae/core/service';
+import { createEntityService, type EntityService } from '@faehq/core/service';
 import { type Fields, type Relation, type Target, type Values } from './fields.js';
 import { createPlanner } from './batch.js';
 

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { plan } from '@fae/verify/plan';
+import { plan } from '@faehq/verify/plan';
 
 const dir = await mkdtemp(join(tmpdir(), 'fae-discover-'));
 const output = join(dir, 'suggested.json');

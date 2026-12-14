@@ -1,9 +1,9 @@
 import { createInterface } from 'node:readline';
-import { compareSchemas } from '@fae/verify/schema';
-import { verifyChange } from '@fae/verify/plan';
-import { parseSpec } from '@fae/verify/spec';
-import { proposeRepair } from '@fae/verify/repair';
-import { describeError, render } from '@fae/verify/diagnostics';
+import { compareSchemas } from '@faehq/verify/schema';
+import { verifyChange } from '@faehq/verify/plan';
+import { parseSpec } from '@faehq/verify/spec';
+import { proposeRepair } from '@faehq/verify/repair';
+import { describeError, render } from '@faehq/verify/diagnostics';
 
 function handle(request) {
   if (request.action === 'draft') {

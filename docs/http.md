@@ -13,8 +13,8 @@ The Entity Service remains responsible for contracts, mapping and subscriptions.
 Use native Fetch, `AbortSignal.any` and `AbortSignal.timeout` in the runtime.
 
 ```ts
-import { createUserEntityService } from '@fae/core';
-import { createHttpUserProvider } from '@fae/http';
+import { createUserEntityService } from '@faehq/core';
+import { createHttpUserProvider } from '@faehq/http';
 
 const users = createUserEntityService({
   provider: createHttpUserProvider({
@@ -38,7 +38,7 @@ generic provider. For example, given the [Member model](../examples/member.mjs)
 and an API returning its raw data, use the following in a browser module.
 
 ```js
-import { createHttpProvider } from '@fae/http';
+import { createHttpProvider } from '@faehq/http';
 import { Member } from './examples/member.mjs';
 
 const members = Member.service(createHttpProvider({ collection: '/members' }));
@@ -71,8 +71,8 @@ following Node.js module and run it from the repository root. The server
 starts empty. Use Ctrl+C to stop it.
 
 ```js
-import { createUserEntityService } from '@fae/core';
-import { createHttpUserProvider } from '@fae/http';
+import { createUserEntityService } from '@faehq/core';
+import { createHttpUserProvider } from '@faehq/http';
 
 const origin = 'http://127.0.0.1:REPLACE_PORT';
 const collection = origin + '/users';

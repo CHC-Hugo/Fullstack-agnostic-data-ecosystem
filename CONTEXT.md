@@ -1,12 +1,12 @@
 # FAE
 
-Fullstack-Agnostic Data Ecosystem — behavior verification for migrations and rewrites, with a TypeScript SDK as the reference path. See [ADR 17](docs/adr/0017-migration-verification-first.md) for why the product moved from SDK-first.
+Framework-Agnostic Equivalence — behavior verification for migrations and rewrites, with a TypeScript SDK as the reference path. See [ADR 17](docs/adr/0017-migration-verification-first.md) for why the product moved from SDK-first.
 
 ## Language
 
 **FAE**:
 A toolkit that checks whether a rewritten or migrated application still honors its data contracts and still produces the same observable state transitions as before. The application under test does not need to adopt the SDK. Not an application that runs business workflows, and not an end-to-end UI testing framework.
-_Avoid_: Data access SDK, data layer (as the product name), demo app, platform, test framework
+_Avoid_: Fullstack-Agnostic Data Ecosystem (the former name), data access SDK, data layer (as the product name), demo app, platform, test framework
 
 ### Verification
 

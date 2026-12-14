@@ -1,4 +1,4 @@
-import type { UserEntityRaw } from '@fae/core';
+import type { UserEntityRaw } from '@faehq/core';
 
 type FakeRow = {
   id: string;

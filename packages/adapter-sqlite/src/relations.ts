@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
-import type { DocumentStore } from '@fae/core/repository';
+import type { DocumentStore } from '@faehq/core/repository';
 
 type Document = Record<string, unknown>;
 

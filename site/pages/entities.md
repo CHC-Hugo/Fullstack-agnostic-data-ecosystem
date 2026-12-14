@@ -3,7 +3,7 @@
 Use a new definition when only one feature needs friends. This example reuses the original fields and preserves the provider’s wire names.
 
 ```ts
-import { defineEntity, field, type EntityOf, type RawOf } from '@fae/entity';
+import { defineEntity, field, type EntityOf, type RawOf } from '@faehq/entity';
 
 const User = defineEntity('User', {
   id: field.string(),

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useUser } from '@fae/react';
-import { createUserEntityService } from '@fae/core';
+import { useUser } from '@faehq/react';
+import { createUserEntityService } from '@faehq/core';
 
 export async function getServerSideProps() {
   return { props: { initial: await createUserEntityService().fetch('1') } };

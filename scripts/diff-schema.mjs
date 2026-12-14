@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { describeError, render, sourceDocument } from '@fae/verify/diagnostics';
-import { compareSchemas } from '@fae/verify/schema';
+import { describeError, render, sourceDocument } from '@faehq/verify/diagnostics';
+import { compareSchemas } from '@faehq/verify/schema';
 
 const json = process.argv.includes('--json');
 try {

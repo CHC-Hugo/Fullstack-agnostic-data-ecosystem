@@ -1,5 +1,5 @@
 {
-  "name": "@fae/react",
+  "name": "@faehq/react",
   "license": "MIT",
   "version": "0.1.0",
   "description": "React adapter for FAE — hooks and provider bridging EntityService",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fae/core": "*"
+    "@faehq/core": "*"
   },
   "peerDependencies": {
     "react": ">=18.0.0"

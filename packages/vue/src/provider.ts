@@ -1,5 +1,5 @@
 import { defineComponent, inject, provide, type App, type PropType } from 'vue';
-import { CoreDataService } from '@fae/core';
+import { CoreDataService } from '@faehq/core';
 import { FaeServiceKey } from './keys.js';
 
 export interface FaePluginOptions {

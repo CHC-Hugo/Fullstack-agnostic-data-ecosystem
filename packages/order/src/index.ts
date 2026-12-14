@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { createEntityService, type DataProvider } from '@fae/core';
-import { documentRepository, repositoryProvider, type DocumentStore } from '@fae/core/repository';
+import { createEntityService, type DataProvider } from '@faehq/core';
+import { documentRepository, repositoryProvider, type DocumentStore } from '@faehq/core/repository';
 
 export const orderSchema = z.object({
   id: z.string(),

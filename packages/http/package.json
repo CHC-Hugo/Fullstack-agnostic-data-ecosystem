@@ -1,5 +1,5 @@
 {
-  "name": "@fae/http",
+  "name": "@faehq/http",
   "license": "MIT",
   "version": "0.1.0",
   "description": "Fetch-based HTTP data provider for FAE Entity Services",
@@ -7,5 +7,5 @@
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
   "files": ["dist"],
   "scripts": { "build": "tsc -p tsconfig.json", "typecheck": "tsc -p tsconfig.json --noEmit" },
-  "dependencies": { "@fae/core": "*" }
+  "dependencies": { "@faehq/core": "*" }
 }

@@ -1,7 +1,7 @@
 import type { RowDataPacket } from 'mysql2/promise';
-import type { UserDataProvider, UserRepository } from '@fae/core';
+import type { UserDataProvider, UserRepository } from '@faehq/core';
 
-export type { UserRepository } from '@fae/core';
+export type { UserRepository } from '@faehq/core';
 
 /** MySQL connection settings — use {@link mysqlConfigFromEnv} for consistent env vars */
 export interface MysqlAdapterConfig {

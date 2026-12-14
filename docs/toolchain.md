@@ -1,7 +1,7 @@
 # Check a change before rollout
 
 Run `npm ci` and `npm run build` with Node.js 22.13 or newer. The local
-`fae` and `fae-verify` binaries both ship in `@fae/verify`. The commands
+`fae` and `fae-verify` binaries both ship in `@faehq/verify`. The commands
 below use the tracked entry points so they also work from a checkout.
 
 ## Reproduce a failure that passes schema validation

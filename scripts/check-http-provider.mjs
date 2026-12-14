@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createUserEntityService } from '@fae/core';
-import { createHttpProvider, createHttpUserProvider } from '@fae/http';
-import { createSqliteAdapter } from '@fae/adapter-sqlite';
-import { createOrderEntityService } from '@fae/order';
-import { capture, verify } from '@fae/verify';
+import { createUserEntityService } from '@faehq/core';
+import { createHttpProvider, createHttpUserProvider } from '@faehq/http';
+import { createSqliteAdapter } from '@faehq/adapter-sqlite';
+import { createOrderEntityService } from '@faehq/order';
+import { capture, verify } from '@faehq/verify';
 
 const spec = JSON.parse(await readFile(new URL('../contracts/behavior/provider-parity.json', import.meta.url), 'utf8'));
 

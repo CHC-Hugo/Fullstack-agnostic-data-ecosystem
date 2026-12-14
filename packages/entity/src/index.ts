@@ -1,6 +1,6 @@
-import type { DataProvider } from '@fae/core';
-import { createEntityService } from '@fae/core/service';
-import { documentRepository, repositoryProvider, type DocumentStore } from '@fae/core/repository';
+import type { DataProvider } from '@faehq/core';
+import { createEntityService } from '@faehq/core/service';
+import { documentRepository, repositoryProvider, type DocumentStore } from '@faehq/core/repository';
 import { compile, Relation, type Fields, type Raw, type Values } from './fields.js';
 import { selection } from './selection.js';
 import { links, type LinkCommands } from './links.js';

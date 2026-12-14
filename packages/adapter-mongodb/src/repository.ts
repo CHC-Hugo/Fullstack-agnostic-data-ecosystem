@@ -1,9 +1,9 @@
-import { userAdapter } from '@fae/core/repository';
+import { userAdapter } from '@faehq/core/repository';
 import type {
   UserDataProvider,
   UserEntityRaw,
   UserRepository,
-} from '@fae/core';
+} from '@faehq/core';
 import { MongoClient, type Collection } from 'mongodb';
 import {
   documentToUserEntityRaw,

@@ -1,5 +1,5 @@
 {
-  "name": "@fae/adapter-mongodb",
+  "name": "@faehq/adapter-mongodb",
   "license": "MIT",
   "version": "0.1.0",
   "description": "MongoDB adapter for FAE — implements UserDataProvider and UserRepository over Raw Entity",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fae/core": "*",
+    "@faehq/core": "*",
     "mongodb": "^6.12.0"
   },
   "devDependencies": {

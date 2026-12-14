@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { toRawSchema } from '@fae/core';
+import { toRawSchema } from '@faehq/core';
 
 const [source, target] = process.argv.slice(2);
 if (!source || !target?.endsWith('.json')) {

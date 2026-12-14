@@ -1,5 +1,5 @@
 {
-  "name": "@fae/adapter-mysql",
+  "name": "@faehq/adapter-mysql",
   "license": "MIT",
   "version": "0.1.0",
   "description": "MySQL adapter for FAE — implements UserDataProvider and UserRepository",
@@ -21,7 +21,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fae/core": "*",
+    "@faehq/core": "*",
     "mysql2": "^3.14.0"
   },
   "devDependencies": {

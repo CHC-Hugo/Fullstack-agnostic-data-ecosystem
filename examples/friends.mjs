@@ -1,4 +1,4 @@
-import { createSqliteDocumentStore } from '@fae/adapter-sqlite';
+import { createSqliteDocumentStore } from '@faehq/adapter-sqlite';
 import SocialMember from './member.mjs';
 
 const { service, repository, disconnect } = SocialMember.adapter(

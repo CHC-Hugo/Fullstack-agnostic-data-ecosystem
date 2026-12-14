@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte';
 import { derived, readable, type Readable } from 'svelte/store';
-import { defaultUserEntityService, type AsyncState, type EntityService, type UserEntity } from '@fae/core';
+import { defaultUserEntityService, type AsyncState, type EntityService, type UserEntity } from '@faehq/core';
 
 type Id = string | null | undefined;
 type Selection = Id | Readable<Id>;

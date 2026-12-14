@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
-import { createEntityService, createUserEntityService, toUserEntity, withSharedRequests } from '@fae/core';
-import { createSqliteAdapter } from '@fae/adapter-sqlite';
+import { createEntityService, createUserEntityService, toUserEntity, withSharedRequests } from '@faehq/core';
+import { createSqliteAdapter } from '@faehq/adapter-sqlite';
 import { z } from 'zod';
 
 const raw = { id: '1', user_name: 'Ada', email_address: 'ada@example.com' };

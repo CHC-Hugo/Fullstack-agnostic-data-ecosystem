@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store';
-import type { AsyncState } from '@fae/core';
+import type { AsyncState } from '@faehq/core';
 import { entityBridgeContract } from '../../core/src/testing/entity-bridge-contract.js';
 import { entityStore } from './index.js';
 

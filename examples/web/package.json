@@ -7,9 +7,9 @@
     "verify": "node verify.mjs"
   },
   "dependencies": {
-    "@fae/core": "file:../../packages/core",
-    "@fae/react": "file:../../packages/react",
-    "@fae/vue": "file:../../packages/vue",
+    "@faehq/core": "file:../../packages/core",
+    "@faehq/react": "file:../../packages/react",
+    "@faehq/vue": "file:../../packages/vue",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "vue": "^3.5.0",

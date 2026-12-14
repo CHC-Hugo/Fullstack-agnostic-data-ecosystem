@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { z } from 'zod';
-import { createSqliteAdapter } from '@fae/adapter-sqlite';
+import { createSqliteAdapter } from '@faehq/adapter-sqlite';
 import { createLedger } from './ledger.mjs';
 
 const user = z.strictObject({

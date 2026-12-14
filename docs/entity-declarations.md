@@ -8,7 +8,7 @@ stops there even though Bo also lists Ada.
 ## Start with a model you own
 
 ```ts
-import { defineEntity, field, type EntityOf, type RawOf } from '@fae/entity';
+import { defineEntity, field, type EntityOf, type RawOf } from '@faehq/entity';
 
 const User = defineEntity('User', {
   id: field.string(),
@@ -42,7 +42,7 @@ may have no portable JSON Schema representation.
 ## Load a relationship explicitly
 
 ```ts
-import { createSqliteDocumentStore } from '@fae/adapter-sqlite';
+import { createSqliteDocumentStore } from '@faehq/adapter-sqlite';
 
 const db = SocialUser.adapter(createSqliteDocumentStore(':memory:', 'social_user'));
 try {

@@ -5,11 +5,11 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { capture, verify } from '@fae/verify';
+import { capture, verify } from '@faehq/verify';
 import { connect } from '../examples/node-api/client.mjs';
 import { checkProvider } from './check-http-provider.mjs';
-import { createHttpProvider } from '@fae/http';
-import { createOrderEntityService } from '@fae/order';
+import { createHttpProvider } from '@faehq/http';
+import { createOrderEntityService } from '@faehq/order';
 
 const children = [];
 

@@ -1,1 +1,1 @@
-export { orderSchema as default } from '@fae/order';
+export { orderSchema as default } from '@faehq/order';

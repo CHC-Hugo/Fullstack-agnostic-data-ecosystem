@@ -1,6 +1,6 @@
 <script>
   import { writable } from 'svelte/store';
-  import { userStore } from '@fae/svelte';
+  import { userStore } from '@faehq/svelte';
 
   const id = writable(null);
   const state = userStore(id);

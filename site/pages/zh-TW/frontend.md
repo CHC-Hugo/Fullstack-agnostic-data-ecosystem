@@ -16,14 +16,14 @@ stateDiagram-v2
 
 | Framework | Package | API |
 | --- | --- | --- |
-| React / Next.js | @fae/react | FaeProvider · useFaeEntity |
-| Vue / Nuxt | @fae/vue | createFaePlugin · useFaeEntity |
-| Angular | @fae/angular | provideFae · useFaeEntity |
-| Svelte | @fae/svelte | provideUserService · entityStore |
+| React / Next.js | @faehq/react | FaeProvider · useFaeEntity |
+| Vue / Nuxt | @faehq/vue | createFaePlugin · useFaeEntity |
+| Angular | @faehq/angular | provideFae · useFaeEntity |
+| Svelte | @faehq/svelte | provideUserService · entityStore |
 
 ```ts
-import { createUserEntityService } from '@fae/core';
-import { entityStore } from '@fae/svelte';
+import { createUserEntityService } from '@faehq/core';
+import { entityStore } from '@faehq/svelte';
 import { writable } from 'svelte/store';
 
 const id = writable<string | null>('A');

@@ -1,4 +1,4 @@
-import { invalidField } from '@fae/core/service';
+import { invalidField } from '@faehq/core/service';
 import { compile, Relation, type Fields } from './fields.js';
 import type { Loader } from './selection.js';
 

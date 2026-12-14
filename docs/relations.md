@@ -10,8 +10,8 @@ After `npm ci` and `npm run build`, save this example as a local `.mjs` file in
 the project root and run it with Node.js 22.13 or later.
 
 ```js
-import { defineEntity, field } from '@fae/entity';
-import { createSqliteRelationStore } from '@fae/adapter-sqlite';
+import { defineEntity, field } from '@faehq/entity';
+import { createSqliteRelationStore } from '@faehq/adapter-sqlite';
 
 const Person = defineEntity('Person', {
   id: field.string(),

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { createUserEntityService } from '@fae/core';
-import { describeError, pathKeys, render, sourceDocument } from '@fae/verify/diagnostics';
+import { createUserEntityService } from '@faehq/core';
+import { describeError, pathKeys, render, sourceDocument } from '@faehq/verify/diagnostics';
 
 const json = process.argv.includes('--json');
 const files = process.argv.slice(2).filter(arg => arg !== '--json');

@@ -1,5 +1,5 @@
 {
-  "name": "@fae/angular",
+  "name": "@faehq/angular",
   "license": "MIT",
   "version": "0.1.0",
   "description": "Angular adapter for FAE — signals and providers bridging EntityService",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@fae/core": "*"
+    "@faehq/core": "*"
   },
   "peerDependencies": {
     "@angular/core": ">=17.0.0"

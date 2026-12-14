@@ -1,5 +1,5 @@
 import type { Provider } from '@angular/core';
-import { CoreDataService } from '@fae/core';
+import { CoreDataService } from '@faehq/core';
 import { FAE_SERVICE } from './tokens.js';
 
 export interface ProvideFaeOptions {

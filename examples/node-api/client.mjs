@@ -1,5 +1,5 @@
-import { createHttpUserProvider } from '@fae/http';
-import { createUserEntityService } from '@fae/core';
+import { createHttpUserProvider } from '@faehq/http';
+import { createUserEntityService } from '@faehq/core';
 
 export function connect(origin) {
   return {

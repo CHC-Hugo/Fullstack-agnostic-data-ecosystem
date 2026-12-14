@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { expect, it } from 'vitest';
-import { createUserEntityService } from '@fae/core';
+import { createUserEntityService } from '@faehq/core';
 import { createOrderEntityService } from './index.js';
 
 const integration = it.runIf(process.env.FAE_TEST_DOTNET);

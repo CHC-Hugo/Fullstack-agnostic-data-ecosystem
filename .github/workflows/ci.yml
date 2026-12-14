@@ -32,6 +32,7 @@ jobs:
       - run: npm run build
       - run: npm run check:size
       - run: npm run contract:check
+      - run: npm run verify:behavior
       - run: npm test
         env:
           FAE_TEST_POSTGRES_URL: postgres://postgres:fae_ci@127.0.0.1:5432/postgres

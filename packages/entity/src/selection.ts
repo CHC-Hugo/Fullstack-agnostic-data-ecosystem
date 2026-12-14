@@ -1,4 +1,4 @@
-import { createEntityService, type EntityService } from '@fae/core';
+import { createEntityService, type EntityService } from '@fae/core/service';
 import { compile, Relation, type Fields, type Target, type Values } from './fields.js';
 
 type Key<F extends Fields> = {

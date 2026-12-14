@@ -5,7 +5,8 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { verify } from '@fae/verify';
+import { capture, verify } from '@fae/verify';
+import { connect } from '../examples/node-api/client.mjs';
 import { createUserEntityService } from '@fae/core';
 import { createOrderEntityService } from '@fae/order';
 
@@ -86,6 +87,23 @@ async function checkSpring(base) {
   console.log('PASS Spring Boot User and Order services, typed errors and missing records');
 }
 
+async function checkCrud(origin) {
+  const spec = JSON.parse(await readFile('contracts/behavior/user-crud.json', 'utf8'));
+  const trace = await capture(spec, connect(origin));
+  assert.deepEqual(verify(spec, trace).diagnostics, []);
+  const adapter = connect(origin);
+  const send = async (method, path, body) => adapter.perform('request', { method, path, body });
+  const order = { id: 'x', items: [{ sku: '茶', cents: 150 }] };
+  assert.equal((await send('POST', '/orders', order)).status, 201);
+  assert.equal((await send('PATCH', '/orders/x', { items: [{ sku: '茶', cents: 'wrong' }] })).status, 422);
+  assert.equal((await send('PATCH', '/orders/x', { shipped: true })).status, 200);
+  const { orders } = services(origin);
+  assert.deepEqual(await orders.fetch('x'), { ...order, shipped: true, totalCents: 150 });
+  assert.equal((await send('DELETE', '/orders/x')).status, 204);
+  await assert.rejects(orders.fetch('x'), { code: 'ORDER_NOT_FOUND' });
+  console.log('PASS EF Core User CRUD via shared Node client and validated Order updates');
+}
+
 async function checkBlazor(origin) {
   const spec = JSON.parse(await readFile('contracts/behavior/switch-user.json', 'utf8'));
   const { chromium } = createRequire(new URL('../examples/web/package.json', import.meta.url))('playwright-core');
@@ -138,6 +156,7 @@ try {
       cwd, env: { ...process.env, FAE_SPRING_URL: spring },
     });
     await checkBlazor(ui);
+    await checkCrud(ui);
   }
 } finally {
   await Promise.all(children.map(stop));

@@ -24,6 +24,7 @@ export function notifySubscriber<T>(
 }
 
 export interface CreateEntityServiceOptions<T, TRaw> extends SubscriptionOptions {
+  contract?: never;
   toEntity: (raw: TRaw) => T;
   provider: DataProvider<TRaw>;
 }
@@ -57,7 +58,7 @@ export function createEntityService<T, TRaw>(
   async function fetch(id: string, signal?: AbortSignal): Promise<T> {
     try {
       signal?.throwIfAborted();
-      if (!('contract' in options)) {
+      if (!options.contract) {
         const raw = await options.provider.fetchRaw(id, signal);
         signal?.throwIfAborted();
         return options.toEntity(raw);
@@ -67,7 +68,7 @@ export function createEntityService<T, TRaw>(
       const result = await options.contract.safeParseAsync(raw);
       signal?.throwIfAborted();
       if (!result.success) {
-        const issue = result.error.issues[0];
+        const issue = result.error.issues[0] ?? { path: [], message: 'Contract rejected the response' };
         const path = issue.path.join('.') || '$';
         throw invalidField('INVALID_RAW_ENTITY', `${path}: ${issue.message}`, raw, issue.path,
           typeof issue.expected === 'string' ? issue.expected : undefined);

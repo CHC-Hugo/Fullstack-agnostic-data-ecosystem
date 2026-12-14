@@ -71,6 +71,8 @@ self references. One batch per requested relation deduplicates IDs and
 restores the original order. A dangling ID, duplicate response or
 unexpected row rejects the fetch with `INVALID_RELATION`. Each edge is
 directional. Write the reverse edge separately for reciprocal friendships.
+See [Read and write relationships](relations.md) for nested selections,
+per-parent pagination, link commands and transactional SQLite join tables.
 
 For another model, declare a lazy target and supply a scoped loader.
 This also works with any HTTP provider.
@@ -101,7 +103,8 @@ npm run contract:export -- examples/member.mjs dist/member.json
 ```
 
 The [Member definition](../examples/member.mjs) exports a JSON object
-schema with an optional array of string IDs. Each backend can load that
+schema with an optional array of string IDs. Reference fields include
+`x-fae-relation` with value `one` or `many`. Each backend can load that
 trusted local schema without adding a built-in name. Validate the raw
 response before mapping. The frontend owns the expansion request.
 
@@ -113,6 +116,5 @@ response before mapping. The frontend owns the expansion request.
   after the [integration setup](integrations.md#net-10). Append `.exe` on Windows.
 
 Portable validation checks data shape. It does not create database columns,
-resolve relationships or apply TypeScript defaults. The compatibility CLI
-uses a narrower schema subset and may request manual review for formats,
-patterns, defaults and unions.
+resolve relationships or apply TypeScript defaults. Unsupported schema
+features still require manual review by the compatibility CLI.

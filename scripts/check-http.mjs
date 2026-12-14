@@ -4,7 +4,7 @@ import { capture, verify } from '@fae/verify';
 import { startApi } from '../examples/node-api/app.mjs';
 import { connect } from '../examples/node-api/client.mjs';
 
-for (const scenario of ['user-crud']) {
+for (const scenario of ['user-crud', 'user-pages', 'user-isolation']) {
   const spec = JSON.parse(await readFile(`contracts/behavior/${scenario}.json`, 'utf8'));
   const api = await startApi();
   try {

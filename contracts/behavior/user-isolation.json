@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "scenario": "user-isolation",
+  "steps": [
+    {
+      "action": "request",
+      "input": {"path":"/users","method":"POST","body":{"id":"a","user_name":"Ada","email_address":"a@example.com"}},
+      "expect": {"status":201,"data":{"id":"a"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users/a","actor":"unknown"},
+      "expect": {"status":401,"data":{"code":"ACTOR_REQUIRED"}}
+    },
+    {
+      "action": "select",
+      "input": {"id":"a","actor":"viewer"},
+      "expect": {"status":"success","data":{"id":"a","name":"Ada"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users/a","method":"PATCH","body":{"user_name":"changed"},"actor":"viewer"},
+      "expect": {"status":403,"data":{"code":"FORBIDDEN"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users","actor":"other"},
+      "expect": {"status":200,"data":{"total":0,"items":[]}}
+    },
+    {
+      "action": "select",
+      "input": {"id":"a","actor":"other"},
+      "expect": {"status":"error","code":"USER_NOT_FOUND"}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users/a","method":"DELETE","actor":"other"},
+      "expect": {"status":404,"data":{"code":"USER_NOT_FOUND"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users","method":"POST","actor":"other","body":{"id":"a","user_name":"Bo","email_address":"a@example.com"}},
+      "expect": {"status":201,"data":{"id":"a"}}
+    },
+    {
+      "action": "select",
+      "input": {"id":"a","actor":"other"},
+      "expect": {"status":"success","data":{"name":"Bo"}}
+    },
+    {
+      "action": "select",
+      "input": {"id":"a"},
+      "expect": {"status":"success","data":{"name":"Ada"}}
+    }
+  ]
+}

@@ -27,9 +27,33 @@ async function json(req) {
   catch { fail(400, 'INVALID_JSON'); }
 }
 
-async function handle(req, db) {
+const pageQuery = z.strictObject({
+  prefix: z.string().default(''),
+  sort: z.enum(['name', '-name', 'id']).default('id'),
+  limit: z.string().regex(/^[1-9]\d?$/).default('20').transform(Number),
+  offset: z.string().regex(/^\d{1,6}$/).default('0').transform(Number),
+});
+
+async function page(repository, params) {
+  const query = pageQuery.safeParse(Object.fromEntries(params));
+  if (!query.success) fail(400, 'INVALID_PAGE');
+  const { prefix, sort, limit, offset } = query.data;
+  const rows = (await repository.findAll()).filter(row => row.user_name.startsWith(prefix));
+  const compare = (a, b) => a === b ? 0 : a < b ? -1 : 1;
+  rows.sort((a, b) => {
+    const byName = sort === 'id' ? 0 : compare(a.user_name, b.user_name);
+    return (sort === '-name' ? -byName : byName) || compare(a.id, b.id);
+  });
+  return [200, { total: rows.length, items: rows.slice(offset, offset + limit) }];
+}
+
+async function handle(req, actors) {
   const url = new URL(req.url, 'http://localhost');
-  const { repository, provider } = db;
+  const actor = actors.get(req.headers['x-demo-actor']);
+  if (!actor) fail(401, 'ACTOR_REQUIRED');
+  if (req.method !== 'GET' && !actor.canWrite) fail(403, 'FORBIDDEN');
+  const { repository, provider } = actor.db;
+  if (url.pathname === '/users' && req.method === 'GET') return page(repository, url.searchParams);
   if (url.pathname === '/users' && req.method === 'POST') {
     return [201, await repository.create(user.parse(await json(req)))];
   }
@@ -62,9 +86,16 @@ function errorResponse(error) {
 }
 
 export async function startApi() {
-  const db = createSqliteAdapter();
+  // Synthetic identities on a loopback fixture. Production APIs must authenticate the caller.
+  const first = createSqliteAdapter();
+  const second = createSqliteAdapter();
+  const actors = new Map([
+    ['editor', { db: first, canWrite: true }],
+    ['viewer', { db: first, canWrite: false }],
+    ['other', { db: second, canWrite: true }],
+  ]);
   const server = createServer(async (req, res) => {
-    const [status, body] = await handle(req, db).catch(errorResponse);
+    const [status, body] = await handle(req, actors).catch(errorResponse);
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify(body));
   });
@@ -72,7 +103,7 @@ export async function startApi() {
     const done = new Promise(resolve => server.close(resolve));
     server.closeAllConnections();
     await done;
-    await db.disconnect();
+    await Promise.all([first.disconnect(), second.disconnect()]);
   };
   try {
     server.listen(0, '127.0.0.1');

@@ -36,6 +36,16 @@ jobs:
         env:
           FAE_TEST_POSTGRES_URL: postgres://postgres:fae_ci@127.0.0.1:5432/postgres
 
+      - name: Check Svelte interactions and Next.js and Nuxt hydration
+        working-directory: examples/web
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          NUXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npm run verify
+
       - name: Verify Entity Service bindings with Angular 17
         run: |
           npm pkg set "devDependencies.@angular/core=17.3.12" -w @fae/angular

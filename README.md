@@ -1,5 +1,7 @@
 # Fullstack-Agnostic Data Ecosystem (FAE)
 
+**English** · [繁體中文](./README.zh-TW.md)
+
 **Check that a refactor preserves API contracts and application behavior across stacks.**
 
 After a framework migration, an API can still return valid JSON while the UI briefly shows the previous user's data. FAE checks both the response shape and the sequence of states a user sees. Run the same checks in CI or give a coding agent the failing step, field path and repair hint.
@@ -10,8 +12,11 @@ After a framework migration, an API can still return valid JSON while the UI bri
 
 ## SDK quick start
 
-Use Node.js 22.13 or newer and npm. Run these commands from a checkout of
-the branch containing this README. The example uses in-memory SQLite and
+On GitHub, select the branch containing this guide and choose **Code → Download ZIP**.
+Extract the archive and open a terminal in the folder containing `package.json`.
+If you already have a Git checkout, start in its root directory.
+
+Use Node.js 22.13 or newer and npm. The example uses in-memory SQLite and
 needs no database server, environment file or API keys.
 
 ```sh

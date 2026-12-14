@@ -1,0 +1,12 @@
+{
+  "scenario": "switch-user",
+  "revision": "example-v1",
+  "fixture": "synthetic-users",
+  "steps": [
+    { "action": "select", "input": "A", "observe": ["status", "data"] },
+    { "action": "settle", "observe": ["status", "data.id"] },
+    { "action": "select", "input": "B", "observe": ["status", "data"] },
+    { "action": "settle", "observe": ["status", "data.id"] },
+    { "action": "clear", "observe": ["status", "data"] }
+  ]
+}

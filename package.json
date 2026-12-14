@@ -15,6 +15,7 @@
     "verify:evolution": "node scripts/check-evolution.mjs",
     "pack:workspaces": "node scripts/pack-workspaces.mjs",
     "verify:behavior": "node scripts/check-behavior.mjs",
+    "verify:migration": "node scripts/check-migration.mjs",
     "test": "vitest run",
     "check:user": "npm run build -w @fae/core -w @fae/verify && node examples/check-user.mjs",
     "contract:export": "node scripts/export-schema.mjs",

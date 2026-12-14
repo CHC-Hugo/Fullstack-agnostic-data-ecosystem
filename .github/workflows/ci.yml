@@ -72,6 +72,7 @@ jobs:
       - run: npm run check:size
       - run: npm run contract:check
       - run: npm run verify:behavior
+      - run: npm run verify:migration
       - run: npm run verify:evolution
       - run: node scripts/check-impact.mjs
       - run: npm run verify:http

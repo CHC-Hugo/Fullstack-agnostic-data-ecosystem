@@ -8,7 +8,10 @@ async function load(file: string) {
 
 try {
   const [command, action, ...args] = process.argv.slice(2);
-  if (command === 'migrate' && action === 'plan' && [2, 3].includes(args.length)) {
+  if (command === 'baseline' && action === 'capture' && args.length === 3) {
+    const { captureDraft } = await import('./baseline.js');
+    console.log(JSON.stringify(await captureDraft(await load(args[0]), args[1], args[2])));
+  } else if (command === 'migrate' && action === 'plan' && [2, 3].includes(args.length)) {
     const [before, after, manifest] = await Promise.all(args.map(load));
     const report = plan(before, after, manifest);
     console.log(JSON.stringify(report, null, 2));
@@ -21,7 +24,7 @@ try {
     const { writeModels } = await import('./generate.js');
     console.log(JSON.stringify(await writeModels(await load(action), args[0], args[1])));
   } else {
-    throw new Error('Usage: fae migrate plan baseline.json candidate.json [consumers.json] | fae generate schema.json Model new-directory | fae verify change evidence.json');
+    throw new Error('Usage: fae baseline capture actions.json adapter.mjs draft.json | fae migrate plan baseline.json candidate.json [consumers.json] | fae generate schema.json Model new-directory | fae verify change evidence.json');
   }
 } catch (error) {
   console.error(JSON.stringify({ status: 'review', diagnostics: [describeError(error)] }));

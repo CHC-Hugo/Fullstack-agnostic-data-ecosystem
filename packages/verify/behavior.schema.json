@@ -24,6 +24,7 @@
             "$ref": "#/$defs/__schema0"
           },
           "expect": {
+            "minProperties": 1,
             "type": "object",
             "propertyNames": {
               "type": "string"

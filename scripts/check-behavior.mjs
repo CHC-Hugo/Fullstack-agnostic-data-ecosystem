@@ -23,6 +23,22 @@ function run(expectedExit, args, useMapping = false) {
 }
 
 try {
+  const renamed = spawnSync(process.execPath, ['examples/check-user.mjs', '--json', 'examples/user-renamed.json'],
+    { encoding: 'utf8' });
+  assert.equal(renamed.status, 1, renamed.stderr);
+  const field = JSON.parse(renamed.stdout).diagnostics[0];
+  assert.equal(field.path, '$.email_address');
+  assert.equal(field.anchor, '$.email');
+  assert.match(field.help, /map email to email_address/);
+  const order = JSON.parse(await readFile('contracts/order.v1.json'));
+  order.properties.items.items.properties.cents.type = 'string';
+  const changed = spawnSync(process.execPath, ['scripts/diff-schema.mjs', '--json', 'contracts/order.v1.json', '-'],
+    { encoding: 'utf8', input: JSON.stringify(order, null, 2) });
+  assert.equal(changed.status, 1, changed.stderr);
+  const issue = JSON.parse(changed.stdout).diagnostics[0];
+  assert.deepEqual([issue.code, issue.path, issue.expected, issue.actual],
+    ['FAE101', '$.items[].cents', 'number', 'string']);
+  assert.ok(issue.line > 0 && issue.column > 0 && issue.help);
   assert.deepEqual(behaviorSpec.toJSONSchema(), JSON.parse(await readFile('packages/verify/behavior.schema.json')));
   for (const name of ['app.mjs', 'adapter.mjs']) {
     await copyFile('examples/external/' + name, join(root, name));

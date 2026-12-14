@@ -69,6 +69,7 @@ export function render(d) {
     const start = Math.max(d.path.lastIndexOf('.'), d.path.lastIndexOf('[')) + 1;
     result.push('   |', '   | ' + d.path, '   | ' + ' '.repeat(start) + '^'.repeat(d.path.length - start));
   }
+  if (d.anchor && d.anchor !== d.path) result.push('   = source: ' + d.anchor);
   for (const key of ['expected', 'actual', 'help']) {
     if (d[key] !== undefined) result.push('   = ' + key + ': ' + d[key]);
   }

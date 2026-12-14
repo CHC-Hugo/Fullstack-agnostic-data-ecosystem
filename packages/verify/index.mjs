@@ -3,7 +3,16 @@ import { jsonPath } from './diagnostics.mjs';
 import { parseSpec } from './spec.mjs';
 
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
-const show = value => value === undefined ? 'missing' : JSON.stringify(value)?.slice(0, 120);
+function show(value, keys) {
+  if (value === undefined) return 'missing';
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return `array (length ${value.length})`;
+  if (object(value)) return 'object';
+  if (keys.some(key => /password|token|secret|authorization|cookie|email|api[_-]?key/i.test(key))) {
+    return typeof value + ' (redacted)';
+  }
+  return JSON.stringify(value)?.slice(0, 120);
+}
 
 function compare(expected, actual, keys, emit, exact) {
   if (isDeepStrictEqual(expected, actual)) return;
@@ -44,7 +53,7 @@ export function verify(spec, trace, { source, exact = false } = {}) {
         message: 'Behavior differs from ' + scenario,
         step: index + 1, action: step?.action ?? 'end',
         path: jsonPath([index, ...keys]), ...source?.location([index, ...keys]),
-        expected: show(wanted), actual: show(got), help: advice(keys.at(-1), wanted, got),
+        expected: show(wanted, keys), actual: show(got, keys), help: advice(keys.at(-1), wanted, got),
       });
     };
     if (!step || !object(row) || step.action !== row.action) {

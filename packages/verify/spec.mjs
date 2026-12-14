@@ -4,7 +4,7 @@ import { jsonPath } from './diagnostics.mjs';
 const step = z.strictObject({
   action: z.string().min(1),
   input: z.json().optional(),
-  expect: z.record(z.string(), z.json()),
+  expect: z.record(z.string(), z.json()).meta({ minProperties: 1 }),
 });
 
 export const behaviorSpec = z.strictObject({

@@ -1,20 +1,74 @@
 # FAE
 
-Fullstack-Agnostic Data Ecosystem — a publishable monorepo SDK of shared data contracts and stack adapters.
+Fullstack-Agnostic Data Ecosystem — behavior verification for migrations and rewrites, with a TypeScript SDK as the reference path. See [ADR 17](docs/adr/0017-migration-verification-first.md) for why the product moved from SDK-first.
 
 ## Language
 
 **FAE**:
-A publishable TypeScript monorepo SDK that centralizes data contracts and lets consumers bridge them to frontend, backend, and database stacks via adapters. Not an application that runs business workflows.
-_Avoid_: Demo app, reference-only architecture, platform, framework
+A toolkit that checks whether a rewritten or migrated application still honors its data contracts and still produces the same observable state transitions as before. The application under test does not need to adopt the SDK. Not an application that runs business workflows, and not an end-to-end UI testing framework.
+_Avoid_: Data access SDK, data layer (as the product name), demo app, platform, test framework
+
+### Verification
+
+**Scenario**:
+A reviewed, versioned list of steps; each names an Action, optional input and the fields of the expected observable state. Follows the behavior schema and is the unit a verdict is reported against.
+_Avoid_: Test case, script, spec (alone)
+
+**Action**:
+One named operation a Test Adapter performs on the application under test, such as `select`.
+_Avoid_: Command, event, step (a step pairs an Action with an expectation)
+
+**Observation**:
+The observable state recorded after one Action — only the fields a Scenario or allowlist selects, never the application's internals.
+_Avoid_: Snapshot, log entry
+
+**Trace**:
+The ordered list of Observations from one run of a Scenario's Actions.
+_Avoid_: Recording, log, history
+
+**Baseline**:
+The behavior a Candidate is compared against. A captured Baseline starts as a **draft** and is reused only after a person marks it **reviewed**. A reviewed Baseline is never replaced by tooling.
+_Avoid_: Golden file, snapshot, expected output
+
+**Candidate**:
+The new or changed implementation whose Traces are checked against a Baseline — typically the rewritten stack in a migration.
+_Avoid_: Target, new version (when ambiguous)
+
+**Paired Comparison**:
+Driving the Baseline and Candidate applications as fresh, isolated processes with identical Actions and fixtures. Reports run-to-run differences separately from violations of the reviewed Scenario; two identically wrong runs still fail.
+_Avoid_: Diff test, A/B test
+
+**Verdict**:
+The outcome of a check, carried by the exit code: pass (0), drift (1), or needs review (2). Missing Observations, crashed adapters, unapproved drafts and unsupported schema keywords are needs-review, never pass.
+_Avoid_: Score, warning
+
+**Test Adapter**:
+A trusted local module that performs Actions against the application under test and returns Observations (`perform`, optional `dispose`). It belongs to the consumer's test code, not to the SDK.
+_Avoid_: Adapter (alone, which means an SDK Adapter), driver, plugin
+
+**Contract Check**:
+Comparing a candidate JSON Schema with a reviewed snapshot for changes that would break old and new readers coexisting during rollout. Covers declared shapes only; a passing check does not prove semantic equivalence such as cents versus dollars.
+_Avoid_: Schema validation (that checks one payload, not two versions)
+
+**Consumer Manifest**:
+The declared map from consuming components to the contract paths they read and the Scenarios that cover them. Drives which replays a migration plan selects. Its coverage is only what is declared.
+_Avoid_: Dependency graph (until dependencies are discovered from code)
+
+**Repair Mapping**:
+A field move, limited to a Scenario's declared aliases, that the runner proposes only when the projected Trace passes. A proposal, never an applied fix; acceptance requires a run without the mapping.
+_Avoid_: Auto-fix, patch
 
 **Portable Contract**:
 A language-neutral schema of an FAE entity that non-TypeScript stacks can implement against without consuming the TypeScript SDK. The post-milestone prototype exports Raw Entity inputs as JSON Schema 2020-12 from the built-in User definition or compatible custom schemas and checks selected contracts against versioned baselines.
 _Avoid_: Cross-language runtime, native binding, polyglot SDK
 
+### Reference SDK
+
+The TypeScript packages that implement the behaviors the shared Scenarios encode and the easiest way for a TypeScript application to produce Traces. Supported, but not the product's headline.
+
 **Adapter**:
-A package that bridges FAE core contracts to one concrete stack — typically a frontend framework or a database.
-_Avoid_: Connector, plugin, driver (as the public product name)
+A package that bridges FAE core contracts to one concrete stack — typically a frontend framework or a database. New Adapters are added only when they help record or replay behavior.
+_Avoid_: Connector, plugin, driver (as the public product name); Test Adapter (that runs Actions in verification)
 
 **Frontend Adapter**:
 An Adapter that bridges Entity Service Subscribe into one UI framework's primitives. Parity means the same semantics (inject service, generic entity bridge, User example, AsyncState) — not identical export names.

@@ -9,3 +9,8 @@ Thumbs.db
 *.tsbuildinfo
 
 .scratch/
+__pycache__/
+.venv/
+.next/
+.nuxt/
+.output/

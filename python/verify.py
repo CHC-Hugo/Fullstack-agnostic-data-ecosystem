@@ -1,4 +1,4 @@
-"""Run the JS Entity Service against a temporary local Python HTTP server."""
+"""Run Entity Services against temporary Python and optional ASP.NET Core servers."""
 import argparse
 import asyncio
 from contextlib import asynccontextmanager

@@ -160,8 +160,48 @@ After building the TypeScript packages, set `FAE_TEST_DOTNET` to the absolute
 path of `dotnet/bin/Release/net10.0/Fae.Contracts` (append `.exe` on Windows)
 and run `npm test -- dotnet`. CI enables these Entity Service checks.
 This example validates response shape. The Order service separately checks
-integer cents and totals. ASP.NET Core routing and persistence are outside
-this example.
+integer cents and totals.
+
+## ASP.NET Core and EF Core
+
+Build the TypeScript packages and install the [Python dependencies](#python-providers-and-coding-agents)
+first. From the repository root, use the .NET 10 SDK and the activated Python
+environment. Append `.exe` to the last path on Windows.
+
+```sh
+dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
+dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore
+python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
+```
+
+The verifier starts two loopback servers on temporary ports. The same
+TypeScript Entity Services check FastAPI, Django, Flask, ASP.NET Core Minimal
+API and MVC controllers. Both C# handlers read the same EF Core rows via
+`GET /{minimal|controllers}/{users|orders}/{id}`. The example covers User
+subscriptions, optional extra fields, 404 responses, malformed stored data,
+nested Order amounts and computed totals. Invalid responses include the
+diagnostic code, path, expected type, actual type and repair hint.
+
+SQLite is the default. To repeat the run against SQL Server, set
+`FAE_TEST_SQLSERVER` to a connection string for a dedicated test instance
+with permission to create and drop databases. For an installed Windows
+LocalDB instance, use PowerShell from the same environment.
+
+```powershell
+$env:FAE_TEST_SQLSERVER = 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true'
+try {
+  python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api.exe
+} finally {
+  Remove-Item Env:FAE_TEST_SQLSERVER
+}
+```
+
+The fixture overrides the catalog with a fresh `fae_test_<guid>`, seeds
+synthetic JSON documents and removes its database on normal shutdown.
+The harness checks which provider actually started. It stops the C# server
+by closing stdin. A forced termination can leave a temporary database.
+These read-only endpoints exercise the provider boundary and include
+intentionally invalid rows. Keep them local to integration tests.
 
 ## Python providers and coding agents
 

@@ -8,6 +8,7 @@
     "build": "npm run build -w @fae/core && npm run build --workspaces --if-present",
     "typecheck": "npm run build -w @fae/core && npm run typecheck --workspaces --if-present",
     "check:size": "node scripts/check-core-size.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
     "test": "vitest run",
     "check:user": "npm run build -w @fae/core && node examples/check-user.mjs",
     "contract:export": "node scripts/export-schema.mjs",

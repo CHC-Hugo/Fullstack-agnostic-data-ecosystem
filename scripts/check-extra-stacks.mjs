@@ -7,7 +7,8 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { capture, verify } from '@fae/verify';
 import { connect } from '../examples/node-api/client.mjs';
-import { createUserEntityService } from '@fae/core';
+import { checkProvider } from './check-http-provider.mjs';
+import { createHttpProvider } from '@fae/http';
 import { createOrderEntityService } from '@fae/order';
 
 const children = [];
@@ -43,50 +44,6 @@ async function stop(child) {
   }
 }
 
-function services(base) {
-  const read = resource => async (id, signal) => {
-    const timeout = AbortSignal.timeout(10000);
-    const result = await fetch(base + '/' + resource + '/' + encodeURIComponent(id), {
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    });
-    const body = await result.json();
-    if (!result.ok) throw { code: body.code, message: 'HTTP ' + result.status, diagnostic: body.diagnostic };
-    return body;
-  };
-  return {
-    users: createUserEntityService({ provider: { fetchRawUser: read('users') } }),
-    orders: createOrderEntityService({ fetchRaw: read('orders') }),
-  };
-}
-
-async function checkSpring(base) {
-  const { users, orders } = services(base);
-  for (const id of ['1', 'extra']) {
-    assert.deepEqual(await users.fetch(id), { id, name: '小華', email: id + '@example.com' });
-  }
-  assert.deepEqual(await orders.fetch('1'), {
-    id: '1', shipped: false, totalCents: 175, items: [{ sku: '茶', cents: 125 }, { sku: 'B', cents: 50 }],
-  });
-  for (const [service, code] of [[users, 'USER_NOT_FOUND'], [orders, 'ORDER_NOT_FOUND']]) {
-    await assert.rejects(service.fetch('missing'), { code, message: 'HTTP 404' });
-  }
-  for (const [service, id, path, expected, actual] of [
-    [users, 'renamed', '$.email_address', 'string', 'missing'],
-    [users, 'wrong', '$.id', 'string', 'number'],
-    [orders, 'wrong', '$.items[0].cents', 'number', 'string'],
-  ]) {
-    await assert.rejects(service.fetch(id), error => {
-      const d = error.diagnostic;
-      assert.equal(error.code, service === users ? 'INVALID_USER_RAW' : 'INVALID_ORDER_RAW');
-      assert.equal(error.message, 'HTTP 500');
-      assert.deepEqual([d.code, d.path, d.expected, d.actual], ['FAE110', path, expected, actual]);
-      assert.ok(d.help.includes(path) && d.help.includes(expected));
-      return true;
-    });
-  }
-  console.log('PASS Spring Boot User and Order services, typed errors and missing records');
-}
-
 async function checkCrud(origin) {
   const spec = JSON.parse(await readFile('contracts/behavior/user-crud.json', 'utf8'));
   const trace = await capture(spec, connect(origin));
@@ -97,7 +54,7 @@ async function checkCrud(origin) {
   assert.equal((await send('POST', '/orders', order)).status, 201);
   assert.equal((await send('PATCH', '/orders/x', { items: [{ sku: '茶', cents: 'wrong' }] })).status, 422);
   assert.equal((await send('PATCH', '/orders/x', { shipped: true })).status, 200);
-  const { orders } = services(origin);
+  const orders = createOrderEntityService(createHttpProvider({ collection: origin + '/orders' }));
   assert.deepEqual(await orders.fetch('x'), { ...order, shipped: true, totalCents: 150 });
   assert.equal((await send('DELETE', '/orders/x')).status, 204);
   await assert.rejects(orders.fetch('x'), { code: 'ORDER_NOT_FOUND' });
@@ -148,7 +105,8 @@ async function checkBlazor(origin) {
 
 try {
   const spring = process.env.FAE_SPRING_URL ?? await start('java', ['-jar', 'examples/spring/target/fae-spring.jar']);
-  await checkSpring(spring);
+  const result = await checkProvider(spring);
+  console.log('PASS Spring Boot', result.scenario, result.steps, 'steps');
   if (!process.argv.includes('--spring-only')) {
     const cwd = resolve('examples/blazor/bin/publish');
     const exe = process.env.FAE_BLAZOR_EXE;

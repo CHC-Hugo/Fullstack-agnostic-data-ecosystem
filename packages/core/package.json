@@ -6,6 +6,10 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
+    "./repository": {
+      "types": "./dist/repository.d.ts",
+      "import": "./dist/repository.js"
+    },
     "./user-raw.schema.json": "./dist/user-raw.schema.json",
     ".": {
       "types": "./dist/index.d.ts",

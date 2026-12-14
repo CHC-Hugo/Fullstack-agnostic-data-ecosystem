@@ -92,5 +92,24 @@ async def verify_behavior(spec: dict, trace: list[dict], ctx: Context) -> dict:
     return await ctx.request_context.lifespan_context.request(action="verify", spec=spec, trace=trace)
 
 
+@server.tool(annotations=read_only)
+async def verify_change(baseline: dict, candidate: dict, consumers: list[dict], ctx: Context,
+                        observations: list[dict] | None = None) -> dict:
+    """Plan a migration and check affected scenarios against supplied {spec, trace} observations.
+    Consumers declare name, JSON paths and scenario names. Coverage is limited to this manifest.
+    Missing evidence requests review. Only use reviewed specifications and fresh synthetic traces."""
+    return await ctx.request_context.lifespan_context.request(
+        action="change", baseline=baseline, candidate=candidate, consumers=consumers,
+        observations=observations or [],
+    )
+
+
+@server.tool(annotations=read_only)
+async def draft_scenario(scenario: str, trace: list[dict], ctx: Context) -> dict:
+    """Draft a reviewable spec from synthetic known-good action/input/state observations.
+    Inspect expected values before adopting the draft. Never derive a baseline from a failing run."""
+    return await ctx.request_context.lifespan_context.request(action="draft", scenario=scenario, trace=trace)
+
+
 if __name__ == "__main__":
     server.run(transport="stdio")

@@ -16,7 +16,7 @@ Replace both paths with absolute paths for this checkout. Node must be on PATH.
 ```
 
 Windows uses `.venv/Scripts/python.exe`. Running `python python/verify_mcp.py`
-starts a temporary client and server, checks the four tools and closes them.
+starts a temporary client and server, checks the six tools and closes them.
 The test does not register a server or modify client settings.
 
 ## Example task

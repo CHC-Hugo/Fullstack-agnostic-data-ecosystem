@@ -52,4 +52,4 @@ node scripts/check-performance.mjs baseline.json
 
 Measure on the same machine and Node version. Compare medians over nine rounds after warmup. The lower of the absolute ceiling and 150% of the baseline applies. Check 20 concurrent readers produce one shared call. The 4 KiB gzip limit covers each tested core entry, excluding application code.
 
-Review the [roadmap](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/verification-roadmap.md) and file a reproducible example with synthetic inputs, expected behavior and actual results.
+Review the [roadmap](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/verification-roadmap.md) and file a reproducible example with synthetic inputs, expected behavior and actual results.

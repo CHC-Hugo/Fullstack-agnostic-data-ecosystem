@@ -7,7 +7,7 @@ python -m pip install -r python/requirements.txt
 python python/verify_mcp.py
 ```
 
-將 MCP 用戶端的 command 設為該 Python 直譯器的絕對路徑，唯一引數為 python/fae_mcp.py 的絕對路徑。[設定範例](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/agents/contract-tools.md)。
+將 MCP 用戶端的 command 設為該 Python 直譯器的絕對路徑，唯一引數為 python/fae_mcp.py 的絕對路徑。[設定範例](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/agents/contract-tools.md)。
 
 ```mermaid
 flowchart TD

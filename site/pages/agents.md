@@ -7,7 +7,7 @@ python -m pip install -r python/requirements.txt
 python python/verify_mcp.py
 ```
 
-Configure your MCP client with the absolute path to that Python interpreter as command and the absolute path to python/fae_mcp.py as its only argument. [Client configuration](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/agents/contract-tools.md).
+Configure your MCP client with the absolute path to that Python interpreter as command and the absolute path to python/fae_mcp.py as its only argument. [Client configuration](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/agents/contract-tools.md).
 
 ```mermaid
 flowchart TD

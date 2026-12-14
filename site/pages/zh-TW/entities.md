@@ -23,4 +23,4 @@ const Card = SocialUser.pick('id', 'name');
 node examples/friends.mjs
 ```
 
-SQLite 範例讀取 Ada 兩次，第二次才包含 Bo。指定有限的載入路徑可避免循環展開。批次讀取與寫入詳見[關聯儲存指南](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/relations.md)。
+SQLite 範例讀取 Ada 兩次，第二次才包含 Bo。指定有限的載入路徑可避免循環展開。批次讀取與寫入詳見[關聯儲存指南](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/relations.md)。

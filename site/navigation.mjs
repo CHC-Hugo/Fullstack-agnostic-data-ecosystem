@@ -1,4 +1,4 @@
-export const repo = 'Fullstack-agnostic-data-ecosystem';
+export const repo = 'framework-agnostic-equivalence';
 export const base = '/' + repo + '/';
 export const groups = [
   ['Start here', '從這裡開始', [

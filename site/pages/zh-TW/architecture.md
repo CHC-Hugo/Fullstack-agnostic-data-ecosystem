@@ -39,4 +39,4 @@ sequenceDiagram
   Service-->>App: entity or error
 ```
 
-可攜契約描述 Provider 回傳的原始資料。像 totalCents 這類衍生值需另做行為驗證。詳見[架構決策紀錄](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/tree/main/docs/adr)。
+可攜契約描述 Provider 回傳的原始資料。像 totalCents 這類衍生值需另做行為驗證。詳見[架構決策紀錄](https://github.com/CHC-Hugo/framework-agnostic-equivalence/tree/main/docs/adr)。

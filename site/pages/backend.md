@@ -22,7 +22,7 @@ python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
 
 ## Java and Blazor
 
-Use Java 21 and Maven 3.9+. Rebuild after a schema edit. The [Blazor guide](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/extra-stacks.md) adds browser checks and EF Core storage.
+Use Java 21 and Maven 3.9+. Rebuild after a schema edit. The [Blazor guide](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/extra-stacks.md) adds browser checks and EF Core storage.
 
 ```bash
 mvn -B -q -f examples/spring/pom.xml package

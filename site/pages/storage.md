@@ -27,4 +27,4 @@ try {
 | MongoDB | @faehq/adapter-mongodb | FAE_TEST_MONGO_URL |
 | SQL Server | .NET EF Core | FAE_TEST_SQLSERVER |
 
-Use disposable instances. Initialize the SQL document schema before Order tests. MongoDB creates and drops test databases. Run npm test for Node adapters. The SQL Server fixture runs separately via Python and ASP.NET Core. [Setup scripts and examples](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/integrations.md).
+Use disposable instances. Initialize the SQL document schema before Order tests. MongoDB creates and drops test databases. Run npm test for Node adapters. The SQL Server fixture runs separately via Python and ASP.NET Core. [Setup scripts and examples](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/integrations.md).

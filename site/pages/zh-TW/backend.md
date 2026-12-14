@@ -22,7 +22,7 @@ python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
 
 ## Java 與 Blazor
 
-使用 Java 21 和 Maven 3.9 以上版本。變更契約後需重新建置。[Blazor 指南](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/extra-stacks.md)提供瀏覽器和 EF Core 儲存測試。
+使用 Java 21 和 Maven 3.9 以上版本。變更契約後需重新建置。[Blazor 指南](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/extra-stacks.md)提供瀏覽器和 EF Core 儲存測試。
 
 ```bash
 mvn -B -q -f examples/spring/pom.xml package

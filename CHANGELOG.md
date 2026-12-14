@@ -4,7 +4,14 @@ FAE releases on two tracks ([ADR 19](docs/adr/0019-independent-verify-release-tr
 `@faehq/verify` has its own version. The reference SDK packages, PyPI
 `fae-contracts` and NuGet `FAE.Contracts` share another.
 
-## @faehq/verify 0.2.0 (unreleased)
+## @faehq/verify 0.2.1 (unreleased)
+
+- Point the homepage, repository and README links at the renamed repository
+  `CHC-Hugo/framework-agnostic-equivalence` and its documentation site
+  ([ADR 20](docs/adr/0020-rename-repository.md)). The links in 0.2.0 lead to
+  the old documentation address, which no longer exists. No code changes.
+
+## @faehq/verify 0.2.0 (2026-12-14)
 
 ### Added
 

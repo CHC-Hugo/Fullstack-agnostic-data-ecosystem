@@ -46,7 +46,7 @@ Black 從 24.10.0 升級至 25.1.0 時，有一項預期中的格式變更。另
 
 每版都跑原版及兩個各自只修改一處的副本。上游只跑 `tests/test_black.py -k code_option` 選出的 11 項測試。FAE 每次啟動四個獨立 CLI 程序，耗時包含程序啟動。建議保留上游測試，另補使用者依賴的選項。單次實驗無法推論能節省多少時間。
 
-共用環境準備花了 13.07 秒，包含下載固定版本原始碼與停用建置層快取的 Docker 建置，主機已有基底映像。整合需要兩個轉接器及讀取 `status` 和 `stdout` 的程式（合計 16 行非空白程式碼），另有測試資料和[實驗腳本](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/tree/ff8b500e63c35af4d83bb1073f45e61f5ded1dce/benchmarks)。Black 未安裝 FAE SDK。未計算人工工時。
+共用環境準備花了 13.07 秒，包含下載固定版本原始碼與停用建置層快取的 Docker 建置，主機已有基底映像。整合需要兩個轉接器及讀取 `status` 和 `stdout` 的程式（合計 16 行非空白程式碼），另有測試資料和[實驗腳本](https://github.com/CHC-Hugo/framework-agnostic-equivalence/tree/ff8b500e63c35af4d83bb1073f45e61f5ded1dce/benchmarks)。Black 未安裝 FAE SDK。未計算人工工時。
 
 ## 涵蓋範圍
 

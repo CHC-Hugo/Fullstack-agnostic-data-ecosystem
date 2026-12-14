@@ -20,7 +20,7 @@
 
 每個預期結果都須為非空物件。預設容許額外欄位。缺少欄位與 null 不相等。陣列長度及順序都要一致。指定通過驗證的基準後會完整比對狀態。未知版本需人工審查。路徑索引從 0 起算，步驟編號從 1 起算。
 
-選用的 aliases 以 parent、from、to 宣告允許的欄位搬移。把修正套用到應用程式後，重新擷取紀錄並在不套用映射下驗證。[參考樣本](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/tree/main/examples/behavior)。
+選用的 aliases 以 parent、from、to 宣告允許的欄位搬移。把修正套用到應用程式後，重新擷取紀錄並在不套用映射下驗證。[參考樣本](https://github.com/CHC-Hugo/framework-agnostic-equivalence/tree/main/examples/behavior)。
 
 ## 判讀診斷
 

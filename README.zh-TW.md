@@ -1,12 +1,12 @@
 # FAE — Framework-Agnostic Equivalence
 
-[English](./README.md) · **繁體中文** · [技術文件](https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/zh-TW/)
+[English](./README.md) · **繁體中文** · [技術文件](https://chc-hugo.github.io/framework-agnostic-equivalence/zh-TW/)
 
 **驗證重寫或遷移後，API 契約與應用程式行為是否維持一致。**
 
 AI 程式助理讓重寫前端、後端或資料層變得很便宜，但要證明新版本的行為和舊版一樣，成本並沒有跟著降低。假設使用者從 A 切換到 B。即使 API 回傳的 JSON 完全正確，畫面仍可能在載入期間短暫顯示 A 的個人資料。FAE 同時檢查回應格式與畫面狀態的變化順序，並為每個差異附上失敗步驟、欄位路徑和修正提示。你可以在 CI 執行檢查，也可以把報告交給 AI 程式助理。被驗證的應用程式不需要採用 FAE。
 
-![CI](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/CHC-Hugo/framework-agnostic-equivalence/actions/workflows/ci.yml/badge.svg)
 
 [FAE 能檢查什麼](#fae-能檢查什麼) · [快速開始](#快速開始) · [比對兩個實作](#比對兩個實作) · [契約變更](#測試契約變更) · [參考 SDK](#參考-sdk)
 
@@ -41,7 +41,7 @@ FAE 不是用來開發應用程式的框架，也不取代單元測試。它只�
 準備 Node.js 22.13 以上版本，在一個空資料夾開啟終端機。下列指令會下載一個[情境](contracts/behavior/switch-user.json)和兩份狀態紀錄，再用 npm 上的 [`@faehq/verify`](https://www.npmjs.com/package/@faehq/verify) 逐一檢查。無須下載專案、資料庫、環境檔或 API 金鑰，也不必在應用程式中安裝 FAE SDK。
 
 ~~~sh
-curl -fsSL -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/contracts/behavior/switch-user.json -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/examples/behavior/reference.json -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/examples/behavior/stale.json
+curl -fsSL -O https://raw.githubusercontent.com/CHC-Hugo/framework-agnostic-equivalence/main/contracts/behavior/switch-user.json -O https://raw.githubusercontent.com/CHC-Hugo/framework-agnostic-equivalence/main/examples/behavior/reference.json -O https://raw.githubusercontent.com/CHC-Hugo/framework-agnostic-equivalence/main/examples/behavior/stale.json
 npx -p @faehq/verify fae-verify --spec switch-user.json --trace reference.json
 npx -p @faehq/verify fae-verify --spec switch-user.json --trace stale.json
 ~~~
@@ -554,7 +554,7 @@ interface UserRepository {
 ## 專案結構
 
 ```
-fullstack-agnostic-data-ecosystem/
+framework-agnostic-equivalence/
 ├── CONTEXT.md
 ├── docs/adr/
 ├── contracts/

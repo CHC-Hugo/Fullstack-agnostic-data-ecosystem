@@ -29,7 +29,7 @@ FAE is not an application framework and does not replace unit tests. It checks o
 
 ## Reproduce the failure
 
-Use a [checkout](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem) with Node.js 22.13+ and npm. Run all commands from the repository root. The application under test can use any SDK.
+Use a [checkout](https://github.com/CHC-Hugo/framework-agnostic-equivalence) with Node.js 22.13+ and npm. Run all commands from the repository root. The application under test can use any SDK.
 
 ```sh
 npm ci

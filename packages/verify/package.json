@@ -1,6 +1,6 @@
 {
   "name": "@faehq/verify",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Check that a rewrite or migration preserves API contracts and application behavior. Compare JSON Schemas and replay traces without an SDK.",
   "keywords": [
     "migration",
@@ -13,14 +13,14 @@
     "ai-coding",
     "coding-agents"
   ],
-  "homepage": "https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/",
+  "homepage": "https://chc-hugo.github.io/framework-agnostic-equivalence/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem.git",
+    "url": "git+https://github.com/CHC-Hugo/framework-agnostic-equivalence.git",
     "directory": "packages/verify"
   },
   "bugs": {
-    "url": "https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/issues"
+    "url": "https://github.com/CHC-Hugo/framework-agnostic-equivalence/issues"
   },
   "publishConfig": {
     "access": "public"

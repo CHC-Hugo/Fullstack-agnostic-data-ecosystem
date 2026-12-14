@@ -29,7 +29,7 @@ FAE 不是用來開發應用程式的框架，也不取代單元測試。它只�
 
 ## 重現錯誤
 
-從 [GitHub](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem) 取得專案，準備 Node.js 22.13 以上版本和 npm。以下指令都在專案根目錄執行。待測應用程式可以繼續使用原本的 SDK。
+從 [GitHub](https://github.com/CHC-Hugo/framework-agnostic-equivalence) 取得專案，準備 Node.js 22.13 以上版本和 npm。以下指令都在專案根目錄執行。待測應用程式可以繼續使用原本的 SDK。
 
 ```sh
 npm ci

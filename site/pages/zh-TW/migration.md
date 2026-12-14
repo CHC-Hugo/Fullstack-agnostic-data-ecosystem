@@ -54,6 +54,6 @@ node packages/verify/fae.mjs baseline minimize examples/minimize/reviewed.json e
 node packages/verify/fae.mjs discover examples/discovery/targets.json suggested.json
 ```
 
-在已安裝 TypeScript 的專案執行。[目標清單](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/examples/discovery/targets.json)的 file 相對於清單所在目錄，export 指定檔案內匯出的函式，name 代表使用端，scenarios 可選填。第一個參數代表原始資料模型。編譯器採用嚴格 NodeNext 設定，在函式內追蹤 const 別名、解構、索引與部分陣列回呼。
+在已安裝 TypeScript 的專案執行。[目標清單](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/examples/discovery/targets.json)的 file 相對於清單所在目錄，export 指定檔案內匯出的函式，name 代表使用端，scenarios 可選填。第一個參數代表原始資料模型。編譯器採用嚴格 NodeNext 設定，在函式內追蹤 const 別名、解構、索引與部分陣列回呼。
 
 報告會列出原始碼行列。審查 suggested.json 後才交給 migrate plan。最後可加上既有清單，以使用端名稱合併欄位路徑和情境。遇到動態鍵或無法解析的讀取時，退出碼為 2 且不寫出建議。掃描無法證明其他函式和執行期行為都受測，仍須執行完整測試。

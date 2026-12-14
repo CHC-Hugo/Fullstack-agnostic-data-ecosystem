@@ -39,4 +39,4 @@ sequenceDiagram
   Service-->>App: entity or error
 ```
 
-A portable contract describes provider input. Derived values such as totalCents need a separate behavior check. See the [architecture decisions](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/tree/main/docs/adr).
+A portable contract describes provider input. Derived values such as totalCents need a separate behavior check. See the [architecture decisions](https://github.com/CHC-Hugo/framework-agnostic-equivalence/tree/main/docs/adr).

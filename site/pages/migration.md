@@ -54,6 +54,6 @@ The reference must pass. Every subset runs twice in fresh processes. Reduction p
 node packages/verify/fae.mjs discover examples/discovery/targets.json suggested.json
 ```
 
-Run from a project with TypeScript installed. Each [target](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/examples/discovery/targets.json) names a file relative to that list, a local exported function, a consumer name and optional scenarios. Its first parameter represents the raw entity. The compiler uses strict NodeNext settings. It follows const aliases, destructuring, indexed reads and selected array callbacks within that function.
+Run from a project with TypeScript installed. Each [target](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/examples/discovery/targets.json) names a file relative to that list, a local exported function, a consumer name and optional scenarios. Its first parameter represents the raw entity. The compiler uses strict NodeNext settings. It follows const aliases, destructuring, indexed reads and selected array callbacks within that function.
 
 The report points to source locations. Review suggested.json before using it with migrate plan. Pass an existing manifest as the last argument to combine paths and scenarios by consumer name. Dynamic keys and unresolved reads exit 2 without writing suggestions. The scan cannot prove coverage of other functions or runtime behavior. Run the full suite.

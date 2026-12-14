@@ -96,8 +96,8 @@ Only successful cases with unchanged inputs and reader fingerprints are reused.
 
 ## Learn more
 
-- [Documentation](https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/)
-- [Behavior verification guide](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/behavior-verification.md)
-- [Diagnostic codes and repository](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem)
+- [Documentation](https://chc-hugo.github.io/framework-agnostic-equivalence/)
+- [Behavior verification guide](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/behavior-verification.md)
+- [Diagnostic codes and repository](https://github.com/CHC-Hugo/framework-agnostic-equivalence)
 
 MIT License.

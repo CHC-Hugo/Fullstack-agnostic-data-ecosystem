@@ -23,4 +23,4 @@ The raw row can store friend IDs. Load related objects explicitly and enforce ac
 node examples/friends.mjs
 ```
 
-The SQLite example reads Ada twice. Only the second result includes Bo. Select finite paths to stop cycles. For writes and batching see [relation storage](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/blob/main/docs/relations.md).
+The SQLite example reads Ada twice. Only the second result includes Bo. Select finite paths to stop cycles. For writes and batching see [relation storage](https://github.com/CHC-Hugo/framework-agnostic-equivalence/blob/main/docs/relations.md).

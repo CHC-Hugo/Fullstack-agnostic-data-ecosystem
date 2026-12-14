@@ -46,7 +46,7 @@ We checked formatting, `--check` exit status, quote preservation and Unicode esc
 
 Each release had one clean build and two independently modified copies. We ran only the 11 `tests/test_black.py -k code_option` cases and four separate CLI processes per build. Process startup affects time. Keep the upstream suite and add checks for options consumers depend on. This single run cannot establish time savings.
 
-Shared setup took 13.07 s to download the pinned sources and build without layer reuse on a host with the base image cached. Integration used two adapters and a projection of `status` and `stdout` (16 nonblank lines total), plus fixtures and the [experiment harness](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/tree/ff8b500e63c35af4d83bb1073f45e61f5ded1dce/benchmarks). No SDK was installed in Black. Engineering hours were not measured.
+Shared setup took 13.07 s to download the pinned sources and build without layer reuse on a host with the base image cached. Integration used two adapters and a projection of `status` and `stdout` (16 nonblank lines total), plus fixtures and the [experiment harness](https://github.com/CHC-Hugo/framework-agnostic-equivalence/tree/ff8b500e63c35af4d83bb1073f45e61f5ded1dce/benchmarks). No SDK was installed in Black. Engineering hours were not measured.
 
 ## Coverage
 

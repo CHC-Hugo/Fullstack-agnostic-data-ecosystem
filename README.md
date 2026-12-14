@@ -1,12 +1,12 @@
 # FAE — Framework-Agnostic Equivalence
 
-**English** · [繁體中文](./README.zh-TW.md) · [Documentation](https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/)
+**English** · [繁體中文](./README.zh-TW.md) · [Documentation](https://chc-hugo.github.io/framework-agnostic-equivalence/)
 
 **Check that a rewrite or migration preserves API contracts and application behavior.**
 
 Coding agents have made rewriting a frontend, backend or data layer cheap. Showing that the new version still behaves like the old one has not become cheaper. After a framework migration, an API can still return valid JSON while the UI briefly shows the previous user's data. FAE checks both the response shape and the sequence of states a user sees, and reports each difference with the failing step, field path and repair hint. Run the checks in CI or hand the report to a coding agent. The application under test does not need to adopt FAE.
 
-![CI](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/CHC-Hugo/framework-agnostic-equivalence/actions/workflows/ci.yml/badge.svg)
 
 [What FAE checks](#what-fae-checks) · [Quick start](#quick-start) · [Compare two implementations](#compare-two-implementations) · [Contract changes](#try-a-contract-change) · [Reference SDK](#reference-sdk)
 
@@ -49,7 +49,7 @@ Only [`@faehq/verify`](https://www.npmjs.com/package/@faehq/verify) is published
 Use Node.js 22.13 or newer. Open a terminal in an empty folder. These commands download a [scenario](contracts/behavior/switch-user.json) and two recorded traces, then check each trace with [`@faehq/verify`](https://www.npmjs.com/package/@faehq/verify) from npm. No clone, database, environment file, API keys or application SDK is needed.
 
 ~~~sh
-curl -fsSL -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/contracts/behavior/switch-user.json -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/examples/behavior/reference.json -O https://raw.githubusercontent.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/main/examples/behavior/stale.json
+curl -fsSL -O https://raw.githubusercontent.com/CHC-Hugo/framework-agnostic-equivalence/main/contracts/behavior/switch-user.json -O https://raw.githubusercontent.com/CHC-Hugo/framework-agnostic-equivalence/main/examples/behavior/reference.json -O https://raw.githubusercontent.com/CHC-Hugo/framework-agnostic-equivalence/main/examples/behavior/stale.json
 npx -p @faehq/verify fae-verify --spec switch-user.json --trace reference.json
 npx -p @faehq/verify fae-verify --spec switch-user.json --trace stale.json
 ~~~
@@ -610,7 +610,7 @@ interface UserRepository {
 ## Project structure
 
 ```
-fullstack-agnostic-data-ecosystem/
+framework-agnostic-equivalence/
 ├── CONTEXT.md
 ├── docs/adr/
 ├── contracts/

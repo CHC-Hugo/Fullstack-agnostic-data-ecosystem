@@ -1,6 +1,6 @@
 # Fullstack-Agnostic Data Ecosystem (FAE)
 
-[English](./README.md) · **繁體中文**
+[English](./README.md) · **繁體中文** · [技術文件](https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/zh-TW/)
 
 **驗證重寫或遷移後，API 契約與應用程式行為是否維持一致。**
 

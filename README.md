@@ -1,6 +1,6 @@
 # Fullstack-Agnostic Data Ecosystem (FAE)
 
-**English** · [繁體中文](./README.zh-TW.md)
+**English** · [繁體中文](./README.zh-TW.md) · [Documentation](https://chc-hugo.github.io/Fullstack-agnostic-data-ecosystem/)
 
 **Check that a rewrite or migration preserves API contracts and application behavior.**
 

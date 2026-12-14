@@ -18,7 +18,7 @@ function subscribeOnce(service, id) {
   });
 }
 
-function providerAdapter(base, reference) {
+export function providerAdapter(base, reference) {
   const users = createUserEntityService({
     provider: createHttpUserProvider({ collection: base + '/users', timeoutMs: 5000 }),
   });
@@ -36,7 +36,7 @@ function providerAdapter(base, reference) {
         assert.ok(help?.includes(path) && help.includes(expected), 'Missing actionable field hint');
         return { status: 'error', code, message, diagnosticCode, path, expected, actual };
       }
-      if (action === 'user') assert.deepEqual(data, await reference.fetch(id));
+      if (action === 'user' && reference) assert.deepEqual(data, await reference.fetch(id));
       return { status: 'success', data };
     },
   };

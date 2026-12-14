@@ -43,7 +43,7 @@ async def aspnet(executable):
             raise RuntimeError(f"ASP.NET Core exited with {process.returncode}")
 
 
-async def main(dotnet):
+async def main(dotnet, check=None):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -56,6 +56,8 @@ async def main(dotnet):
                     raise RuntimeError("Server failed to start")
                 await asyncio.sleep(0.02)
             async with aspnet(dotnet) as ports:
+                if check is not None:
+                    return await check(port, *ports)
                 process = await asyncio.create_subprocess_exec(
                     "node", "scripts/verify-stacks.mjs", str(port), *ports, cwd=ROOT
                 )

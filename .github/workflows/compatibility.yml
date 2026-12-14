@@ -1,0 +1,55 @@
+name: Compatibility dataset
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: python/requirements.txt
+      - run: npm ci
+      - run: npm run build
+      - run: python -m pip install -r python/requirements.txt
+      - run: npm run verify:conformance
+      - name: Run the nine-pair pull request sample
+        if: github.event_name == 'pull_request'
+        run: python benchmarks/matrix/run.py --smoke
+      - uses: actions/setup-dotnet@v5
+        if: github.event_name != 'pull_request'
+        with:
+          dotnet-version: '10.0.x'
+      - name: Run the Black study and all provider scenarios
+        if: github.event_name != 'pull_request'
+        run: |
+          dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
+          dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore
+          python benchmarks/black/run.py
+          python benchmarks/matrix/run.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api --pilot
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: compatibility
+          path: |
+            dist/compatibility.json
+            dist/black/results.json
+            dist/black/minimal.json
+          if-no-files-found: warn

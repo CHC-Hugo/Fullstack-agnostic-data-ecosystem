@@ -58,6 +58,13 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 10
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017/tcp
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 15
     steps:
       - uses: actions/checkout@v7
 
@@ -88,6 +95,7 @@ jobs:
           FAE_TEST_MYSQL_URL: mysql://tester:fae_ci@127.0.0.1:${{ job.services.mariadb.ports['3306'] }}/fae
           FAE_TEST_DOTNET: ${{ github.workspace }}/dotnet/bin/Release/net10.0/Fae.Contracts
           FAE_TEST_POSTGRES_URL: postgres://postgres:fae_ci@127.0.0.1:5432/postgres
+          FAE_TEST_MONGO_URL: mongodb://127.0.0.1:${{ job.services.mongodb.ports['27017'] }}
 
       - uses: actions/setup-python@v7
         with:

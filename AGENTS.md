@@ -30,5 +30,9 @@ Read `CONTEXT.md` and relevant ADRs before changing architecture or public APIs.
 
 - Runner: **Vitest** via root `npm test` (`vitest run`).
 - Put tests next to source as `packages/<pkg>/src/**/*.test.ts`.
-- Test only at agreed seams (see spec #1): Entity Service (primary), UserRepository (secondary).
-- Assert external behavior only — no private helpers or SQL/driver internals.
+- Test only at agreed seams. Verification is the product ([ADR 17](docs/adr/0017-migration-verification-first.md)), so its seams come first:
+  1. `@faehq/verify` package exports (`.`, `diagnostics`, `spec`, `schema`, `plan`, `repair`): verdicts, diagnostic codes, paths and source locations.
+  2. The `fae-verify` and `fae` CLIs: exit codes (0 pass, 1 drift, 2 review), JSON reports and refusal to overwrite files. These tests run the built package, so `npm run build` must come before `npm test`.
+  3. Reference SDK: Entity Service and the UserRepository contract (see spec #1).
+- Assert external behavior only — no private helpers, SQL/driver internals or unexported verify modules.
+- Use synthetic data. Never assert on or print values a diagnostic is meant to redact.

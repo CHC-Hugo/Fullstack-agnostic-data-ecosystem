@@ -3,7 +3,7 @@ import type { UserEntityRaw, UserRepository } from '@fae/core';
 import { userAdapter } from '@fae/core/repository';
 
 /** Uses a dedicated pool or takes ownership of an already connected client. */
-export function createPostgresAdapter(config: PoolConfig | Client) {
+export function createPostgresAdapter(config: PoolConfig | Client = {}) {
   const db = 'query' in config ? config : new Pool(config);
   const fields = 'id, user_name, email_address';
   const repository: UserRepository = {

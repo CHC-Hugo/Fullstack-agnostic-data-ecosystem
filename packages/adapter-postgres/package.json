@@ -20,10 +20,10 @@
   },
   "dependencies": {
     "@fae/core": "*",
+    "@types/pg": "^8.15.0",
     "pg": "^8.16.0"
   },
   "devDependencies": {
-    "typescript": "^5.7.0",
-    "@types/pg": "^8.15.0"
+    "typescript": "^5.7.0"
   }
 }

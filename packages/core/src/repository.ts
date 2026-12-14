@@ -4,6 +4,7 @@ import { createError } from './errors.js';
 /** Storage boundary for JSON-backed entities. Each store is scoped to one kind. */
 export interface DocumentStore {
   get(id: string): Promise<unknown | null>;
+  getMany?(ids: string[]): Promise<unknown[]>;
   list(): Promise<unknown[]>;
   insert(id: string, value: object): Promise<void>;
   replace(id: string, value: object): Promise<boolean>;

@@ -138,6 +138,71 @@ selection changes, errors and reset. It uses mock User data. These checks
 exercise the existing React and Vue bindings in specific apps. They do not
 cover Next.js App Router or every rendering mode.
 
+## .NET 10
+
+Use the .NET 10 SDK from the repository root. The executable embeds the
+reviewed User and Order schemas at build time. Rebuild after schema changes.
+
+```sh
+dotnet restore dotnet/Fae.Contracts.csproj --locked-mode
+dotnet build dotnet/Fae.Contracts.csproj -c Release --no-restore
+echo '{"id":"A","items":[{"sku":"tea","cents":125}]}' | dotnet dotnet/bin/Release/net10.0/Fae.Contracts.dll order
+```
+
+Choose `user` or `order` and pipe one JSON value to stdin. Success writes
+the entire validated payload to stdout, including extra fields. Avoid
+logging sensitive responses. Exit 1 writes a JSON diagnostic to stderr
+with the failing path, expected type, actual type and a provider hint.
+Exit 2 indicates invalid JSON or usage. C# providers can call
+`Contracts.Validate(name, jsonElement)` and check for a null result.
+
+After building the TypeScript packages, set `FAE_TEST_DOTNET` to the absolute
+path of `dotnet/bin/Release/net10.0/Fae.Contracts` (append `.exe` on Windows)
+and run `npm test -- dotnet`. CI enables these Entity Service checks.
+This example validates response shape. The Order service separately checks
+integer cents and totals.
+
+## ASP.NET Core and EF Core
+
+Build the TypeScript packages and install the [Python dependencies](#python-providers-and-coding-agents)
+first. From the repository root, use the .NET 10 SDK and the activated Python
+environment. Append `.exe` to the last path on Windows.
+
+```sh
+dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
+dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore
+python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
+```
+
+The verifier starts two loopback servers on temporary ports. The same
+TypeScript Entity Services check FastAPI, Django, Flask, ASP.NET Core Minimal
+API and MVC controllers. Both C# handlers read the same EF Core rows via
+`GET /{minimal|controllers}/{users|orders}/{id}`. The example covers User
+subscriptions, optional extra fields, 404 responses, malformed stored data,
+nested Order amounts and computed totals. Invalid responses include the
+diagnostic code, path, expected type, actual type and repair hint.
+
+SQLite is the default. To repeat the run against SQL Server, set
+`FAE_TEST_SQLSERVER` to a connection string for a dedicated test instance
+with permission to create and drop databases. For an installed Windows
+LocalDB instance, use PowerShell from the same environment.
+
+```powershell
+$env:FAE_TEST_SQLSERVER = 'Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true'
+try {
+  python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api.exe
+} finally {
+  Remove-Item Env:FAE_TEST_SQLSERVER
+}
+```
+
+The fixture overrides the catalog with a fresh `fae_test_<guid>`, seeds
+synthetic JSON documents and removes its database on normal shutdown.
+The harness checks which provider actually started. It stops the C# server
+by closing stdin. A forced termination can leave a temporary database.
+These read-only endpoints exercise the provider boundary and include
+intentionally invalid rows. Keep them local to integration tests.
+
 ## Python providers and coding agents
 
 Use Python 3.14 and run these commands from the repository root after building

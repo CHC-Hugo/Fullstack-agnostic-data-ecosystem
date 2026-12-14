@@ -1,10 +1,72 @@
 # Fullstack-Agnostic Data Ecosystem (FAE)
 
+**English** · [繁體中文](./README.zh-TW.md)
+
 **Check that a refactor preserves API contracts and application behavior across stacks.**
 
 After a framework migration, an API can still return valid JSON while the UI briefly shows the previous user's data. FAE checks both the response shape and the sequence of states a user sees. Run the same checks in CI or give a coding agent the failing step, field path and repair hint.
 
 ![CI](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/actions/workflows/ci.yml/badge.svg)
+
+[Quick start](#sdk-quick-start) · [Add friends to a model](#add-friends-to-a-model) · [Verify an existing app](#try-a-failing-migration) · [Framework examples](#usage)
+
+## SDK quick start
+
+On GitHub, select the branch containing this guide and choose **Code → Download ZIP**.
+Extract the archive and open a terminal in the folder containing `package.json`.
+If you already have a Git checkout, start in its root directory.
+
+Use Node.js 22.13 or newer and npm. The example uses in-memory SQLite and
+needs no database server, environment file or API keys.
+
+```sh
+npm ci
+npm run build
+node examples/friends.mjs
+```
+
+You should see two reads of Ada. The first has no `friends` key. The second
+includes Bo exactly once, even though Bo also lists Ada as a friend.
+
+## Add friends to a model
+
+The [Member declaration](examples/member.mjs) maps the provider's
+`display_name` to `name`. Extend it when the app needs a social profile.
+
+```js
+import { defineEntity, field } from '@fae/entity';
+
+const Member = defineEntity('Member', {
+  id: field.string(),
+  name: field.string().from('display_name'),
+  email: field.email(),
+  phone: field.string().optional(),
+});
+
+const SocialMember = Member.extend({
+  friends: field.many().from('friend_ids'),
+});
+```
+
+The [runnable example](examples/friends.mjs) stores IDs in `friend_ids`.
+Only the second call loads related rows. Both calls use the same service.
+
+```js
+const plain = await service.fetch('a');
+const social = await service.fetch('a', { include: ['friends'] });
+console.log(plain.name, social.friends[0].name); // Ada Bo
+```
+
+**Try it yourself.** Add `phone: '123'` to Ada's row in
+[`examples/friends.mjs`](examples/friends.mjs) and rerun `node examples/friends.mjs`.
+Both results now include the phone number. The [declaration guide](docs/entity-declarations.md)
+covers typed subscriptions, custom providers and storage.
+
+Export the raw input schema for [Python or .NET](docs/entity-declarations.md#share-the-raw-contract).
+
+```sh
+npm run contract:export -- examples/member.mjs dist/member.json
+```
 
 ## Try a failing migration
 
@@ -36,6 +98,7 @@ Append `--json` for a machine-readable report. The verifier checks the steps and
 
 | Goal | Start here |
 | --- | --- |
+| Add fields or relationships in your application | [Declare a model and load friends on demand](docs/entity-declarations.md) |
 | Check an existing app without adopting the SDK | [Record a trace or run a trusted adapter](docs/behavior-verification.md) |
 | Catch a renamed field or a changed type before deployment | [Compare versioned JSON Schemas](#try-a-contract-change) |
 | Verify an AI-assisted change | [Inspect MCP diagnostics and replay approved field mappings](docs/agents/contract-tools.md) |
@@ -85,6 +148,7 @@ Use database adapters inside your own API. The [Python examples](docs/integratio
 | Package | Status | Description |
 | --- | --- | --- |
 | `@fae/core` | ✅ Available | Entity Service, types, transforms, User example, `CoreDataService` facade |
+| `@fae/entity` | Local workspace | Typed field declarations, projections, relationship loading and JSON Schema export |
 | `@fae/order` | Local workspace | [Order service and storage](docs/integrations.md#orders) on all four database adapters |
 | `@fae/verify` | Local workspace | [Standalone behavior checks](docs/behavior-verification.md), trace comparison and mapping proposals |
 | `@fae/adapter-mysql` | ✅ Available | MySQL `UserRepository` + `UserDataProvider` |
@@ -96,28 +160,14 @@ Use database adapters inside your own API. The [Python examples](docs/integratio
 | `@fae/angular` | ✅ Available | `useFaeEntity`, `useUser`, `provideFae` |
 | `@fae/svelte` | Local workspace | Svelte 5 stores and User context |
 | Portable contracts | Prototype | JSON Schema export and compatibility checks for User and custom Entities |
+| [.NET 10 validator](docs/integrations.md#net-10) | Local example | Check User and Order JSON against embedded v1 contracts from C# or stdin |
+| [ASP.NET Core and EF Core](docs/integrations.md#aspnet-core-and-ef-core) | Integration example | Compare Minimal API and controller reads on SQLite or SQL Server with three Python providers |
 | Official HTTP adapter | ⏳ Later | DIY `Data Provider` for now |
 | Backend runtime adapters | ⏳ Deferred | Node / Java / Python / .NET official packages |
 
-## SDK quick start
-
-Use Node 22.13+ for the workspace and its built-in SQLite tests. See
-[integration checks](docs/integrations.md) for the database setup, Python
-examples, Svelte stores, browser checks and local MCP client.
-
-```bash
-git clone https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem.git
-cd Fullstack-agnostic-data-ecosystem
-npm ci
-npm run build
-npm run typecheck
-```
-
-Copy `.env.example` to `.env` and adjust when using database adapters.
-
 ## Try a contract change
 
-Run from the repository root after `npm install`. The first command builds core,
+Run from the repository root after `npm ci`. The first command builds core,
 exports User and Order, and compares them with the tracked v1 files in
 [`contracts/`](./contracts/). The last command intentionally exits 1.
 
@@ -203,6 +253,11 @@ The core build exports the same field definitions as JSON Schema 2020-12 at
 against this file. The check covers supplied samples only.
 
 ## Usage
+
+The snippets below show integration points. Supply your own `myApi`,
+`myProvider` and application components where referenced. See the
+[integration guide](docs/integrations.md) for database setup, browser tests,
+Python, .NET and MCP. Keep database credentials on the server.
 
 ### Entity Service (preferred)
 
@@ -340,6 +395,22 @@ const state = useUser('1');
 
 Same semantics: `useFaeEntity`, `useUser`, `provideFae` / `useFaeService`.
 
+### Svelte 5 adapter
+
+```svelte
+<script>
+  import { writable } from 'svelte/store';
+  import { userStore } from '@fae/svelte';
+  const id = writable('1');
+  const state = userStore(id);
+</script>
+
+<button onclick={() => id.set('2')}>Next</button>
+<output>{$state.data?.name ?? $state.status}</output>
+```
+
+Use `entityStore(service, id)` for custom models.
+
 ### MySQL adapter
 
 Initialize schema (`packages/adapter-mysql/schema/mysql.sql`), then:
@@ -470,8 +541,15 @@ interface UserRepository {
 fullstack-agnostic-data-ecosystem/
 ├── CONTEXT.md
 ├── docs/adr/
+├── contracts/
+├── dotnet/
+├── examples/
+├── python/
 ├── packages/
 │   ├── core/                 # @fae/core
+│   ├── entity/               # @fae/entity
+│   ├── order/                # @fae/order
+│   ├── verify/               # @fae/verify
 │   ├── adapter-mysql/        # @fae/adapter-mysql
 │   ├── adapter-mongodb/      # @fae/adapter-mongodb
 │   ├── adapter-postgres/     # @fae/adapter-postgres
@@ -482,7 +560,8 @@ fullstack-agnostic-data-ecosystem/
 │   └── angular/              # @fae/angular
 ├── .env.example
 ├── package.json
-└── README.md
+├── README.md
+└── README.zh-TW.md
 ```
 
 ## Roadmap

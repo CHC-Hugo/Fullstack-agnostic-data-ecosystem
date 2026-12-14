@@ -1,4 +1,5 @@
 import { createError, invalidField, normalizeError } from './errors.js';
+export { invalidField } from './errors.js';
 import type { AsyncState, DataProvider, DataSubscriber, Unsubscribe } from './types.js';
 
 /** Framework-agnostic service for fetching and subscribing to a single entity type by id. */

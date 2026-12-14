@@ -8,6 +8,7 @@ export function createSqliteDocumentStore(filename = ':memory:', kind = 'order')
     kind TEXT NOT NULL, id TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(kind,id)
   )`);
   const get = db.prepare('SELECT payload FROM fae_documents WHERE kind=? AND id=?');
+  const batch = db.prepare('SELECT payload FROM fae_documents WHERE kind=? AND id IN (SELECT value FROM json_each(?))');
   const list = db.prepare('SELECT payload FROM fae_documents WHERE kind=? ORDER BY id');
   const insert = db.prepare('INSERT INTO fae_documents (kind,id,payload) VALUES (?,?,?)');
   const update = db.prepare('UPDATE fae_documents SET payload=? WHERE kind=? AND id=?');
@@ -17,6 +18,7 @@ export function createSqliteDocumentStore(filename = ':memory:', kind = 'order')
       const row = get.get(kind, id);
       return row ? JSON.parse(String(row.payload)) : null;
     },
+    async getMany(ids) { return batch.all(kind, JSON.stringify(ids)).map(row => JSON.parse(String(row.payload))); },
     async list() { return list.all(kind).map(row => JSON.parse(String(row.payload))); },
     async insert(id, value) { insert.run(kind, id, JSON.stringify(value)); },
     async replace(id, value) { return update.run(JSON.stringify(value), kind, id).changes === 1; },

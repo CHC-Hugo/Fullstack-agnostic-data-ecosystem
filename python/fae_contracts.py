@@ -11,7 +11,14 @@ BASELINES = {name: ROOT / "contracts" / f"{name}.v1.json" for name in ("user", "
 
 @lru_cache
 def validator(name):
-    schema = json.loads(BASELINES[name].read_text(encoding="utf-8"))
+    return load_contract(BASELINES[name])
+
+
+def load_contract(path):
+    """Compile a trusted local declaration. MCP continues to use built-in names only."""
+    schema = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(schema, dict) or schema.get("type") != "object":
+        raise ValueError("Expected an exported entity object schema")
     Draft202012Validator.check_schema(schema)
     return Draft202012Validator(schema)
 
@@ -20,3 +27,18 @@ def validate(name, payload):
     """Raise ValidationError at the first incompatible field, otherwise preserve the payload."""
     validator(name).validate(payload)
     return payload
+
+
+def diagnostic(error):
+    """Describe a failing v1 field without echoing the payload."""
+    types = {str: "string", int: "number", float: "number", bool: "boolean",
+             list: "array", dict: "object", type(None): "null"}
+    result = {"code": "FAE110", "path": error.json_path, "rule": error.validator,
+              "expected": error.validator_value, "actual": types.get(type(error.instance), "unknown")}
+    if error.validator == "required":
+        missing = [key for key in error.validator_value if key not in error.instance]
+        expected = error.schema.get("properties", {}).get(missing[0], {}).get("type", "required field")
+        result.update(missing=missing, actual="missing", expected=expected,
+                      path=error.json_path + "." + missing[0])
+    result["help"] = f"Return {result['path']} as {result['expected']} from the provider before mapping the entity."
+    return result

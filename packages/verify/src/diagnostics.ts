@@ -35,26 +35,36 @@ export function pathKeys(path: string) {
   return keys;
 }
 
-function position(text: string, offset: number) {
-  const prefix = text.slice(0, offset);
-  const lines = prefix.split(/\r\n|\n|\r/);
-  return { line: lines.length, column: lines.at(-1)!.length + 1 };
-}
-
 export function sourceDocument(text: string, file: string) {
+  // Index newlines only if a diagnostic needs coordinates. Lookups may arrive out of order.
+  let starts: number[] | undefined;
+  function position(offset: number) {
+    if (!starts) {
+      starts = [0];
+      const newline = /\r\n?|\n/g;
+      while (newline.exec(text)) starts.push(newline.lastIndex);
+    }
+    let low = 0, high = starts.length;
+    while (low + 1 < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (starts[mid] <= offset) low = mid;
+      else high = mid;
+    }
+    return { line: low + 1, column: offset - starts[low] + 1 };
+  }
   const issues: ParseError[] = [];
   const tree = parseTree(text, issues, { disallowComments: true });
   if (issues.length) {
     const issue = issues[0];
     throw Object.assign(new Error(printParseErrorCode(issue.error)), {
-      code: 'FAE001', file, ...position(text, issue.offset),
+      code: 'FAE001', file, ...position(issue.offset),
       help: 'Correct the JSON syntax here, then rerun verification.',
     });
   }
   function inspect(node: Node, keys: Keys) {
     if (node.type === 'number' && !Number.isFinite(node.value)) {
       throw Object.assign(new Error('Number outside the finite binary64 range'), {
-        code: 'FAE001', file, path: jsonPath(keys), ...position(text, node.offset),
+        code: 'FAE001', file, path: jsonPath(keys), ...position(node.offset),
         reason: 'non-finite', suggestion: { kind: 'check-number-range' },
         help: 'Use a finite number or encode an exact identifier as a string.',
       });
@@ -68,7 +78,7 @@ export function sourceDocument(text: string, file: string) {
           throw Object.assign(new Error('Duplicate JSON key'), {
             code: 'FAE001', file, path: jsonPath([...keys, key.value]),
             reason: 'duplicate-key', suggestion: { kind: 'disambiguate-keys' },
-            ...position(text, key.offset), first: position(text, offset),
+            ...position(key.offset), first: position(offset),
             help: 'Remove the duplicate key or assign distinct names before verification.',
           });
         }
@@ -95,7 +105,7 @@ export function sourceDocument(text: string, file: string) {
       }
       if (!node) return { file };
       const anchor = node.parent?.type === 'property' ? node.parent.children![0] : node;
-      return { file, ...position(text, anchor.offset), anchor: jsonPath(parts) };
+      return { file, ...position(anchor.offset), anchor: jsonPath(parts) };
     },
   };
 }

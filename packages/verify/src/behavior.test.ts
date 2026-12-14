@@ -18,6 +18,13 @@ function traced(edit: (trace: any[]) => void) {
 }
 
 describe('trace verification', () => {
+  it('locates multiple differences across CRLF, CR and LF with UTF-16 columns', () => {
+    const file = sourceDocument('[\r\n{"action":"get",\r"state":{"😀":1,"x":1,\n"y":2}}]', 'mixed.json');
+    const result = verify({ version: 1, scenario: 'mixed',
+      steps: [{ action: 'get', expect: { y: 0, x: 0, '😀': 0 } }] }, file.data, { source: file });
+    expect(result.diagnostics.map(d => [d.line, d.column])).toEqual([[4, 1], [3, 17], [3, 10]]);
+  });
+
   it('passes a trace that matches every step', () => {
     expect(verify(spec, reference)).toEqual({ scenario: 'switch-user', passed: true, steps: 5, diagnostics: [] });
   });

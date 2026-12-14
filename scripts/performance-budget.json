@@ -1,0 +1,8 @@
+{
+  "generic": 4,
+  "user": 5,
+  "zod": 10,
+  "subscribe": 12,
+  "sqliteById": 30,
+  "sqliteAll1000": 12000
+}

@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { observePair, reviewedBaseline } from './baseline.js';
+import { evidenceJSON } from './evidence.js';
 
 // Count complete old/new comparisons. Keep both observations private.
 export async function minimize(input: unknown, oldApp: string, newApp: string, out: string, budget: number) {
@@ -50,7 +51,7 @@ export async function minimize(input: unknown, oldApp: string, newApp: string, o
     }
     if (!changed) width = Math.floor(width / 2);
   }
-  await writeFile(out, JSON.stringify(subset(kept), null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  await writeFile(out, evidenceJSON(subset(kept)) + '\n', { flag: 'wx', mode: 0o600 });
   return { status: 'minimized', runs, failure, keptSteps: kept.map(i => i + 1),
     replay: ['fae', 'baseline', 'compare', out, oldApp, newApp] };
 }

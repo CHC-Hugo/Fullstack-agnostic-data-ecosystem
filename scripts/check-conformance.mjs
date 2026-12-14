@@ -15,8 +15,8 @@ try {
   for (const [bin, script, ...options] of runners) {
     const spec = '{"scenario":"probe","version":1,"steps":[{"action":"a","expect":{"value":0}}]}';
     const trace = '[{"action":"a","state":{"value":0}}]';
-    async function probe(files) {
-      const args = [...options, script, '--json'];
+    async function probe(files, extra = []) {
+      const args = [...options, script, '--json', ...extra];
       for (const [key, raw] of Object.entries({ spec, trace, ...files })) {
         const path = join(dir, key + '.json');
         await writeFile(path, raw);
@@ -40,6 +40,12 @@ try {
       assert.equal(issue.first.line, 1);
       assert.equal(issue.first.column, raw.indexOf('"value"') + 1);
     }
+    const record = join(dir, 'signed.json');
+    const signed = await probe({ trace: trace.replace('"value":0', '"value":-0') },
+      bin === process.execPath ? ['--record', record] : []);
+    assert.equal(signed.exit, 1);
+    assert.match(signed.diagnostics[0].actual, /^-0(?:\.0)?$/);
+    if (bin === process.execPath) assert.ok(Object.is(JSON.parse(await readFile(record, 'utf8'))[0].state.value, -0));
     for (const fixture of cases) {
       const args = [...options, script, '--json'];
       for (const key of ['spec', 'trace', 'baseline']) {

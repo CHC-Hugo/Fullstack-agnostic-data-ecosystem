@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { describeError, render, sourceDocument } from './diagnostics.js';
 import { parseSpec } from './spec.js';
+import { evidenceJSON } from './evidence.js';
 import { capture, diff, verify } from './index.js';
 import { mapTrace, proposeRepair } from './repair.js';
 
@@ -36,7 +37,7 @@ try {
     Object.assign(result, { repair: { file: values.repair, mapping: rules, before: proposal!.before.diagnostics } });
     if (!json) console.log('Verified mapping written to', values.repair);
   }
-  if (values.record) await writeFile(values.record, JSON.stringify(trace, null, 2) + '\n', { flag: 'wx' });
+  if (values.record) await writeFile(values.record, evidenceJSON(trace) + '\n', { flag: 'wx' });
   if (json) console.log(JSON.stringify(result));
   else if (result.passed) console.log(`PASS ${spec.scenario} (${result.steps} steps)`);
   else for (const failure of result.diagnostics) console.error(render(failure));

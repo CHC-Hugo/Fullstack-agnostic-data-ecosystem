@@ -1,4 +1,5 @@
 import { fork } from 'node:child_process';
+import { evidenceJSON } from './evidence.js';
 import { writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -22,6 +23,7 @@ export type Actions = z.infer<typeof actions>;
 function replay(adapter: string, steps: Actions['steps'], comparing = false): Promise<Observation[]> {
   return new Promise((resolve, reject) => {
     const child = fork(new URL('./baseline-worker.js', import.meta.url), [], {
+      serialization: 'advanced',
       stdio: ['ignore', 'ignore', 'ignore', 'ipc'], execArgv: [], timeout: 15000, killSignal: 'SIGKILL',
     });
     let result: Observation[] | undefined;
@@ -47,7 +49,7 @@ export async function captureDraft(input: unknown, adapter: string, file: string
   const spec = parseSpec({ version: 1, scenario, steps: steps.map(({ action, input }, i) =>
     ({ action, input, expect: first[i].state })) });
   const draft = { status: 'draft', adapter, revision, fixture, spec };
-  await writeFile(file, JSON.stringify(draft, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  await writeFile(file, evidenceJSON(draft) + '\n', { flag: 'wx', mode: 0o600 });
   return { status: draft.status, scenario, file };
 }
 

@@ -18,7 +18,7 @@ function show(value: unknown, keys: Keys) {
   if (keys.some(key => /password|token|secret|authorization|cookie|email|api[_-]?key/i.test(String(key)))) {
     return typeof value + ' (redacted)';
   }
-  return JSON.stringify(value)?.slice(0, 120);
+  return Object.is(value, -0) ? '-0' : JSON.stringify(value)?.slice(0, 120);
 }
 
 function compare(expected: unknown, actual: unknown, keys: Keys, emit: Emit, exact: boolean) {

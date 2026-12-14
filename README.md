@@ -96,6 +96,7 @@ Use database adapters inside your own API. The [Python examples](docs/integratio
 | `@fae/angular` | ✅ Available | `useFaeEntity`, `useUser`, `provideFae` |
 | `@fae/svelte` | Local workspace | Svelte 5 stores and User context |
 | Portable contracts | Prototype | JSON Schema export and compatibility checks for User and custom Entities |
+| [.NET 10 validator](docs/integrations.md#net-10) | Local example | Check User and Order JSON against embedded v1 contracts from C# or stdin |
 | Official HTTP adapter | ⏳ Later | DIY `Data Provider` for now |
 | Backend runtime adapters | ⏳ Deferred | Node / Java / Python / .NET official packages |
 

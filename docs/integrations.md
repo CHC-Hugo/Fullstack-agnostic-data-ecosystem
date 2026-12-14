@@ -138,6 +138,31 @@ selection changes, errors and reset. It uses mock User data. These checks
 exercise the existing React and Vue bindings in specific apps. They do not
 cover Next.js App Router or every rendering mode.
 
+## .NET 10
+
+Use the .NET 10 SDK from the repository root. The executable embeds the
+reviewed User and Order schemas at build time. Rebuild after schema changes.
+
+```sh
+dotnet restore dotnet/Fae.Contracts.csproj --locked-mode
+dotnet build dotnet/Fae.Contracts.csproj -c Release --no-restore
+echo '{"id":"A","items":[{"sku":"tea","cents":125}]}' | dotnet dotnet/bin/Release/net10.0/Fae.Contracts.dll order
+```
+
+Choose `user` or `order` and pipe one JSON value to stdin. Success writes
+the entire validated payload to stdout, including extra fields. Avoid
+logging sensitive responses. Exit 1 writes a JSON diagnostic to stderr
+with the failing path, expected type, actual type and a provider hint.
+Exit 2 indicates invalid JSON or usage. C# providers can call
+`Contracts.Validate(name, jsonElement)` and check for a null result.
+
+After building the TypeScript packages, set `FAE_TEST_DOTNET` to the absolute
+path of `dotnet/bin/Release/net10.0/Fae.Contracts` (append `.exe` on Windows)
+and run `npm test -- dotnet`. CI enables these Entity Service checks.
+This example validates response shape. The Order service separately checks
+integer cents and totals. ASP.NET Core routing and persistence are outside
+this example.
+
 ## Python providers and coding agents
 
 Use Python 3.14 and run these commands from the repository root after building

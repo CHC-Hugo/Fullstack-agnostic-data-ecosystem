@@ -47,10 +47,31 @@ function advice(key: string | number | undefined, expected: unknown, actual: unk
   return 'Check the producer and mapper for this step. Verify units and stale request handling.';
 }
 
+// Adapters and SDK calls can bypass the file reader. Check unselected fields too.
+function checkObservation(value: unknown, path: (string | number)[], parents: Set<object>) {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean' || Number.isFinite(value)) return;
+  if (typeof value !== 'object' || parents.has(value) ||
+      (!Array.isArray(value) && ![Object.prototype, null].includes(Object.getPrototypeOf(value))) ||
+      Object.hasOwn(value, '__proto__')) {
+    throw Object.assign(new Error('Invalid JSON observation'), {
+      code: 'FAE001', path: jsonPath(path),
+      help: 'Record finite JSON values without cycles or reserved keys.',
+    });
+  }
+  parents.add(value);
+  for (const key of Object.keys(value)) {
+    path.push(Array.isArray(value) ? Number(key) : key);
+    checkObservation(Reflect.get(value, key), path, parents);
+    path.pop();
+  }
+  parents.delete(value);
+}
+
 /** Trace entries are { action, state }. Expected object fields are a subset, arrays are ordered. */
 export function verify(spec: unknown, trace: unknown, { source, exact = false }: { source?: Source; exact?: boolean } = {}) {
   const { scenario, steps } = parseSpec(spec);
-  if (!Array.isArray(trace)) throw new Error('Expected a JSON array of {action, state} observations');
+  if (!Array.isArray(trace)) throw Object.assign(new Error('Expected a JSON array of {action, state} observations'), { code: 'FAE001' });
+  checkObservation(trace, [], new Set());
   if (trace.length < steps.length) throw Object.assign(new Error('Incomplete trace'), {
     code: 'FAE001', path: jsonPath([trace.length]),
     help: 'Record one observation for each action before comparing behavior.',

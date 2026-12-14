@@ -18,6 +18,7 @@
     "verify:migration": "node scripts/check-migration.mjs",
     "verify:discovery": "node scripts/check-discovery.mjs",
     "verify:conformance": "node scripts/check-conformance.mjs",
+    "verify:differential": "node scripts/check-differential.mjs",
     "test": "vitest run",
     "check:user": "npm run build -w @faehq/core -w @faehq/verify && node examples/check-user.mjs",
     "contract:export": "node scripts/export-schema.mjs",

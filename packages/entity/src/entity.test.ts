@@ -12,6 +12,17 @@ const User = defineEntity('User', {
 
 const raw = { id: 'a', user_name: 'Ada', email_address: 'a@example.com' };
 
+it('pinpoints the invalid field inside a related provider response', async () => {
+  const Social = User.extend({ friends: field.many() });
+  const users = Social.service({ fetchRaw: async () => ({ ...raw, friends: ['b'] }) }, {
+    friends: async () => [{ ...raw, id: 'b', user_name: 3 }],
+  });
+  await expect(users.fetch('a', { include: ['friends'] })).rejects.toMatchObject({
+    code: 'INVALID_RELATION', path: '$.friends[0].user_name', expected: 'string', actual: 'number',
+    help: expect.stringContaining('user_name'),
+  });
+});
+
 it('exposes an included view as a subscribable service for framework bindings', async () => {
   const Team = defineEntity('Team', {
     id: field.string(), lead: field.one(() => User).from('lead_id'),

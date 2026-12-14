@@ -1,4 +1,4 @@
-import { createEntityService, type EntityService } from '@fae/core/service';
+import { createEntityService, invalidField, type EntityService } from '@fae/core/service';
 import { compile, Relation, type Fields, type Target, type Values } from './fields.js';
 
 type Key<F extends Fields> = {
@@ -47,9 +47,16 @@ export function selection<F extends Fields>(
       targets.set(key, target);
     }
     const byId = new Map<string, unknown>();
-    for (const row of rows) {
-      const parsed = target.schema.safeParse(row);
-      if (!parsed.success) fail(key, 'Invalid related row at ' + parsed.error.issues[0].path.join('.'));
+    for (const [index, row] of rows.entries()) {
+      const parsed = await target.schema.safeParseAsync(row);
+      signal?.throwIfAborted();
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        const many = relation.mode === 'many';
+        throw invalidField('INVALID_RELATION', issue.message, { [key]: many ? rows : row },
+          [key, ...(many ? [index] : []), ...issue.path],
+          'expected' in issue && typeof issue.expected === 'string' ? issue.expected : undefined);
+      }
       const entity = target.map(parsed.data) as Record<string, unknown>;
       const id = entity.id;
       if (typeof id !== 'string' || !unique.has(id) || byId.has(id)) fail(key, 'Unexpected or duplicate related id');

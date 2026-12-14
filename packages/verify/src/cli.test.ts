@@ -31,6 +31,20 @@ const spec = 'contracts/behavior/switch-user.json';
 const external = 'examples/external/adapter.mjs';
 
 describe('fae-verify', () => {
+  it('streams UTF-8 traces with global coordinates and checks the end of the array', () => {
+    const file = tmp('stream.json');
+    const args = ['--spec', spec, '--trace', file, '--json'];
+    const text = readFileSync('examples/behavior/stale.json', 'utf8')
+      .replace('{', '{"meta":"' + '茶'.repeat(30000) + '},\\"[",');
+    writeFileSync(file, text);
+    const result = verifyCli(...args, '--stream');
+    expect(result.code).toBe(1);
+    expect(json(result.stdout)).toEqual(json(verifyCli(...args).stdout));
+    for (const malformed of [text + '{}', text.trimEnd().slice(0, -1) + ',]', text.slice(0, -10)]) {
+      writeFileSync(file, malformed);
+      expect(verifyCli(...args, '--stream').code).toBe(2);
+    }
+  });
   it('exits 0 for a passing trace', () => {
     const { code, stdout } = verifyCli('--spec', spec, '--trace', 'examples/behavior/reference.json');
     expect(code).toBe(0);

@@ -12,17 +12,24 @@ async function load(file: string) {
 }
 
 const json = process.argv.includes('--json');
-try {
+async function run() {
   const { values } = parseArgs({ options: {
     spec: { type: 'string' }, trace: { type: 'string' }, adapter: { type: 'string' },
     baseline: { type: 'string' }, record: { type: 'string' }, json: { type: 'boolean' },
     repair: { type: 'string' }, mapping: { type: 'string' },
+    stream: { type: 'boolean' },
   } });
   if (!values.spec || Boolean(values.trace) === Boolean(values.adapter)) {
     throw new Error('Usage: fae-verify --spec scenario.json (--trace states.json | --adapter trusted.mjs) [--baseline previous.json] [--record new.json] [--json]');
   }
-  const document = await load(values.spec);
-  const spec = parseSpec(document.data, document);
+  const spec = await load(values.spec).then(doc => parseSpec(doc.data, doc));
+  if (values.stream) {
+    if (!values.trace || values.record || values.mapping || values.repair || values.baseline) {
+      throw new Error('Use --stream with a recorded trace and no transformations.');
+    }
+    const { verifyFile } = await import('./stream.js');
+    return verifyFile(spec, values.trace);
+  }
   const source = values.trace ? await load(values.trace) : undefined;
   if (values.repair && values.mapping) throw new Error('Choose either --repair or --mapping');
   const original = source ? source.data : await capture(spec, await import(pathToFileURL(values.adapter!).href));
@@ -38,8 +45,12 @@ try {
     if (!json) console.log('Verified mapping written to', values.repair);
   }
   if (values.record) await writeFile(values.record, evidenceJSON(trace) + '\n', { flag: 'wx' });
+  return result;
+}
+try {
+  const result = await run();
   if (json) console.log(JSON.stringify(result));
-  else if (result.passed) console.log(`PASS ${spec.scenario} (${result.steps} steps)`);
+  else if (result.passed) console.log(`PASS ${result.scenario} (${result.steps} steps)`);
   else for (const failure of result.diagnostics) console.error(render(failure));
   if (!result.passed) process.exitCode = 1;
 } catch (error) {

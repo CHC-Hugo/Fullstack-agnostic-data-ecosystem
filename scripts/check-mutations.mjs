@@ -11,14 +11,14 @@ const mutations = [
   ['reject additional fields', 'exact = false', 'exact = true'],
   ['ignore action changes', '!step || step.action !== row.action', '!step'],
   ['ignore extra actions', 'Math.max(steps.length, trace.length)', 'steps.length'],
-  ['zero-based step numbers', 'step: index + 1', 'step: index'],
+  ['zero-based step numbers', 'step: offset + index + 1', 'step: offset + index'],
   ['ignore array order', 'expected.forEach((value, i)', '[].forEach((value, i)'],
-  ['misclassify incomplete evidence', "code: 'FAE001', path: jsonPath([trace.length])", "code: 'FAE202', path: jsonPath([trace.length])"],
+  ['misclassify incomplete evidence', "code: 'FAE001', path: jsonPath([offset + trace.length])", "code: 'FAE202', path: jsonPath([offset + trace.length])"],
   ['trust a failing baseline', 'if (!evaluate(spec, baseline, undefined, false).passed)', 'if (false)'],
   ['treat missing as null', 'Object.hasOwn(actual, key) ? actual[key] : undefined', 'Object.hasOwn(actual, key) ? actual[key] : null'],
 ];
 const dist = 'packages/verify/dist';
-const reader = await readFile(join(dist, 'index.js'), 'utf8');
+const reader = await readFile(join(dist, 'engine.js'), 'utf8');
 const dir = await mkdtemp('packages/verify/.mutants-');
 const survivors = [];
 try {

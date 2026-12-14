@@ -1,0 +1,80 @@
+@using System.Text.Json
+@using Microsoft.AspNetCore.Components.Web
+@implements IDisposable
+@inject IHttpClientFactory Clients
+
+<main data-ready="@(ready ? "true" : "false")">
+    <h1>User selection</h1>
+    @foreach (var id in new[] { "A", "B", "missing" })
+    {
+        <button @onclick="() => Select(id)">@(id == "missing" ? "Missing" : id)</button>
+    }
+    <button @onclick="() => Select(null)">Clear</button>
+    <output data-status="@status" data-id="@userId">@(display ?? status)</output>
+</main>
+
+@code {
+    private string status = "idle";
+    private string? display, userId;
+    private bool ready;
+    private CancellationTokenSource? pending;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) return;
+        ready = true;
+        StateHasChanged();
+    }
+
+    private async Task Select(string? id)
+    {
+        pending?.Cancel();
+        pending = null;
+        userId = display = null;
+        status = id == null ? "idle" : "loading";
+        if (id == null) return;
+
+        using var request = new CancellationTokenSource();
+        pending = request;
+        try
+        {
+            using var client = Clients.CreateClient("spring");
+            using var response = await client.GetAsync("/users/" + Uri.EscapeDataString(id), request.Token);
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(request.Token), cancellationToken: request.Token);
+            if (pending != request) return;
+
+            var row = document.RootElement;
+            if (!response.IsSuccessStatusCode)
+            {
+                status = "error";
+                display = row.GetProperty("code").GetString();
+            }
+            else if (Contracts.Validate("user", row) is { } diagnostic)
+            {
+                status = "error";
+                display = diagnostic.Path;
+            }
+            else
+            {
+                userId = row.GetProperty("id").GetString();
+                display = row.GetProperty("email_address").GetString();
+                status = "success";
+            }
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            if (pending == request) status = "error";
+        }
+        finally
+        {
+            if (pending == request) pending = null;
+        }
+    }
+
+    public void Dispose()
+    {
+        pending?.Cancel();
+        pending = null;
+    }
+}

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "scenario": "user-pages",
+  "steps": [
+    {
+      "action": "request",
+      "input": {"path":"/users","method":"POST","body":{"id":"c","user_name":"Ana","email_address":"c@example.com"}},
+      "expect": {"status":201,"data":{"id":"c"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users","method":"POST","body":{"id":"b","user_name":"Bob","email_address":"b@example.com"}},
+      "expect": {"status":201,"data":{"id":"b"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users","method":"POST","body":{"id":"a","user_name":"Ana","email_address":"a@example.com"}},
+      "expect": {"status":201,"data":{"id":"a"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users","method":"POST","body":{"id":"d","user_name":"Ava","email_address":"d@example.com"}},
+      "expect": {"status":201,"data":{"id":"d"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users?sort=name&prefix=A&limit=2"},
+      "expect": {"status":200,"data":{"total":3,"items":[{"id":"a"},{"id":"c"}]}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users?sort=name&prefix=A&offset=2&limit=2"},
+      "expect": {"status":200,"data":{"total":3,"items":[{"id":"d"}]}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users?sort=-name&limit=2"},
+      "expect": {"status":200,"data":{"total":4,"items":[{"id":"b"},{"id":"d"}]}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users?sort=name&limit=0"},
+      "expect": {"status":400,"data":{"code":"INVALID_PAGE"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/users?sort=unknown"},
+      "expect": {"status":400,"data":{"code":"INVALID_PAGE"}}
+    }
+  ]
+}

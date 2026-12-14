@@ -1,13 +1,15 @@
 {
   "name": "@fae/verify",
+  "license": "MIT",
   "version": "0.1.0",
   "type": "module",
-  "bin": { "fae-verify": "./cli.mjs" },
+  "bin": { "fae-verify": "./cli.mjs", "fae": "./fae.mjs" },
   "exports": {
     ".": "./index.mjs",
     "./diagnostics": "./diagnostics.mjs",
     "./spec": "./spec.mjs",
     "./schema": "./schema.mjs",
+    "./plan": "./plan.mjs",
     "./repair": "./repair.mjs"
   },
   "files": ["*.mjs", "behavior.schema.json"],

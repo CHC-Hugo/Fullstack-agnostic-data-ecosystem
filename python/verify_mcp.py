@@ -38,11 +38,27 @@ async def main():
             spec = json.loads((root / "contracts/behavior/switch-user.json").read_text())
             trace = json.loads((root / "examples/behavior/reference.json").read_text())
             assert (await call("verify_behavior", spec=spec, trace=trace))["status"] == "passed"
+            baseline = await call("get_contract", name="user")
+            candidate = json.loads(json.dumps(baseline))
+            candidate["properties"]["phone"] = {"type": "string"}
+            change = dict(baseline=baseline, candidate=candidate,
+                          consumers=[{"name": "Profile", "paths": ["$"], "scenarios": ["switch-user"]}])
+            pending = await call("verify_change", **change)
+            assert pending["status"] == "review" and pending["missing"] == ["switch-user"]
+            observed = [{"spec": spec, "trace": trace}]
+            draft = await call("draft_scenario", scenario="profile", trace=trace)
+            assert draft["status"] == "review" and draft["draft"]["steps"][0]["expect"] == trace[0]["state"]
+            checked = await call("verify_change", **change, observations=observed)
+            assert checked["status"] == "passed" and checked["impact"][0]["name"] == "Profile"
+            candidate["required"].append("phone")
+            assert (await call("verify_change", **change, observations=observed))["status"] == "breaking"
             user = trace[1]["state"]["data"]
             user["email_address"] = user.pop("email")
             fix = await call("verify_behavior", spec=spec, trace=trace)
             assert fix["status"] == "repairable" and fix["mapping"] == spec["aliases"]
             trace[2]["state"]["data"] = user
+            candidate["required"].pop()
+            assert (await call("verify_change", **change, observations=observed))["status"] == "failed"
             blocked = await call("verify_behavior", spec=spec, trace=trace)
             assert blocked["status"] == "failed" and not blocked["mapping"]
             print("PASS MCP stdio: contracts, diagnostics, behavior, repair and refusal of stale data")

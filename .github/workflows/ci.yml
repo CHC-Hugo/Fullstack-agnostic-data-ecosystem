@@ -10,19 +10,19 @@ jobs:
   sqlserver:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
       - run: npm ci
-      - run: npm run build -w @fae/core -w @fae/adapter-sqlite -w @fae/order
+      - run: npm run build -w @fae/core -w @fae/adapter-sqlite -w @fae/order -w @fae/http
       - run: python -m pip install -r python/requirements.txt
       - run: dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
       - run: dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore
@@ -37,6 +37,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+          MARIADB_DATABASE: fae
+          MARIADB_USER: tester
+          MARIADB_PASSWORD: fae_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 15
       postgres:
         image: postgres:17-alpine
         env:
@@ -47,9 +59,9 @@ jobs:
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -60,21 +72,34 @@ jobs:
       - run: npm run check:size
       - run: npm run contract:check
       - run: npm run verify:behavior
+      - run: npm run verify:evolution
+      - run: node scripts/check-impact.mjs
+      - run: npm run verify:http
+      - run: npm run check:performance
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
       - run: dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
       - run: dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore
+      - run: docker exec -i ${{ job.services.mariadb.id }} mariadb -utester -pfae_ci fae < packages/adapter-mysql/schema/documents.sql
       - run: npm test
         env:
+          FAE_TEST_MYSQL_URL: mysql://tester:fae_ci@127.0.0.1:${{ job.services.mariadb.ports['3306'] }}/fae
           FAE_TEST_DOTNET: ${{ github.workspace }}/dotnet/bin/Release/net10.0/Fae.Contracts
           FAE_TEST_POSTGRES_URL: postgres://postgres:fae_ci@127.0.0.1:5432/postgres
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
           cache: pip
           cache-dependency-path: python/requirements.txt
+      - name: Verify MIT notices in release packages
+        run: |
+          npm run pack:workspaces
+          python -m pip install build
+          python -m build --outdir dist/release
+          dotnet pack dotnet/Fae.Contracts.csproj -c Release --no-restore -o dist/release
+          python scripts/check-licenses.py
       - run: python -m pip install -r python/requirements.txt
       - run: python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
       - run: python python/verify_custom.py dotnet/bin/Release/net10.0/Fae.Contracts
@@ -89,6 +114,24 @@ jobs:
           npm ci --ignore-scripts
           npm run build
           npm run verify
+
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+      - name: Compile generated transport models
+        run: |
+          node scripts/check-generation.mjs dist/generated
+          npx tsc --strict --skipLibCheck --noEmit dist/generated/*/*.ts
+          javac dist/generated/*/*.java
+          dotnet build dist/generated/Models.csproj
+          cd dist/generated/Order
+          python -c "from Order import Order; Order.model_validate(dict(id='a', items=[dict(sku='tea', cents=125)]))"
+      - name: Replay the shared specifications on Spring Boot and Blazor
+        run: |
+          mvn -B -q -f examples/spring/pom.xml package
+          dotnet publish examples/blazor/Fae.Blazor.csproj -c Release -o examples/blazor/bin/publish
+          node scripts/check-extra-stacks.mjs
 
       - name: Verify Entity Service bindings with Angular 17
         run: |

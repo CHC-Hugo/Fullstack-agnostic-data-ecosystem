@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fae-contracts"
+version = "0.1.0"
+license = "MIT"
+license-files = ["LICENSE"]
+description = "Validate FAE entity responses against portable JSON schemas"
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.23,<5"]
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"python/fae_contracts.py" = "fae_contracts/__init__.py"
+"contracts/user.v1.json" = "fae_contracts/contracts/user.v1.json"
+"contracts/order.v1.json" = "fae_contracts/contracts/order.v1.json"
+
+[tool.hatch.build.targets.sdist]
+include = ["python/fae_contracts.py", "contracts/*.v1.json", "pyproject.toml"]

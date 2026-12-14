@@ -1,5 +1,6 @@
 {
   "name": "fullstack-agnostic-data-ecosystem",
+  "license": "MIT",
   "private": true,
   "workspaces": [
     "packages/*"
@@ -9,6 +10,10 @@
     "typecheck": "npm run build -w @fae/core && npm run typecheck --workspaces --if-present",
     "check:size": "node scripts/check-core-size.mjs",
     "benchmark": "node scripts/benchmark.mjs",
+    "check:performance": "node scripts/check-performance.mjs",
+    "verify:http": "node scripts/check-http.mjs",
+    "verify:evolution": "node scripts/check-evolution.mjs",
+    "pack:workspaces": "node scripts/pack-workspaces.mjs",
     "verify:behavior": "node scripts/check-behavior.mjs",
     "test": "vitest run",
     "check:user": "npm run build -w @fae/core && node examples/check-user.mjs",

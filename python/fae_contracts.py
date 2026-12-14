@@ -5,7 +5,9 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
+if Path(__file__).name == "fae_contracts.py":
+    ROOT = ROOT.parent
 BASELINES = {name: ROOT / "contracts" / f"{name}.v1.json" for name in ("user", "order")}
 
 

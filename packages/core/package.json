@@ -1,5 +1,6 @@
 {
   "name": "@fae/core",
+  "license": "MIT",
   "version": "0.1.0",
   "description": "Fullstack-agnostic data adapter core — pure TypeScript, zero framework coupling",
   "type": "module",

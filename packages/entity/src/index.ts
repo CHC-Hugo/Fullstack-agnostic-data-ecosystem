@@ -3,18 +3,20 @@ import { createEntityService } from '@fae/core/service';
 import { documentRepository, repositoryProvider, type DocumentStore } from '@fae/core/repository';
 import { compile, Relation, type Fields, type Raw, type Values } from './fields.js';
 import { selection } from './selection.js';
+import { links, type LinkCommands } from './links.js';
 import type { Loaders, Selection } from './selection.js';
 
 export { field } from './fields.js';
 export type { Column, Bounded, Relation, Fields } from './fields.js';
-export type { Loaders, Selection } from './selection.js';
+export type { Loader, Loaders, Selection, Include } from './selection.js';
+export type { LinkCommands } from './links.js';
 export type EntityOf<D extends { fields: Fields }> = Values<D['fields']>;
 export type RawOf<D extends { fields: Fields }> = Raw<D['fields']>;
 
 export interface EntityAdapter<F extends Fields> {
   service: Selection<F>;
   provider: DataProvider<unknown>;
-  repository: ReturnType<typeof documentRepository<Raw<F> & { id: string }>>;
+  repository: ReturnType<typeof documentRepository<Raw<F> & { id: string }>> & LinkCommands<F>;
   disconnect(): Promise<void>;
 }
 
@@ -77,7 +79,9 @@ export class Definition<F extends Fields> {
         batches[key] = store.getMany.bind(store);
       }
     }
-    const service = this.service(provider, { ...batches, ...loaders });
-    return { service, repository, provider, disconnect: repository.disconnect };
+    const sources = { ...batches, ...loaders };
+    const service = this.service(provider, sources);
+    const commands = links(this.fields, store, sources, repository.findById);
+    return { service, repository: { ...repository, ...commands }, provider, disconnect: repository.disconnect };
   }
 }

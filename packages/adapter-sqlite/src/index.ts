@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+export { createSqliteRelationStore } from './relations.js';
 import type { UserEntityRaw, UserRepository } from '@fae/core';
 import { userAdapter, type DocumentStore } from '@fae/core/repository';
 

@@ -1,9 +1,16 @@
 import { createInterface } from 'node:readline';
 import { compareSchemas } from '@fae/verify/schema';
+import { verifyChange } from '@fae/verify/plan';
+import { parseSpec } from '@fae/verify/spec';
 import { proposeRepair } from '@fae/verify/repair';
 import { describeError, render } from '@fae/verify/diagnostics';
 
 function handle(request) {
+  if (request.action === 'draft') {
+    const steps = request.trace.map(({ action, input, state }) => ({ action, input, expect: state }));
+    return { status: 'review', draft: parseSpec({ version: 1, scenario: request.scenario, steps }) };
+  }
+  if (request.action === 'change') return verifyChange(request);
   if (request.action === 'compare') {
     const result = compareSchemas(request.baseline, request.candidate);
     return { ...result, details: result.diagnostics.map(render).join('\n').slice(0, 4096) };

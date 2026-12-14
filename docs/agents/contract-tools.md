@@ -16,7 +16,7 @@ Replace both paths with absolute paths for this checkout. Node must be on PATH.
 ```
 
 Windows uses `.venv/Scripts/python.exe`. Running `python python/verify_mcp.py`
-starts a temporary client and server, checks the four tools and closes them.
+starts a temporary client and server, checks the six tools and closes them.
 The test does not register a server or modify client settings.
 
 ## Example task
@@ -42,6 +42,14 @@ arbitrary test commands, change baselines, query a database or deploy code.
 A compatible schema still requires behavior checks for units and business rules.
 
 ## Verify a repair
+
+For a larger change, call `draft_scenario` with a synthetic known-good
+trace. Review each generated expectation and supply action inputs before
+committing a new specification. Pass independent observations to
+`verify_change` alongside the old and new schemas and consumer manifest.
+Review the returned `impact`, `missing`, `uncovered` and `checks` fields.
+See [the local equivalent](../toolchain.md#verify-observations) for the input format.
+Use synthetic data only. The draft contains the values in the supplied trace.
 
 Pass the [selection scenario](../../contracts/behavior/switch-user.json) as
 `spec` and synthetic observations as `trace` to `verify_behavior`.

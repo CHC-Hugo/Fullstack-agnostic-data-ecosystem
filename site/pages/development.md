@@ -12,6 +12,21 @@ npm run verify:migration
 npm run contract:check
 ```
 
+## Check both readers
+
+Run after building. Set `FAE_SEED` to the unsigned 32-bit seed from a failure report to replay the same cases. The default is `20261214`.
+
+```bash
+npm run verify:conformance
+npm run verify:differential
+npm run verify:properties
+npm run verify:mutations
+```
+
+These commands check fixed CLI fixtures and raw JSON, compare JS and Python verdicts and drift diagnostics on 1,000 generated scenarios plus an overflow case, check properties on 500 scenarios, then repeat those properties on nine individually modified copies of the JS reader. The score covers only these changes. A missing mutation site or crashed runner fails the job.
+
+The full [migration study](./results) starts a fresh Black run and checks the revision, run ID and SHA-256 digest. The workflow must reject a deliberately broken control. All 11 selected upstream tests must pass on each clean build.
+
 ## Measure costs
 
 ```bash

@@ -12,6 +12,21 @@ npm run verify:migration
 npm run contract:check
 ```
 
+## 驗證兩種讀取器
+
+建置後執行以下指令。環境變數 `FAE_SEED` 預設為 `20261214`，設為報告中的 32 位元無號整數可重現同一批案例。
+
+```bash
+npm run verify:conformance
+npm run verify:differential
+npm run verify:properties
+npm run verify:mutations
+```
+
+依序檢查兩個 CLI 的固定案例與原始 JSON、比對兩種語言在 1,000 組自動產生的情境和一個溢位案例中的判定與差異診斷、驗證 500 組情境的性質，最後對九個各改動一處的 JavaScript 驗證器副本重跑性質測試。分數僅涵蓋這九種改動。無法套用突變或測試程序異常時，工作會失敗。
+
+完整的[遷移實驗](./results)會重新執行 Black，核對 Git 版本、執行批次及 SHA-256。流程必須拒絕刻意破壞的對照組，兩個原版各自選出的 11 項上游測試均須通過。
+
 ## 量測成本
 
 ```bash

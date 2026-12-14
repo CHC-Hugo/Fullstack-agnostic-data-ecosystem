@@ -22,6 +22,12 @@ Each expectation must be a nonempty object. Extra state keys are allowed by defa
 
 Optional aliases declare allowed field moves with parent, from and to. Apply a proposed mapping in the application, then verify a fresh trace without a mapping. [Reference fixtures](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/tree/main/examples/behavior).
 
+## Interpret a diagnostic
+
+Use `--json` to read `code`, `path` and `step` when available. Optional `reason` and `suggestion.kind` guide follow-up checks. For example, `signed-zero` with `check-number-normalization` means to inspect rounding and serialization at that field. Re-run the comparison after a change.
+
+Both file readers reject duplicate keys and numeric overflow with exit 2, including in extra fields. For duplicates, `line` and `column` locate the repeat and `first` locates the original. Pass raw files to the CLI because decoding to an object first can erase duplicates.
+
 ## Run without Node.js
 
 Download the <a href="./fae_behavior.py" download="fae_behavior.py">Python 3.10+ reader</a> and [MIT notice](/LICENSE.txt). It uses the standard library and accepts recorded JSON files only. From the repository root, the first command passes. The second intentionally reports FAE202 at step 3.

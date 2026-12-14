@@ -22,6 +22,12 @@
 
 選用的 aliases 以 parent、from、to 宣告允許的欄位搬移。把修正套用到應用程式後，重新擷取紀錄並在不套用映射下驗證。[參考樣本](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/tree/main/examples/behavior)。
 
+## 判讀診斷
+
+使用 `--json` 讀取 `code` 及可用的 `path`、`step`。工具可利用選用的 `reason` 和 `suggestion.kind` 決定下一步。例如 `signed-zero` 搭配 `check-number-normalization` 表示應檢查該欄位的捨入和序列化是否改變負零。修改後請重新比對。
+
+兩個 CLI 讀取檔案時遇到重複鍵或數值溢位都會以退出碼 2 中止，額外欄位也會檢查。重複鍵的 `line` 和 `column` 指向重複位置，`first` 指向第一次出現的位置。請直接傳入原始檔案，預先解析成物件可能已經覆蓋重複鍵。
+
 ## 單獨使用 Python
 
 下載 <a href="../fae_behavior.py" download="fae_behavior.py">Python 3.10 以上版本的驗證器</a>和 [MIT 授權](/LICENSE.txt)。只需標準函式庫即可驗證 JSON 紀錄檔。以下從專案根目錄執行，第一行通過，第二行刻意在第 3 步產生 FAE202。

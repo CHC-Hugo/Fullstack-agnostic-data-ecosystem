@@ -13,8 +13,11 @@ try {
     const report = plan(...await Promise.all(args.map(load)));
     console.log(JSON.stringify(report, null, 2));
     if (report.status === 'breaking') process.exitCode = 1;
+  } else if (command === 'generate' && args.length === 2) {
+    const { writeModels } = await import('./generate.mjs');
+    console.log(JSON.stringify(await writeModels(await load(action), args[0], args[1])));
   } else {
-    throw new Error('Usage: fae migrate plan baseline.json candidate.json [consumers.json]');
+    throw new Error('Usage: fae migrate plan baseline.json candidate.json [consumers.json] | fae generate schema.json Model new-directory');
   }
 } catch (error) {
   console.error(JSON.stringify({ status: 'review', diagnostics: [describeError(error)] }));

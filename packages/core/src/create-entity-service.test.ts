@@ -18,6 +18,24 @@ function toWidget(raw: WidgetRaw): Widget {
 }
 
 describe('createEntityService (custom Entity)', () => {
+  it('reports callback failures separately without sending a second terminal state', async () => {
+    const failures: unknown[] = [];
+    const service = createEntityService({
+      provider: { fetchRaw: async (id: string) => id },
+      toEntity: id => id,
+      onSubscriberError: error => failures.push(error),
+    });
+    const events: string[] = [];
+    const failure = new Error('view failed');
+    service.subscribe('1', state => {
+      events.push(state.status);
+      if (state.status === 'success') throw failure;
+    });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(events).toEqual(['loading', 'success']);
+    expect(failures).toEqual([failure]);
+  });
+
   it('rejects a cancelled fetch even if the provider ignores cancellation', async () => {
     const controller = new AbortController();
     const service = createEntityService({

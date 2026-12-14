@@ -7,12 +7,17 @@ export interface EntityService<T> {
   subscribe(id: string, subscriber: DataSubscriber<T>): Unsubscribe;
 }
 
-export interface CreateEntityServiceOptions<T, TRaw> {
+export interface SubscriptionOptions {
+  /** Observer exceptions are distinct from provider failures. Defaults to console.error. */
+  onSubscriberError?: (error: unknown) => void;
+}
+
+export interface CreateEntityServiceOptions<T, TRaw> extends SubscriptionOptions {
   toEntity: (raw: TRaw) => T;
   provider: DataProvider<TRaw>;
 }
 
-export interface ContractEntityServiceOptions<T, TRaw> {
+export interface ContractEntityServiceOptions<T, TRaw> extends SubscriptionOptions {
   contract: {
     safeParseAsync(input: unknown): Promise<
       | { success: true; data: TRaw }
@@ -66,22 +71,22 @@ export function createEntityService<T, TRaw>(
     const controller = new AbortController();
 
     const emit = (state: AsyncState<T>) => {
-      if (!controller.signal.aborted) subscriber(state);
+      if (controller.signal.aborted) return;
+      const report = options.onSubscriberError ?? console.error;
+      try {
+        const result: unknown = subscriber(state);
+        if (result) void Promise.resolve(result).catch(report);
+      } catch (error) {
+        report(error);
+      }
     };
 
     emit({ status: 'loading', data: null, error: null });
 
-    fetch(id, controller.signal)
-      .then((data) => {
-        emit({ status: 'success', data, error: null });
-      })
-      .catch((err: unknown) => {
-        emit({
-          status: 'error',
-          data: null,
-          error: normalizeError(err),
-        });
-      });
+    void fetch(id, controller.signal).then(
+      data => emit({ status: 'success', data, error: null }),
+      err => emit({ status: 'error', data: null, error: normalizeError(err) }),
+    );
 
     return () => controller.abort();
   }

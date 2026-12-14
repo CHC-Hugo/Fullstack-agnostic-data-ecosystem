@@ -19,6 +19,7 @@ export type {
   CreateEntityServiceOptions,
   ContractEntityServiceOptions,
   EntityService,
+  SubscriptionOptions,
 } from './entity-service.js';
 export { createEntityService } from './entity-service.js';
 export { toRawSchema } from './portable-contract.js';

@@ -1,4 +1,4 @@
-import { createEntityService, type EntityService } from './entity-service.js';
+import { createEntityService, type EntityService, type SubscriptionOptions } from './entity-service.js';
 import { createError } from './errors.js';
 import type { UserDataProvider, UserEntity, UserEntityRaw } from './types.js';
 import { toUserEntity } from './utils/transform.js';
@@ -31,7 +31,7 @@ function createDefaultUserProvider(): UserDataProvider {
   };
 }
 
-export interface CreateUserEntityServiceOptions {
+export interface CreateUserEntityServiceOptions extends SubscriptionOptions {
   provider?: UserDataProvider;
 }
 
@@ -42,6 +42,7 @@ export function createUserEntityService(
   const provider = options.provider ?? createDefaultUserProvider();
 
   return createEntityService({
+    onSubscriberError: options.onSubscriberError,
     toEntity(raw) {
       return toUserEntity(parseRawUser(raw));
     },

@@ -43,6 +43,14 @@ A compatible schema still requires behavior checks for units and business rules.
 
 ## Verify a repair
 
+For a larger change, call `draft_scenario` with a synthetic known-good
+trace. Review each generated expectation and supply action inputs before
+committing a new specification. Pass independent observations to
+`verify_change` alongside the old and new schemas and consumer manifest.
+Review the returned `impact`, `missing`, `uncovered` and `checks` fields.
+See [the local equivalent](../toolchain.md#verify-observations) for the input format.
+Use synthetic data only. The draft contains the values in the supplied trace.
+
 Pass the [selection scenario](../../contracts/behavior/switch-user.json) as
 `spec` and synthetic observations as `trace` to `verify_behavior`.
 The worker checks aliases in memory. On `repairable`, inspect the proposed

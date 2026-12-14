@@ -89,6 +89,9 @@ error[FAE202]: Behavior differs from switch-user
 
 | 我想做什麼 | 從這裡開始 |
 | --- | --- |
+| 規劃契約遷移並驗收受影響的功能 | [遷移計畫、模型產生與行為驗證](docs/toolchain.md) |
+| 載入多層好友或修改關聯 | [分頁、批次載入與 SQLite 關聯表](docs/relations.md) |
+| 測試 Spring Boot 或 Blazor | [重播共用驗收情境](docs/extra-stacks.md) |
 | 在自己的專案新增欄位或關聯 | [宣告模型並按需載入好友](docs/entity-declarations.md) |
 | 驗證沒有採用 SDK 的既有應用程式 | [錄製狀態或執行可信任的配接器](docs/behavior-verification.md) |
 | 在部署前找出欄位改名或型別變更 | [比對不同版本的 JSON Schema](#測試契約變更) |
@@ -153,7 +156,7 @@ flowchart TB
 | 跨語言契約 | 原型 | 匯出 User 與自訂模型的 JSON Schema，檢查相容性 |
 | [.NET 10 驗證器](docs/integrations.md#net-10) | 本機範例 | 用 C# 或標準輸入比對 User、Order 與內嵌的 v1 契約 |
 | [ASP.NET Core 與 EF Core](docs/integrations.md#aspnet-core-and-ef-core) | 整合範例 | 在 SQLite 或 SQL Server 上比較 Minimal API、Controllers 與三種 Python 框架的讀取行為 |
-| 官方 HTTP 配接器 | 規劃中 | 目前可自行實作 Data Provider |
+| `@fae/http` | 本機工作區 | [HTTP 資料來源與 Node SQLite API](docs/http.md) |
 | 後端執行環境配接器 | 暫緩 | Node、Java、Python、.NET 的正式套件 |
 
 ## 測試契約變更
@@ -204,7 +207,7 @@ CI 會將 User 和 Order 與 v1 基準比對。若要納入新契約，先將審
 | 1 | 新舊版本並存時可能出錯。移除欄位、新增必填欄位或變更必填狀態、型別、數值範圍、列舉內容、額外欄位規則都會阻擋 CI。 |
 | 2 | 需要人工檢查。檔案無效或含有不支援的 Schema 關鍵字時也會阻擋 CI。 |
 
-工具會逐層檢查物件、陣列與基本型別。移除選填欄位也會標示風險，字串列舉的順序則不影響結果。聯集、參照、正規表示式、空列舉、無解的數值範圍和保留鍵 `__proto__` 需要人工檢查。即使通過比對，仍可能有金額從「分」改成「元」等語意差異。
+工具會逐層檢查物件、陣列與基本型別。移除選填欄位、變更聯集分支、正規表示式、格式或預設值都會標示風險。字串列舉的順序不影響結果。循環或外部參照、空列舉、無解的數值範圍和保留鍵 `__proto__` 需要人工檢查。即使通過比對，仍可能有金額從「分」改成「元」等語意差異。
 
 ## 檢查 User API 回應
 
@@ -420,7 +423,7 @@ await disconnect();
 
 ### 自訂 HTTP 資料來源
 
-目前可以自行實作 Data Provider，將自己的 HTTP API 接到 Entity Service。
+一般讀取可用 [`@fae/http`](docs/http.md)。如果要自訂傳輸方式，可依下列範例實作 Data Provider。
 
 ```typescript
 import { createUserEntityService, type UserDataProvider } from '@fae/core';
@@ -543,8 +546,8 @@ fullstack-agnostic-data-ecosystem/
 - [x] 為 UserEntityRaw 匯出可跨語言使用的 JSON Schema 原型
 - [x] 支援自訂模型的契約與 CI 基準比對
 - [x] 使用相同情境驗證 SDK 與獨立的原生 JavaScript HTTP 用戶端
-- [ ] 官方 HTTP 配接器
-- [ ] 串接資料庫配接器和路由的 Node API 範例
+- [x] HTTP 配接器、Node SQLite API 與[五組實際驗收情境](docs/http.md)
+- [x] [本機發布候選套件與效能門檻](docs/toolchain.md)
 - [ ] 其他語言的後端執行環境配接器（暫緩）
 
 ## 開發與測試

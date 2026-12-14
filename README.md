@@ -98,6 +98,9 @@ Append `--json` for a machine-readable report. The verifier checks the steps and
 
 | Goal | Start here |
 | --- | --- |
+| Plan and verify a rollout | [Migration plans, generated models and evidence](docs/toolchain.md) |
+| Read nested friends or change links | [Pagination and SQLite join tables](docs/relations.md) |
+| Check Spring Boot or Blazor | [Replay shared scenarios](docs/extra-stacks.md) |
 | Add fields or relationships in your application | [Declare a model and load friends on demand](docs/entity-declarations.md) |
 | Check an existing app without adopting the SDK | [Record a trace or run a trusted adapter](docs/behavior-verification.md) |
 | Catch a renamed field or a changed type before deployment | [Compare versioned JSON Schemas](#try-a-contract-change) |
@@ -162,7 +165,7 @@ Use database adapters inside your own API. The [Python examples](docs/integratio
 | Portable contracts | Prototype | JSON Schema export and compatibility checks for User and custom Entities |
 | [.NET 10 validator](docs/integrations.md#net-10) | Local example | Check User and Order JSON against embedded v1 contracts from C# or stdin |
 | [ASP.NET Core and EF Core](docs/integrations.md#aspnet-core-and-ef-core) | Integration example | Compare Minimal API and controller reads on SQLite or SQL Server with three Python providers |
-| Official HTTP adapter | ⏳ Later | DIY `Data Provider` for now |
+| `@fae/http` | Local workspace | [HTTP Data Provider and Node SQLite API](docs/http.md) |
 | Backend runtime adapters | ⏳ Deferred | Node / Java / Python / .NET official packages |
 
 ## Try a contract change
@@ -224,8 +227,9 @@ intentional break, plan a migration before switching to a new baseline.
 | 2 | Review needed. Invalid files and unsupported schema keywords also block CI. |
 
 The comparison walks nested objects, arrays and primitive types. It conservatively
-flags even optional removals. String enum order is ignored. Unions, references,
-patterns, empty enums, impossible numeric ranges and the reserved key `__proto__`
+flags optional removals and changed unions, patterns, formats and defaults.
+String enum order is ignored. Cyclic and external references, empty enums,
+impossible numeric ranges and the reserved key `__proto__`
 require review. A pass cannot detect semantic changes such as cents becoming dollars.
 
 ## Check a User API response
@@ -462,7 +466,7 @@ await disconnect();
 
 ### Custom HTTP Data Provider
 
-No official HTTP adapter package in the first milestone. Implement a Data Provider yourself:
+Use [`@fae/http`](docs/http.md) for standard reads. For a custom transport, implement the provider interface.
 
 ```typescript
 import { createUserEntityService, type UserDataProvider } from '@fae/core';
@@ -579,8 +583,8 @@ fullstack-agnostic-data-ecosystem/
 - [x] Portable Contract prototype for UserEntityRaw (JSON Schema)
 - [x] Portable contracts for custom Entities and baseline comparison in CI
 - [x] Run one selection scenario against the SDK and a separate vanilla HTTP client
-- [ ] Official HTTP adapter (optional convenience)
-- [ ] Example Node API showing Database Adapter + routes
+- [x] HTTP adapter and Node SQLite API with [five live scenarios](docs/http.md)
+- [x] [Local release candidates and performance budgets](docs/toolchain.md)
 - [ ] Backend runtime adapters for other languages (deferred)
 
 ## Development

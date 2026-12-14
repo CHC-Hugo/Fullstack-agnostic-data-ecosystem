@@ -1,0 +1,6 @@
+{
+  "name": "sample-independent-client",
+  "private": true,
+  "type": "module",
+  "dependencies": {}
+}

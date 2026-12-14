@@ -18,6 +18,9 @@ function toOrder(raw: OrderRaw): Order {
         code: 'INVALID_ORDER_AMOUNT',
         message: 'Order amounts and totals must be safe integers in cents',
         path: `$.items[${index}].cents`,
+        expected: 'safe integer cents and total',
+        actual: !Number.isInteger(item.cents) ? 'fractional cents'
+          : !Number.isSafeInteger(item.cents) ? 'unsafe cents' : 'unsafe total',
         help: 'Send integer minor units and keep the running total within the safe integer range.',
       };
     }

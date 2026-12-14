@@ -22,7 +22,12 @@ it.each([[12.5], [Number.MAX_SAFE_INTEGER, 1]])('rejects fractional or unsafe ce
   const service = createOrderEntityService({ fetchRaw: async id => ({
     id, items: values.map(cents => ({ sku: 'A', cents })),
   }) });
-  await expect(service.fetch('1')).rejects.toMatchObject({ code: 'INVALID_ORDER_AMOUNT' });
+  await expect(service.fetch('1')).rejects.toMatchObject({
+    code: 'INVALID_ORDER_AMOUNT', path: `$.items[${values.length - 1}].cents`,
+    expected: 'safe integer cents and total',
+    actual: values.length === 1 ? 'fractional cents' : 'unsafe total',
+    help: expect.stringContaining('integer'),
+  });
 });
 
 it('maps nested raw order items to a total in integer cents and defaults shipped', async () => {

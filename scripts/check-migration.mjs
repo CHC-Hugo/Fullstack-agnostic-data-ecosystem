@@ -45,6 +45,38 @@ try {
   const order = await readFile(output, 'utf8');
   assert.doesNotMatch(order, /hidden-value/);
   console.log('PASS isolated capture, stability, selective fields and draft protection');
+  const reviewed = join(dir, 'reviewed.json');
+  const approved = async data => writeFile(reviewed, JSON.stringify({ ...data, status: 'reviewed' }));
+  const pair = (exit, a, b) => run(exit, 'compare', reviewed, a, b);
+  assert.match(run(2, 'compare', draft, external, external).diagnostics[0].message, /reviewed/);
+  await approved(record);
+  assert.equal(pair(0, external, 'examples/behavior/fae.mjs').status, 'passed');
+  const stale = join(dir, 'stale.mjs');
+  await writeFile(stale, `let selected;
+  export function perform(action, id) {
+    if (action === 'settle') return {status:'success', data:{id:selected}};
+    if (action === 'clear') return {status:'idle', data:null};
+    selected = id;
+    return {status:'loading', data:id === 'B' ? {id:'A', secret:'hidden-value'} : null};
+  }`);
+  const failure = pair(1, external, stale);
+  assert.ok(failure.differences.diagnostics.some(d => d.path === '$[2].state.data'));
+  await approved(JSON.parse(order));
+  const old = join(dir, 'old.mjs');
+  await writeFile(old, await readFile(probe));
+  await provider(15);
+  const changed = pair(1, old, probe);
+  assert.equal(changed.differences.diagnostics[0].path, '$[0].state.totalCents');
+  assert.equal(changed.candidate.diagnostics[0].actual, '15');
+  const both = pair(1, probe, probe);
+  assert.ok(both.differences.passed && !both.reference.passed && !both.candidate.passed);
+  await provider(1500);
+  assert.equal(pair(0, old, probe).status, 'passed');
+  await writeFile(probe, 'export function perform() { return {}; }');
+  assert.equal(pair(2, old, probe).status, 'review');
+  await writeFile(probe, 'throw new Error("hidden-value");');
+  assert.equal(pair(2, old, probe).status, 'review');
+  console.log('PASS paired comparison, stale data, identical regressions, missing observations and crashes');
 } finally {
   await rm(dir, { recursive: true, force: true });
 }

@@ -2,8 +2,8 @@ import { fork } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import { parseSpec } from './spec.js';
-import type { Observation } from './index.js';
+import { behaviorSpec, parseSpec } from './spec.js';
+import { verify, type Observation } from './index.js';
 
 const label = z.string().min(1);
 const field = z.string().regex(/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/)
@@ -19,7 +19,7 @@ const actions = z.strictObject({
 });
 export type Actions = z.infer<typeof actions>;
 
-function replay(adapter: string, steps: Actions['steps']): Promise<Observation[]> {
+function replay(adapter: string, steps: Actions['steps'], comparing = false): Promise<Observation[]> {
   return new Promise((resolve, reject) => {
     const child = fork(new URL('./baseline-worker.js', import.meta.url), [], {
       stdio: ['ignore', 'ignore', 'ignore', 'ipc'], execArgv: [], timeout: 15000, killSignal: 'SIGKILL',
@@ -33,7 +33,7 @@ function replay(adapter: string, steps: Actions['steps']): Promise<Observation[]
       if (code === 0 && result?.length === steps.length) resolve(result);
       else reject(new Error('Replay incomplete. Check adapter, fixture and selected scalar fields.'));
     });
-    child.send({ adapter, steps });
+    child.send({ adapter, steps, comparing });
   });
 }
 
@@ -49,4 +49,33 @@ export async function captureDraft(input: unknown, adapter: string, file: string
   const draft = { status: 'draft', adapter, revision, fixture, spec };
   await writeFile(file, JSON.stringify(draft, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
   return { status: draft.status, scenario, file };
+}
+
+function leaves(value: unknown, prefix = ''): string[] {
+  if (value === null || typeof value !== 'object') return [prefix];
+  if (Array.isArray(value) || !Object.keys(value).length) throw new Error('Expected scalar leaves');
+  return Object.entries(value).flatMap(([key, child]) => {
+    if (key.includes('.') || !field.safeParse(key).success) throw new Error('Invalid reviewed field');
+    return leaves(child, prefix ? prefix + '.' + key : key);
+  });
+}
+
+export async function comparePair(input: unknown, oldAdapter: string, newAdapter: string) {
+  const record = z.strictObject({
+    status: z.literal('reviewed'), adapter: label, fixture: label, revision: label, spec: behaviorSpec,
+  }).safeParse(input);
+  if (!record.success) throw new Error('Expected a reviewed baseline with a valid behavior specification');
+  const { spec, fixture, revision } = record.data;
+  const steps = spec.steps.map(({ action, input, expect }) => ({ action, input, observe: leaves(expect) }));
+  const before = await replay(oldAdapter, steps, true);
+  const after = await replay(newAdapter, steps, true);
+  const reference = verify(spec, before);
+  const candidate = verify(spec, after);
+  const differences = verify({
+    ...spec, steps: spec.steps.map((step, i) => ({ ...step, expect: before[i].state })),
+  }, after, { exact: true });
+  return {
+    status: reference.passed && candidate.passed && differences.passed ? 'passed' : 'failed',
+    fixture, revision, reference, candidate, differences,
+  };
 }

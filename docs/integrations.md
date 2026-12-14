@@ -50,6 +50,56 @@ enable the PostgreSQL cases. Each session creates its own temporary table.
 CI supplies PostgreSQL 17. Without this variable the PostgreSQL cases are
 skipped. MySQL and MongoDB use test doubles in the default suite.
 
+## Orders
+
+The Order service validates nested items and defaults `shipped` to false.
+It derives `totalCents` on read. The v1 schema checks the number type.
+The service additionally rejects fractional cents and unsafe integer totals.
+
+```ts
+import { createOrderAdapter } from '@fae/order';
+import { createSqliteDocumentStore } from '@fae/adapter-sqlite';
+
+const orders = createOrderAdapter(createSqliteDocumentStore());
+try {
+  await orders.repository.create({ id: 'A', items: [{ sku: 'tea', cents: 350 }] });
+  console.log((await orders.service.fetch('A')).totalCents); // 350
+} finally {
+  await orders.disconnect();
+}
+```
+
+Each document store scopes records by kind and id. Use
+`createPostgresDocumentStore`, `createMysqlDocumentStore` or
+`createMongodbDocumentStore` with the corresponding adapter configuration.
+Initialize [PostgreSQL](../packages/adapter-postgres/schema/documents.sql)
+or [MySQL](../packages/adapter-mysql/schema/documents.sql) before use.
+Order replacement writes the full record. Provider reads distinguish
+`ORDER_NOT_FOUND` from `ORDER_READ_FAILED` and preserve the failure cause.
+Keep driver errors out of public responses.
+
+To run all Order tests, configure `FAE_TEST_POSTGRES_URL`,
+`FAE_TEST_MYSQL_URL` and `FAE_TEST_MONGO_URL` for dedicated test instances.
+Install the MySQL document schema first. MongoDB tests create and drop
+a temporary database. SQLite runs by default.
+
+## Selection and performance
+
+Use `createEntityController(withSharedRequests(service))` from `@fae/core`
+for an optional selection owner. Subscribe to receive the current snapshot,
+call `select(id)` to replace a selection, `select(null)` to clear it and
+`dispose()` when its owner closes. The service also accepts an
+`onSubscriberError` callback for observer failures.
+
+Reuse one shared service per authorization context. A pending read for one id
+can serve multiple readers. Cancelling the last reader aborts the underlying
+request. Completed results are discarded. Never share across tenants or SSR requests.
+
+Run `npm run benchmark` after building or `node scripts/benchmark.mjs --json`
+for automation. One warmup precedes nine measured rounds. Compare median
+microseconds per operation on the same machine and Node version. SQLite uses
+1,000 in-memory rows. The concurrent case counts provider calls for 20 readers.
+
 ## Svelte 5
 
 ```svelte

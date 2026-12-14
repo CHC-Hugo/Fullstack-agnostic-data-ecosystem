@@ -8,7 +8,11 @@
     "build": "npm run build -w @fae/core && npm run build --workspaces --if-present",
     "typecheck": "npm run build -w @fae/core && npm run typecheck --workspaces --if-present",
     "check:size": "node scripts/check-core-size.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:user": "npm run build -w @fae/core && node examples/check-user.mjs",
+    "contract:export": "node scripts/export-schema.mjs",
+    "contract:diff": "node scripts/diff-schema.mjs",
+    "contract:check": "npm run build -w @fae/core && npm run contract:export -- examples/order.mjs dist/order.schema.json && npm run contract:diff -- contracts/user.v1.json packages/core/dist/user-raw.schema.json && npm run contract:diff -- contracts/order.v1.json dist/order.schema.json"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

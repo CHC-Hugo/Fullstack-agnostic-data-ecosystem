@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "email_address": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "user_name",
+    "email_address"
+  ],
+  "title": "UserEntityRaw"
+}

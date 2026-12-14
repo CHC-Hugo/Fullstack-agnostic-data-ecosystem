@@ -9,7 +9,7 @@ A publishable TypeScript monorepo SDK that centralizes data contracts and lets c
 _Avoid_: Demo app, reference-only architecture, platform, framework
 
 **Portable Contract**:
-A language-neutral schema of an FAE entity that non-TypeScript stacks can implement against without consuming the TypeScript SDK. Out of the first publishable milestone; the first backend-related priority after that milestone.
+A language-neutral schema of an FAE entity that non-TypeScript stacks can implement against without consuming the TypeScript SDK. The post-milestone prototype exports Raw Entity inputs as JSON Schema 2020-12 from the built-in User definition or compatible custom schemas and checks selected contracts against versioned baselines.
 _Avoid_: Cross-language runtime, native binding, polyglot SDK
 
 **Adapter**:

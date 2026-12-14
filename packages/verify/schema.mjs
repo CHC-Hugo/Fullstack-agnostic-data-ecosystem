@@ -7,6 +7,8 @@ const annotations = {
   $schema: z.literal('https://json-schema.org/draft/2020-12/schema').optional(),
   title: z.string().optional(),
   description: z.string().optional(),
+  default: z.json().optional(),
+  'x-fae-relation': z.enum(['one', 'many']).optional(),
 };
 const node = z.lazy(() => z.discriminatedUnion('type', [
   z.strictObject({
@@ -18,7 +20,10 @@ const node = z.lazy(() => z.discriminatedUnion('type', [
   }).refine(({ properties, required }) =>
     required.length === new Set(required).size && required.every(k => Object.hasOwn(properties, k)),
   'Expected distinct required keys declared in properties'),
-  z.strictObject({ ...annotations, type: z.literal('array'), items: node }),
+  z.strictObject({ ...annotations, type: z.literal('array'), items: node,
+    minItems: z.int().nonnegative().optional(), maxItems: z.int().nonnegative().optional(),
+  }).refine(v => (v.minItems ?? 0) <= (v.maxItems ?? Infinity)),
+  z.strictObject({ ...annotations, type: z.enum(['anyOf', 'oneOf']), variants: z.array(node).min(1) }),
   z.strictObject({
     ...annotations, type: z.enum(['integer', 'number']),
     minimum: z.number().optional(), maximum: z.number().optional(),
@@ -28,14 +33,61 @@ const node = z.lazy(() => z.discriminatedUnion('type', [
   }, 'Numeric range allows no values'),
   z.strictObject({
     ...annotations, type: z.literal('string'),
+    format: z.string().min(1).optional(),
+    pattern: z.string().refine(p => { try { new RegExp(p, 'u'); return true; } catch { return false; } }).optional(),
+    minLength: z.int().nonnegative().optional(), maxLength: z.int().nonnegative().optional(),
     enum: z.array(z.string()).min(1).transform(values => new Set(values)).optional(),
-  }),
+  }).refine(v => (v.minLength ?? 0) <= (v.maxLength ?? Infinity)),
   z.strictObject({ ...annotations, type: z.enum(['null', 'boolean']) }),
 ]));
 
 
-function parse(input, source) {
-  const result = node.safeParse(input);
+export function parseSchema(input, source) {
+  let budget = 10000;
+  function expand(value, path = [], stack = new Set()) {
+    function review(message) {
+      throw Object.assign(new Error(message), { code: 'FAE100', path: jsonPath(path),
+        ...source?.location(path), help: 'Use an acyclic local definition and supported JSON Schema keywords.' });
+    }
+    if (--budget < 0 || path.length > 128 || stack.size > 64) review('Schema expansion limit exceeded');
+    if (!value || typeof value !== 'object' || Array.isArray(value)) review('Expected a schema object');
+    const copy = { ...value };
+    if (!path.length) delete copy.$defs;
+    if ('$ref' in copy) {
+      const ref = copy.$ref;
+      if (typeof ref !== 'string' || !ref.startsWith('#/$defs/') || stack.has(ref) ||
+          Object.keys(copy).some(k => !['$schema', '$ref', 'title', 'description'].includes(k))) review('Unsupported reference');
+      const parts = ref.slice(2).split('/').map(s => s.replaceAll('~1', '/').replaceAll('~0', '~'));
+      let target = input;
+      for (const key of parts) {
+        if (!target || !Object.hasOwn(target, key)) review('Missing local definition');
+        target = target[key];
+      }
+      return expand(target, parts, new Set([...stack, ref]));
+    }
+    if (['anyOf', 'oneOf'].includes(copy.type)) review('Invalid schema type');
+    if (Array.isArray(copy.type)) {
+      if (new Set(copy.type).size !== copy.type.length || copy.anyOf || copy.oneOf) review('Ambiguous type list');
+      copy.anyOf = copy.type.map(type => ({ type }));
+      delete copy.type;
+    }
+    for (const key of ['anyOf', 'oneOf']) {
+      if (!(key in copy)) continue;
+      if ('type' in copy || 'variants' in copy || !Array.isArray(copy[key])) review('Unsupported union');
+      copy.type = key;
+      copy.variants = copy[key].map((v, i) => expand(v, [...path, key, i], stack));
+      delete copy[key];
+    }
+    if (copy.type === 'array') copy.items = expand(copy.items, [...path, 'items'], stack);
+    if (copy.type === 'object' && copy.properties) {
+      copy.properties = Object.fromEntries(Object.entries(copy.properties).map(([key, v]) => {
+        if (key === '__proto__') review('Reserved field name');
+        return [key, expand(v, [...path, 'properties', key], stack)];
+      }));
+    }
+    return copy;
+  }
+  const result = node.safeParse(expand(input));
   if (result.success) return result.data;
   const issue = result.error.issues[0];
   throw Object.assign(new Error(issue.message), {
@@ -58,17 +110,20 @@ export function compareSchemas(before, after, source, reference) {
         'Keep the previous type or add a versioned field and migrate consumers first.', ['type']);
       return;
     }
-    if (a.type === 'array') {
-      compare(a.items, b.items, path + '[]', [...keys, 'items']);
-      return;
-    }
-    for (const key of ['minimum', 'maximum', 'enum', 'additionalProperties']) {
+    for (const key of ['minimum', 'maximum', 'enum', 'additionalProperties', 'format', 'pattern',
+      'minLength', 'maxLength', 'minItems', 'maxItems', 'default', 'x-fae-relation']) {
       if (!isDeepStrictEqual(a[key], b[key])) {
-        const format = v => v instanceof Set ? JSON.stringify([...v]) : String(v ?? 'unset');
+        const format = v => v === undefined ? 'unset' : JSON.stringify(v instanceof Set ? [...v] : v);
         fail('FAE102', key + ' changed', format(a[key]), format(b[key]),
-          'Keep the original constraint until both versions can accept the new range.', [key]);
+          'Keep the original rule until both versions can accept the new contract.', [key]);
       }
     }
+    if (a.variants) {
+      if (!isDeepStrictEqual(a.variants, b.variants)) fail('FAE106', 'Union alternatives changed',
+        'previous alternatives', 'different alternatives', 'Review each union branch before deploying.', [a.type]);
+      return;
+    }
+    if (a.type === 'array') return compare(a.items, b.items, path + '[]', [...keys, 'items']);
     if (a.type !== 'object') return;
     for (const [key, field] of Object.entries(a.properties)) {
       const name = path + jsonPath([key]).slice(1);
@@ -94,6 +149,6 @@ export function compareSchemas(before, after, source, reference) {
       }
     }
   }
-  compare(parse(before, reference), parse(after, source), '$', []);
+  compare(parseSchema(before, reference), parseSchema(after, source), '$', []);
   return { status: diagnostics.length ? 'breaking' : 'compatible', diagnostics };
 }

@@ -1,0 +1,74 @@
+import { createEntityService, type EntityService } from '@fae/core';
+import { compile, Relation, type Fields, type Target, type Values } from './fields.js';
+
+type Key<F extends Fields> = {
+  [K in keyof F]: F[K] extends { mode: 'one' | 'many' } ? K : never
+}[keyof F] & string;
+type Related<F extends Fields, R> = R extends Relation<infer M, infer D, infer S>
+  ? D extends Target ? Values<D['fields']> : Values<F> : never;
+type Loaded<F extends Fields, K extends Key<F>> = Values<F> & {
+  [P in K]: F[P] extends { mode: 'many' } ? Related<F, F[P]>[] : Related<F, F[P]> | null
+};
+type Loader = (ids: string[], signal?: AbortSignal) => Promise<readonly unknown[]>;
+export type Loaders<F extends Fields> = Partial<Record<Key<F>, Loader>>;
+export interface Selection<F extends Fields> extends EntityService<Values<F>> {
+  fetch(id: string, signal?: AbortSignal): Promise<Values<F>>;
+  fetch<K extends Key<F>>(id: string, options: { include: readonly K[]; signal?: AbortSignal }): Promise<Loaded<F, K>>;
+}
+
+function fail(key: string, message: string): never {
+  throw { code: 'INVALID_RELATION', path: '$.' + key, message,
+    help: 'Provide one validated row per requested id in the ' + key + ' batch loader.' };
+}
+
+export function selection<F extends Fields>(
+  fields: F, read: EntityService<Record<string, unknown>>,
+  map: (raw: Record<string, unknown>) => Values<F>, loaders: Loaders<F>,
+): Selection<F> {
+  const base = createEntityService({ provider: { fetchRaw: read.fetch }, toEntity: map });
+  const targets = new Map<string, ReturnType<typeof compile<Fields>>>();
+  async function expand(key: Key<F>, raw: Record<string, unknown>, signal?: AbortSignal) {
+    const relation = fields[key];
+    if (!(relation instanceof Relation)) fail(key, 'Unknown relation ' + key);
+    const value = raw[relation.source ?? key];
+    const ids: string[] = value == null ? [] : Array.isArray(value) ? value : [value];
+    if (!ids.length) return relation.mode === 'many' ? [] : null;
+    const loader = loaders[key];
+    if (!loader) fail(key, 'Missing loader for ' + key);
+    const unique = new Set(ids);
+    const rows = await loader([...unique], signal);
+    signal?.throwIfAborted();
+    let target = targets.get(key);
+    if (!target) {
+      target = compile(relation.target?.().fields ?? fields);
+      targets.set(key, target);
+    }
+    const byId = new Map<string, unknown>();
+    for (const row of rows) {
+      const parsed = target.schema.safeParse(row);
+      if (!parsed.success) fail(key, 'Invalid related row at ' + parsed.error.issues[0].path.join('.'));
+      const entity = target.map(parsed.data) as Record<string, unknown>;
+      const id = entity.id;
+      if (typeof id !== 'string' || !unique.has(id) || byId.has(id)) fail(key, 'Unexpected or duplicate related id');
+      byId.set(id, entity);
+    }
+    if (unique.size !== byId.size) fail(key, 'Missing related row');
+    return relation.mode === 'many' ? ids.map(id => byId.get(id)) : byId.get(ids[0]);
+  }
+  function fetch(id: string, options?: AbortSignal | { include: readonly Key<F>[]; signal?: AbortSignal }) {
+    if (!options || !('include' in options)) return base.fetch(id, options);
+    const keys = [...new Set(options.include)];
+    const selected = createEntityService({
+      provider: {
+        async fetchRaw(id, signal) {
+          const raw = await read.fetch(id, signal);
+          const extra = await Promise.all(keys.map(async key => [key, await expand(key, raw, signal)] as const));
+          return { ...map(raw), ...Object.fromEntries(extra) };
+        },
+      },
+      toEntity: value => value,
+    });
+    return selected.fetch(id, options.signal);
+  }
+  return { subscribe: base.subscribe, fetch } as Selection<F>;
+}

@@ -9,14 +9,28 @@ export class Column<S extends z.ZodType, K extends string = never> {
   }
 }
 
-export type Fields = Record<string, Column<z.ZodType, string>>;
+export type Fields = Record<string, { schema: z.ZodType; source?: string }>;
+export type Target = { fields: Fields };
+const references = {
+  many: z.array(z.string()).optional(),
+  one: z.string().nullish(),
+};
+export class Relation<M extends 'many' | 'one', D extends Target | undefined, K extends string = never> {
+  readonly schema: (typeof references)[M];
+  constructor(readonly mode: M, readonly target?: () => D, readonly source?: K) {
+    this.schema = references[mode];
+  }
+  from<N extends string>(key: N) { return new Relation(this.mode, this.target, key); }
+}
 type Simplify<T> = { [K in keyof T]: T[K] };
 type Optional<T> = Simplify<{
   [K in keyof T as undefined extends T[K] ? never : K]: T[K]
 } & {
   [K in keyof T as undefined extends T[K] ? K : never]?: T[K]
 }>;
-export type Values<F extends Fields> = Optional<{ [K in keyof F]: z.output<F[K]['schema']> }>;
+export type Values<F extends Fields> = Optional<{
+  [K in keyof F as F[K] extends { mode: string } ? never : K]: z.output<F[K]['schema']>
+}>;
 export type Raw<F extends Fields> = Optional<{
   [K in keyof F as [F[K]['source']] extends [undefined] ? K : NonNullable<F[K]['source']>]: z.input<F[K]['schema']>
 }>;
@@ -35,17 +49,19 @@ export function compile<F extends Fields>(fields: F) {
     checkKey(key);
     if (Object.hasOwn(shape, key)) throw new Error('Duplicate input field ' + key);
     shape[key] = column.schema;
-    return [name, key] as const;
+    return [name, key, column instanceof Relation] as const;
   });
   const schema = z.object(shape);
   function map(data: Record<string, unknown>): Values<F> {
-    return Object.fromEntries(entries.filter(([, key]) => Object.hasOwn(data, key))
+    return Object.fromEntries(entries.filter(([, key, relation]) => !relation && Object.hasOwn(data, key))
       .map(([name, key]) => [name, data[key]])) as Values<F>;
   }
   return { schema, map };
 }
 
 export const field = {
+  many: <D extends Target | undefined = undefined>(target?: () => D) => new Relation('many', target),
+  one: <D extends Target | undefined = undefined>(target?: () => D) => new Relation('one', target),
   string: () => new Column(z.string()),
   email: () => new Column(z.email()),
   uuid: () => new Column(z.uuid()),

@@ -1,5 +1,7 @@
 import { createEntityService, type DataProvider } from '@fae/core';
 import { compile, type Fields, type Raw, type Values } from './fields.js';
+import { selection } from './selection.js';
+import type { Loaders, Selection } from './selection.js';
 
 export { field } from './fields.js';
 export type EntityOf<D extends { fields: Fields }> = Values<D['fields']>;
@@ -40,8 +42,9 @@ class Definition<F extends Fields> {
     return { ...this.compiled.schema.toJSONSchema({ io: 'input', target: 'draft-2020-12' }), title: this.name };
   }
 
-  service(provider: DataProvider<unknown>) {
+  service(provider: DataProvider<unknown>, loaders: Loaders<F> = {}): Selection<F> {
     const { schema, map } = this.compiled;
-    return createEntityService({ contract: schema, provider, toEntity: map });
+    const read = createEntityService({ contract: schema, provider, toEntity: raw => raw });
+    return selection(this.fields, read, map, loaders);
   }
 }

@@ -31,6 +31,24 @@ const spec = 'contracts/behavior/switch-user.json';
 const external = 'examples/external/adapter.mjs';
 
 describe('fae-verify', () => {
+  it('pages individual diagnostics without hiding later drift or invalid evidence', () => {
+    const file = tmp('page.json');
+    const rows = json(readFileSync('examples/behavior/reference.json', 'utf8'));
+    for (const row of rows) row.state = {};
+    writeFileSync(file, JSON.stringify(rows));
+    const args = ['--spec', spec, '--trace', file, '--json'];
+    const all = json(verifyCli(...args).stdout).diagnostics;
+    expect(all.length).toBeGreaterThan(5);
+    for (const offset of [0, 3, all.length]) {
+      const result = verifyCli(...args, '--batch-size', '1', '--limit', '3', '--offset', String(offset));
+      expect(result.code).toBe(1);
+      expect(json(result.stdout)).toMatchObject({ passed: false, diagnostics: all.slice(offset, offset + 3),
+        page: { offset, limit: 3, total: all.length, hasMore: offset + 3 < all.length } });
+    }
+    expect(verifyCli(...args, '--limit', '-1').code).toBe(2);
+    writeFileSync(file, JSON.stringify([...rows, {}]));
+    expect(verifyCli(...args, '--limit', '1').code).toBe(2);
+  });
   it('compares exact baselines across batches and rejects incomplete or failing references', () => {
     const baseline = 'examples/behavior/reference.json';
     const file = tmp('extra.json');

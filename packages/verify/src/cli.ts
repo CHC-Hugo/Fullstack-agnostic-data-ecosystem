@@ -12,23 +12,28 @@ async function load(file: string) {
 }
 
 const json = process.argv.includes('--json');
-async function run() {
+async function run(): ReturnType<typeof import('./stream.js').verifyFile> {
   const { values } = parseArgs({ options: {
     spec: { type: 'string' }, trace: { type: 'string' }, adapter: { type: 'string' },
     baseline: { type: 'string' }, record: { type: 'string' }, json: { type: 'boolean' },
     repair: { type: 'string' }, mapping: { type: 'string' },
     stream: { type: 'boolean' }, 'batch-size': { type: 'string' },
+    limit: { type: 'string' }, offset: { type: 'string' },
   } });
   if (!values.spec || Boolean(values.trace) === Boolean(values.adapter)) {
     throw new Error('Usage: fae-verify --spec scenario.json (--trace states.json | --adapter trusted.mjs) [--baseline previous.json] [--record new.json] [--json]');
   }
   const spec = await load(values.spec).then(doc => parseSpec(doc.data, doc));
-  if (values.stream || values['batch-size'] !== undefined) {
+  if (values.offset !== undefined && values.limit === undefined) throw new Error('--offset requires --limit');
+  if (values.stream || values['batch-size'] !== undefined || values.limit !== undefined) {
     if (!values.trace || values.record || values.mapping || values.repair) {
       throw new Error('Use --stream with a recorded trace and no transformations.');
     }
     const { verifyFile } = await import('./stream.js');
-    return verifyFile(spec, values.trace, values.baseline, Number(values['batch-size'] ?? 64));
+    const page = values.limit === undefined ? undefined : {
+      limit: Number(values.limit), offset: Number(values.offset ?? 0),
+    };
+    return verifyFile(spec, values.trace, values.baseline, Number(values['batch-size'] ?? 64), page);
   }
   const source = values.trace ? await load(values.trace) : undefined;
   if (values.repair && values.mapping) throw new Error('Choose either --repair or --mapping');
@@ -51,7 +56,14 @@ try {
   const result = await run();
   if (json) console.log(JSON.stringify(result));
   else if (result.passed) console.log(`PASS ${result.scenario} (${result.steps} steps)`);
-  else for (const failure of result.diagnostics) console.error(render(failure));
+  else {
+    for (const failure of result.diagnostics) console.error(render(failure));
+    if (result.page) {
+      const { offset, total, hasMore, limit } = result.page;
+      console.error(`FAIL · ${result.diagnostics.length} of ${total} diagnostics at offset ${offset}` +
+        (hasMore ? ` · next --limit ${limit} --offset ${offset + limit}` : ''));
+    }
+  }
   if (!result.passed) process.exitCode = 1;
 } catch (error) {
   const diagnostic = describeError(error, { help: 'Check the file paths, input JSON and adapter exports.' });

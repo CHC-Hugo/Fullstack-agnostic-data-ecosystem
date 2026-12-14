@@ -73,7 +73,8 @@ export function verify(spec: unknown, trace: unknown, { source, exact = false }:
 }
 
 export function evaluate({ scenario, steps }: ReturnType<typeof parseSpec>, trace: unknown,
-  source: Pick<Source, 'location'> | undefined, exact: boolean, baseline?: Observation[], offset = 0) {
+  source: Pick<Source, 'location'> | undefined, exact: boolean, baseline?: Observation[], offset = 0,
+  retain?: () => boolean) {
   if (!Array.isArray(trace)) throw Object.assign(new Error('Expected a JSON array of {action, state} observations'), { code: 'FAE001' });
   checkObservation(trace, [], new Set());
   if (trace.length < steps.length) throw Object.assign(new Error('Incomplete trace'), {
@@ -90,9 +91,12 @@ export function evaluate({ scenario, steps }: ReturnType<typeof parseSpec>, trac
     }
   }
   const diagnostics: Diagnostic[] = [];
+  let passed = true;
   for (let index = 0; index < Math.max(steps.length, trace.length); index++) {
     const step = steps[index], row = trace[index];
     const emit: Emit = (keys, wanted, got) => {
+      passed = false;
+      if (retain && !retain()) return;
       const action = keys[0] === 'action';
       const signed = wanted === 0 && got === 0 && !sensitive(keys);
       const [reason, kind] = action ? ['action-order', 'check-action-order']
@@ -119,7 +123,7 @@ export function evaluate({ scenario, steps }: ReturnType<typeof parseSpec>, trac
     }
     compare(baseline ? baseline[index].state : step.expect, row.state, ['state'], emit, exact);
   }
-  return { scenario, passed: !diagnostics.length, steps: steps.length, diagnostics };
+  return { scenario, passed, steps: steps.length, diagnostics };
 }
 
 /** Require a passing reference before treating its entire state as a golden trace. */

@@ -92,8 +92,18 @@ async function* batches(file: string, size: number) {
   if (batch.length) yield batch;
 }
 
-export async function verifyFile(spec: Spec, file: string, baseline?: string, size = 64) {
+export async function verifyFile(spec: Spec, file: string, baseline?: string, size = 64,
+  page?: { offset: number; limit: number }) {
   if (!Number.isSafeInteger(size) || size < 1) throw new Error('Expected a positive batch size');
+  if (page && (!Number.isSafeInteger(page.limit) || page.limit < 1 ||
+      !Number.isSafeInteger(page.offset) || page.offset < 0)) {
+    throw new Error('Expected a positive --limit and a nonnegative --offset');
+  }
+  let total = 0;
+  function retain() {
+    const index = total++;
+    return !page || (index >= page.offset && index - page.offset < page.limit);
+  }
   const diagnostics: Diagnostic[] = [];
   let offset = 0;
   const reference = baseline === undefined ? undefined : batches(baseline, size);
@@ -101,11 +111,11 @@ export async function verifyFile(spec: Spec, file: string, baseline?: string, si
     for await (const rows of batches(file, size)) {
       const part = { ...spec, steps: spec.steps.slice(offset, offset + rows.length) };
       const expected = reference ? (await reference.next()).value?.map(row => row.data) ?? [] : undefined;
-      if (expected && !evaluate(part, expected, undefined, false, undefined, offset).passed) {
+      if (expected && !evaluate(part, expected, undefined, false, undefined, offset, () => false).passed) {
         throw new Error('Baseline fails its own specification');
       }
       const source = { location(keys: Keys) { return rows[Number(keys[0]) - offset].location(keys); } };
-      const report = evaluate(part, rows.map(row => row.data), source, !!reference, expected, offset);
+      const report = evaluate(part, rows.map(row => row.data), source, !!reference, expected, offset, retain);
       for (const issue of report.diagnostics) diagnostics.push(issue);
       offset += rows.length;
     }
@@ -116,5 +126,6 @@ export async function verifyFile(spec: Spec, file: string, baseline?: string, si
   if (offset < spec.steps.length) throw Object.assign(new Error('Incomplete trace'), {
     code: 'FAE001', path: '$[' + offset + ']', help: 'Record one observation for each action before comparing behavior.',
   });
-  return { scenario: spec.scenario, passed: !diagnostics.length, steps: spec.steps.length, diagnostics };
+  return { scenario: spec.scenario, passed: total === 0, steps: spec.steps.length, diagnostics,
+    ...(page && { page: { ...page, total, hasMore: total - page.offset > page.limit } }) };
 }

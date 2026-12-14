@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "scenario": "transfer-rollback",
+  "steps": [
+    {
+      "action": "request",
+      "input": {"path":"/balances/a"},
+      "expect": {"status":200,"data":{"cents":1000}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/balances/b"},
+      "expect": {"status":200,"data":{"cents":25}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/transfers","method":"POST","body":{"from":"a","to":"absent","cents":125,"at":"2026-01-01T00:30:00+08:00"}},
+      "expect": {"status":404,"data":{"code":"ACCOUNT_NOT_FOUND"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/balances/a"},
+      "expect": {"status":200,"data":{"cents":1000,"updated_at":null}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/transfers","method":"POST","body":{"from":"a","to":"b","cents":1150,"at":"2026-01-01T00:30:00+08:00"}},
+      "expect": {"status":409,"data":{"code":"INSUFFICIENT_FUNDS"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/transfers","method":"POST","body":{"from":"a","to":"b","cents":101,"at":"2026-01-01T00:30:00+08:00"}},
+      "expect": {"status":200,"data":{"updated_at":"2025-12-31T16:30:00.000Z"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/balances/a"},
+      "expect": {"status":200,"data":{"cents":899,"updated_at":"2025-12-31T16:30:00.000Z"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/balances/b"},
+      "expect": {"status":200,"data":{"cents":126,"updated_at":"2025-12-31T16:30:00.000Z"}}
+    },
+    {
+      "action": "request",
+      "input": {"path":"/balances/a","actor":"other"},
+      "expect": {"status":200,"data":{"cents":1000,"updated_at":null}}
+    }
+  ]
+}

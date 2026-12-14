@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { z } from 'zod';
 import { createSqliteAdapter } from '@fae/adapter-sqlite';
+import { createLedger } from './ledger.mjs';
 
 const user = z.strictObject({
   id: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),
@@ -52,6 +53,9 @@ async function handle(req, actors) {
   const actor = actors.get(req.headers['x-demo-actor']);
   if (!actor) fail(401, 'ACTOR_REQUIRED');
   if (req.method !== 'GET' && !actor.canWrite) fail(403, 'FORBIDDEN');
+  if (url.pathname === '/transfers' && req.method === 'POST') return actor.ledger.move(await json(req));
+  const balance = /^\/balances\/([a-z]+)$/.exec(url.pathname);
+  if (balance && req.method === 'GET') return actor.ledger.balance(balance[1]);
   const { repository, provider } = actor.db;
   if (url.pathname === '/users' && req.method === 'GET') return page(repository, url.searchParams);
   if (url.pathname === '/users' && req.method === 'POST') {
@@ -87,12 +91,12 @@ function errorResponse(error) {
 
 export async function startApi() {
   // Synthetic identities on a loopback fixture. Production APIs must authenticate the caller.
-  const first = createSqliteAdapter();
-  const second = createSqliteAdapter();
+  const first = { db: createSqliteAdapter(), ledger: createLedger() };
+  const second = { db: createSqliteAdapter(), ledger: createLedger() };
   const actors = new Map([
-    ['editor', { db: first, canWrite: true }],
-    ['viewer', { db: first, canWrite: false }],
-    ['other', { db: second, canWrite: true }],
+    ['editor', { ...first, canWrite: true }],
+    ['viewer', { ...first, canWrite: false }],
+    ['other', { ...second, canWrite: true }],
   ]);
   const server = createServer(async (req, res) => {
     const [status, body] = await handle(req, actors).catch(errorResponse);
@@ -103,7 +107,9 @@ export async function startApi() {
     const done = new Promise(resolve => server.close(resolve));
     server.closeAllConnections();
     await done;
-    await Promise.all([first.disconnect(), second.disconnect()]);
+    first.ledger.close();
+    second.ledger.close();
+    await Promise.all([first.db.disconnect(), second.db.disconnect()]);
   };
   try {
     server.listen(0, '127.0.0.1');

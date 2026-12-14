@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { AsyncState, EntityService } from '@fae/core';
 
 function idleState<T>(): AsyncState<T> {
@@ -18,19 +18,19 @@ export function useFaeEntity<T>(
   service: EntityService<T>,
   id: string | null | undefined,
 ): AsyncState<T> {
-  const [state, setState] = useState<AsyncState<T>>(() =>
-    id ? loadingState<T>() : idleState<T>(),
-  );
+  // Each selection has its own identity, including A -> idle -> A.
+  const request = useMemo(() => ({
+    service, id, initial: id ? loadingState<T>() : idleState<T>(),
+  }), [service, id]);
+  const [snapshot, setSnapshot] = useState<{ request: typeof request; state: AsyncState<T> }>();
 
   useEffect(() => {
-    if (!id) {
-      setState(idleState<T>());
+    if (!request.id) {
+      setSnapshot(undefined);
       return;
     }
+    return request.service.subscribe(request.id, state => setSnapshot({ request, state }));
+  }, [request]);
 
-    setState(loadingState<T>());
-    return service.subscribe(id, setState);
-  }, [id, service]);
-
-  return state;
+  return snapshot?.request === request ? snapshot.state : request.initial;
 }

@@ -20,4 +20,13 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - run: npm run check:size
+      - run: npm run contract:check
       - run: npm test
+
+      - name: Verify Entity Service bindings with Angular 17
+        run: |
+          npm pkg set "devDependencies.@angular/core=17.3.12" -w @fae/angular
+          npm install --save-dev --save-exact --no-audit --no-fund @angular/core@17.3.12 @angular/compiler@17.3.12 @angular/common@17.3.12 @angular/platform-browser@17.3.12 @angular/platform-browser-dynamic@17.3.12 zone.js@0.14.10
+          npm run typecheck -w @fae/angular
+          npm test -- use-fae-entity

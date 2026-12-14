@@ -15,9 +15,17 @@
     "contract:check": "npm run build -w @fae/core && npm run contract:export -- examples/order.mjs dist/order.schema.json && npm run contract:diff -- contracts/user.v1.json packages/core/dist/user-raw.schema.json && npm run contract:diff -- contracts/order.v1.json dist/order.schema.json"
   },
   "devDependencies": {
+    "@angular/common": "^19.2.25",
+    "@angular/compiler": "^19.2.25",
+    "@angular/platform-browser": "^19.2.25",
+    "@angular/platform-browser-dynamic": "^19.2.25",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^26.1.0",
+    "esbuild": "^0.28.1",
+    "react-dom": "^19.2.7",
     "typescript": "^5.7.0",
     "vitest": "^3.2.4",
     "zod": "^4.6.7",
-    "esbuild": "^0.28.1"
+    "zone.js": "^0.15.1"
   }
 }

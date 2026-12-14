@@ -1,4 +1,4 @@
-import { effect, signal, type Signal } from '@angular/core';
+import { computed, effect, signal, untracked, type Signal } from '@angular/core';
 import type { AsyncState, EntityService } from '@fae/core';
 import { idleState, loadingState } from './async-state.js';
 
@@ -19,24 +19,18 @@ export function useFaeEntity<T>(
   service: EntityService<T>,
   id: FaeEntityIdSource,
 ): Signal<AsyncState<T>> {
-  const state = signal<AsyncState<T>>(
-    resolveId(id) ? loadingState<T>() : idleState<T>(),
-  );
-
-  effect((onCleanup) => {
-    const currentId = resolveId(id);
-
-    if (!currentId) {
-      state.set(idleState<T>());
-      return;
-    }
-
-    state.set(loadingState<T>());
-    const unsubscribe = service.subscribe(currentId, (next) => {
-      state.set(next);
-    });
-    onCleanup(() => unsubscribe());
+  // Read the current selection synchronously, even before its effect runs.
+  const request = computed(() => {
+    const key = resolveId(id);
+    return { key, state: signal<AsyncState<T>>(key ? loadingState<T>() : idleState<T>()) };
   });
 
-  return state.asReadonly();
+  effect((onCleanup) => {
+    const { key, state } = request();
+    if (!key) return;
+    // Only the selection drives this effect. Provider reads must not retrigger it.
+    onCleanup(untracked(() => service.subscribe(key, next => state.set(next))));
+  });
+
+  return computed(() => request().state());
 }

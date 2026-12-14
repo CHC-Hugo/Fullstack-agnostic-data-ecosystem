@@ -33,8 +33,14 @@ jobs:
       - run: npm run check:size
       - run: npm run contract:check
       - run: npm run verify:behavior
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore dotnet/Fae.Contracts.csproj --locked-mode
+      - run: dotnet build dotnet/Fae.Contracts.csproj -c Release --no-restore
       - run: npm test
         env:
+          FAE_TEST_DOTNET: ${{ github.workspace }}/dotnet/bin/Release/net10.0/Fae.Contracts
           FAE_TEST_POSTGRES_URL: postgres://postgres:fae_ci@127.0.0.1:5432/postgres
 
       - uses: actions/setup-python@v5

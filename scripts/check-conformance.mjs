@@ -9,14 +9,17 @@ assert.equal(new Set(cases.map(c => c.id)).size, cases.length);
 const dir = await mkdtemp(join(tmpdir(), 'fae-conformance-'));
 const runners = [
   [process.execPath, 'packages/verify/cli.mjs'],
+  [process.execPath, 'packages/verify/cli.mjs', '--stream'],
   [process.env.PYTHON || 'python', 'python/fae_behavior.py', '-I', '-S'],
 ];
 try {
   for (const [bin, script, ...options] of runners) {
+    const stream = options.includes('--stream');
+    const command = stream ? [script, '--batch-size', '2'] : [...options, script];
     const spec = '{"scenario":"probe","version":1,"steps":[{"action":"a","expect":{"value":0}}]}';
     const trace = '[{"action":"a","state":{"value":0}}]';
     async function probe(files, extra = []) {
-      const args = [...options, script, '--json', ...extra];
+      const args = [...command, '--json', ...extra];
       for (const [key, raw] of Object.entries({ spec, trace, ...files })) {
         const path = join(dir, key + '.json');
         await writeFile(path, raw);
@@ -47,20 +50,20 @@ try {
     }
     const record = join(dir, 'signed.json');
     const signed = await probe({ trace: trace.replace('"value":0', '"value":-0') },
-      bin === process.execPath ? ['--record', record] : []);
+      bin === process.execPath && !stream ? ['--record', record] : []);
     assert.equal(signed.exit, 1);
     assert.match(signed.diagnostics[0].actual, /^-0(?:\.0)?$/);
     assert.equal(signed.diagnostics[0].reason, 'signed-zero');
     assert.equal(signed.diagnostics[0].suggestion.kind, 'check-number-normalization');
     assert.match(signed.diagnostics[0].help, /negative zero/i);
-    const human = spawnSync(bin, [...options, script, '--spec', join(dir, 'spec.json'),
+    const human = spawnSync(bin, [...command, '--spec', join(dir, 'spec.json'),
       '--trace', join(dir, 'trace.json')], { encoding: 'utf8' });
     assert.equal(human.status, 1);
     assert.match(human.stderr, /Signed zero mismatch/);
     assert.match(human.stderr, /\^\^/);
-    if (bin === process.execPath) assert.ok(Object.is(JSON.parse(await readFile(record, 'utf8'))[0].state.value, -0));
+    if (bin === process.execPath && !stream) assert.ok(Object.is(JSON.parse(await readFile(record, 'utf8'))[0].state.value, -0));
     for (const fixture of cases) {
-      const args = [...options, script, '--json'];
+      const args = [...command, '--json'];
       for (const key of ['spec', 'trace', 'baseline']) {
         if (!Object.hasOwn(fixture, key)) continue;
         const path = join(dir, key + '.json');
@@ -81,7 +84,7 @@ try {
         assert.equal(report.scenario, fixture.spec.scenario, label);
       }
     }
-    console.log('PASS', script, cases.length, 'behavior v1 fixtures');
+    console.log('PASS', command.join(' '), cases.length, 'behavior v1 fixtures');
   }
 } finally {
   await rm(dir, { recursive: true, force: true });

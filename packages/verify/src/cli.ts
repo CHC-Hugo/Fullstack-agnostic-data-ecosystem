@@ -17,18 +17,18 @@ async function run() {
     spec: { type: 'string' }, trace: { type: 'string' }, adapter: { type: 'string' },
     baseline: { type: 'string' }, record: { type: 'string' }, json: { type: 'boolean' },
     repair: { type: 'string' }, mapping: { type: 'string' },
-    stream: { type: 'boolean' },
+    stream: { type: 'boolean' }, 'batch-size': { type: 'string' },
   } });
   if (!values.spec || Boolean(values.trace) === Boolean(values.adapter)) {
     throw new Error('Usage: fae-verify --spec scenario.json (--trace states.json | --adapter trusted.mjs) [--baseline previous.json] [--record new.json] [--json]');
   }
   const spec = await load(values.spec).then(doc => parseSpec(doc.data, doc));
-  if (values.stream) {
-    if (!values.trace || values.record || values.mapping || values.repair || values.baseline) {
+  if (values.stream || values['batch-size'] !== undefined) {
+    if (!values.trace || values.record || values.mapping || values.repair) {
       throw new Error('Use --stream with a recorded trace and no transformations.');
     }
     const { verifyFile } = await import('./stream.js');
-    return verifyFile(spec, values.trace);
+    return verifyFile(spec, values.trace, values.baseline, Number(values['batch-size'] ?? 64));
   }
   const source = values.trace ? await load(values.trace) : undefined;
   if (values.repair && values.mapping) throw new Error('Choose either --repair or --mapping');

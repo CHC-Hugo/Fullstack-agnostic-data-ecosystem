@@ -31,6 +31,22 @@ const spec = 'contracts/behavior/switch-user.json';
 const external = 'examples/external/adapter.mjs';
 
 describe('fae-verify', () => {
+  it('compares exact baselines across batches and rejects incomplete or failing references', () => {
+    const baseline = 'examples/behavior/reference.json';
+    const file = tmp('extra.json');
+    const rows = json(readFileSync(baseline, 'utf8'));
+    rows[3].state.extra = 1;
+    rows.push(rows[0]);
+    writeFileSync(file, JSON.stringify(rows));
+    const args = ['--spec', spec, '--trace', file, '--baseline', baseline, '--json'];
+    const result = verifyCli(...args, '--batch-size', '2');
+    expect(result.code).toBe(1);
+    expect(json(result.stdout)).toEqual(json(verifyCli(...args).stdout));
+    for (const ref of [file, 'examples/behavior/stale.json']) {
+      expect(verifyCli('--spec', spec, '--trace', baseline, '--baseline', ref, '--stream').code).toBe(2);
+    }
+    expect(verifyCli(...args, '--batch-size', '0').code).toBe(2);
+  });
   it('streams UTF-8 traces with global coordinates and checks the end of the array', () => {
     const file = tmp('stream.json');
     const args = ['--spec', spec, '--trace', file, '--json'];

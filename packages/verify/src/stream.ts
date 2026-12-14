@@ -80,14 +80,38 @@ function observation(text: string, file: string, index: number, line: number, co
   }
 }
 
-export async function verifyFile(spec: Spec, file: string) {
+async function* batches(file: string, size: number) {
+  let batch: ReturnType<typeof observation>[] = [];
+  for await (const row of observations(file)) {
+    batch.push(row);
+    if (batch.length === size) {
+      yield batch;
+      batch = [];
+    }
+  }
+  if (batch.length) yield batch;
+}
+
+export async function verifyFile(spec: Spec, file: string, baseline?: string, size = 64) {
+  if (!Number.isSafeInteger(size) || size < 1) throw new Error('Expected a positive batch size');
   const diagnostics: Diagnostic[] = [];
   let offset = 0;
-  for await (const row of observations(file)) {
-    const part = { ...spec, steps: spec.steps.slice(offset, offset + 1) };
-    const report = evaluate(part, [row.data], row, false, undefined, offset);
-    for (const issue of report.diagnostics) diagnostics.push(issue);
-    offset++;
+  const reference = baseline === undefined ? undefined : batches(baseline, size);
+  try {
+    for await (const rows of batches(file, size)) {
+      const part = { ...spec, steps: spec.steps.slice(offset, offset + rows.length) };
+      const expected = reference ? (await reference.next()).value?.map(row => row.data) ?? [] : undefined;
+      if (expected && !evaluate(part, expected, undefined, false, undefined, offset).passed) {
+        throw new Error('Baseline fails its own specification');
+      }
+      const source = { location(keys: Keys) { return rows[Number(keys[0]) - offset].location(keys); } };
+      const report = evaluate(part, rows.map(row => row.data), source, !!reference, expected, offset);
+      for (const issue of report.diagnostics) diagnostics.push(issue);
+      offset += rows.length;
+    }
+    if (reference && !(await reference.next()).done) throw new Error('Baseline has extra observations');
+  } finally {
+    await reference?.return(undefined);
   }
   if (offset < spec.steps.length) throw Object.assign(new Error('Incomplete trace'), {
     code: 'FAE001', path: '$[' + offset + ']', help: 'Record one observation for each action before comparing behavior.',

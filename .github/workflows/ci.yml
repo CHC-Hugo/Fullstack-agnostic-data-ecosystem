@@ -7,6 +7,33 @@ on:
     branches: [main]
 
 jobs:
+  sqlserver:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: npm ci
+      - run: npm run build -w @fae/core -w @fae/adapter-sqlite -w @fae/order
+      - run: python -m pip install -r python/requirements.txt
+      - run: dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
+      - run: dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore
+      - name: Check both ASP.NET Core routes against SQL Server LocalDB
+        env:
+          FAE_TEST_SQLSERVER: 'Server=(localdb)\FaeTest;Integrated Security=true;TrustServerCertificate=true'
+        run: |
+          sqllocaldb create FaeTest -s
+          if ($LASTEXITCODE) { exit 1 }
+          python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api.exe
+
   build:
     runs-on: ubuntu-latest
     services:
@@ -36,8 +63,8 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet restore dotnet/Fae.Contracts.csproj --locked-mode
-      - run: dotnet build dotnet/Fae.Contracts.csproj -c Release --no-restore
+      - run: dotnet restore dotnet/Api/Fae.Api.csproj --locked-mode
+      - run: dotnet build dotnet/Api/Fae.Api.csproj -c Release --no-restore
       - run: npm test
         env:
           FAE_TEST_DOTNET: ${{ github.workspace }}/dotnet/bin/Release/net10.0/Fae.Contracts
@@ -49,7 +76,7 @@ jobs:
           cache: pip
           cache-dependency-path: python/requirements.txt
       - run: python -m pip install -r python/requirements.txt
-      - run: python python/verify.py
+      - run: python python/verify.py --dotnet dotnet/Api/bin/Release/net10.0/Fae.Api
       - run: python python/verify_mcp.py
 
       - name: Check Svelte interactions and Next.js and Nuxt hydration

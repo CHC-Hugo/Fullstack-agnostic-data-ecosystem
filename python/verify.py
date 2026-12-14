@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 from contextlib import asynccontextmanager
+import os
 import socket
 import sys
 
@@ -20,7 +21,12 @@ async def aspnet(executable):
     )
     try:
         line = await asyncio.wait_for(process.stdout.readline(), 60)
-        port = int(line.strip() or 0)
+        provider, _, number = line.decode().strip().partition(":")
+        expected = "SqlServer" if os.getenv("FAE_TEST_SQLSERVER") else "Sqlite"
+        if provider != expected:
+            raise RuntimeError(f"Expected EF Core {expected}, received {provider!r}")
+        print(f"ASP.NET Core ready with EF Core {provider}", flush=True)
+        port = int(number or 0)
         if not 1 <= port <= 65535:
             raise RuntimeError("ASP.NET Core did not report a valid port")
         yield [str(port)]

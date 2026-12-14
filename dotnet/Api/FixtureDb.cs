@@ -13,6 +13,8 @@ public sealed class FixtureDb(DbContextOptions<FixtureDb> options) : DbContext(o
         doc.HasKey(x => new { x.Resource, x.Id });
         doc.Property(x => x.Resource).HasMaxLength(16);
         doc.Property(x => x.Id).HasMaxLength(128);
+        if (Database.IsSqlServer())
+            doc.Property(x => x.Id).UseCollation("Latin1_General_100_BIN2");
     }
 
     public async Task Seed()

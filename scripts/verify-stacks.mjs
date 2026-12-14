@@ -47,6 +47,14 @@ try {
     for (const id of ['renamed', 'wrong']) {
       await assert.rejects(service.fetch(id), { code: 'INVALID_USER_RAW', message: 'HTTP 500' });
     }
+    if (serverPort === apiPort) {
+      const response = await fetch(base + '/orders/wrong', { signal: AbortSignal.timeout(5000) });
+      const { diagnostic } = await response.json();
+      assert.equal(diagnostic.path, '$.items[0].cents');
+      assert.equal(diagnostic.expected, 'number');
+      assert.equal(diagnostic.actual, 'string');
+      assert.match(diagnostic.help, /number/);
+    }
     const orders = createOrderEntityService({
       async fetchRaw(id) {
         const response = await fetch(`${base}/orders/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(5000) });

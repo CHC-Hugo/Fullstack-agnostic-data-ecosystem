@@ -1,0 +1,209 @@
+{
+  "baseline": {
+    "revision": "8e573c5057f0197c80e01ee2e8b22f1ab0712702",
+    "node": "v24.14.0",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "platform": "win32",
+    "size": 2000,
+    "results": [
+      {
+        "mode": "memory",
+        "changes": 0,
+        "samplesMs": [
+          10.381,
+          11.266,
+          9.744,
+          8.772,
+          8.805,
+          13.458,
+          11.055
+        ],
+        "medianMs": 10.381,
+        "peakRssMiB": 84.5
+      },
+      {
+        "mode": "match",
+        "changes": 0,
+        "samplesMs": [
+          53.938,
+          27.628,
+          25.576,
+          29.661,
+          26.969,
+          35.443,
+          32.969
+        ],
+        "medianMs": 29.661,
+        "peakRssMiB": 158.6
+      },
+      {
+        "mode": "one",
+        "changes": 1,
+        "samplesMs": [
+          31.184,
+          54.117,
+          51.606,
+          34.232,
+          34.375,
+          26.977,
+          29.528
+        ],
+        "medianMs": 34.232,
+        "peakRssMiB": 166
+      },
+      {
+        "mode": "all",
+        "changes": 2000,
+        "samplesMs": [
+          898.086,
+          789.197,
+          818.289,
+          752.466,
+          814.376,
+          746.019,
+          775.796
+        ],
+        "medianMs": 789.197,
+        "peakRssMiB": 242.6
+      }
+    ]
+  },
+  "optimized": {
+    "revision": "95ee6f2145f0991209f9d11f9d45e6e2fd8b2087",
+    "node": "v24.14.0",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "platform": "win32",
+    "size": 2000,
+    "results": [
+      {
+        "mode": "memory",
+        "changes": 0,
+        "samplesMs": [
+          5.665,
+          4.344,
+          4.826,
+          10.206,
+          6.692,
+          4.398,
+          5.503
+        ],
+        "medianMs": 5.503,
+        "peakRssMiB": 72.9
+      },
+      {
+        "mode": "match",
+        "changes": 0,
+        "samplesMs": [
+          34.426,
+          19.744,
+          19.047,
+          16.752,
+          16.712,
+          20.994,
+          17.084
+        ],
+        "medianMs": 19.047,
+        "peakRssMiB": 127
+      },
+      {
+        "mode": "one",
+        "changes": 1,
+        "samplesMs": [
+          25.479,
+          25.533,
+          18.177,
+          21.29,
+          20.86,
+          31.104,
+          19.941
+        ],
+        "medianMs": 21.29,
+        "peakRssMiB": 137.4
+      },
+      {
+        "mode": "all",
+        "changes": 2000,
+        "samplesMs": [
+          67.985,
+          21.8,
+          25.563,
+          23.392,
+          30.805,
+          28.129,
+          22.189
+        ],
+        "medianMs": 25.563,
+        "peakRssMiB": 155.2
+      }
+    ]
+  },
+  "large": {
+    "revision": "95ee6f2145f0991209f9d11f9d45e6e2fd8b2087",
+    "node": "v24.14.0",
+    "cpu": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "platform": "win32",
+    "size": 10000,
+    "results": [
+      {
+        "mode": "memory",
+        "changes": 0,
+        "samplesMs": [
+          28.153,
+          19.31,
+          22.528,
+          20.343,
+          18.007,
+          18.483,
+          21.035
+        ],
+        "medianMs": 20.343,
+        "peakRssMiB": 122.9
+      },
+      {
+        "mode": "match",
+        "changes": 0,
+        "samplesMs": [
+          74.49,
+          84.057,
+          77.406,
+          83.257,
+          68.233,
+          68.844,
+          71.078
+        ],
+        "medianMs": 74.49,
+        "peakRssMiB": 273.1
+      },
+      {
+        "mode": "one",
+        "changes": 1,
+        "samplesMs": [
+          71.96,
+          75.757,
+          85.739,
+          70.207,
+          78.036,
+          71.597,
+          72.135
+        ],
+        "medianMs": 72.135,
+        "peakRssMiB": 279.4
+      },
+      {
+        "mode": "all",
+        "changes": 10000,
+        "samplesMs": [
+          107.688,
+          97.124,
+          110.516,
+          103.797,
+          99.898,
+          99.391,
+          139.463
+        ],
+        "medianMs": 103.797,
+        "peakRssMiB": 286.7
+      }
+    ]
+  }
+}

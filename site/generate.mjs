@@ -50,7 +50,7 @@ for (const file of ['trace.schema.json', 'behavior-v1.json']) {
 const notice = read('../LICENSE').trim().split('\n').map(line => '# ' + line).join('\n');
 write('public/fae_behavior.py', notice + '\n' + read('../python/fae_behavior.py'));
 copyFileSync('../LICENSE', 'pages/public/LICENSE.txt');
-for (const name of ['compatibility.json', 'black.json', 'minimal.json']) {
+for (const name of ['compatibility.json', 'black.json', 'minimal.json', 'reader.json']) {
   copyFileSync('../benchmarks/results/' + name, 'pages/public/' + name);
 }
 const index = ['# FAE ' + version, '> Cross-stack contract and behavior verification.'];

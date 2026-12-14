@@ -1,5 +1,36 @@
 # Migration study and dataset
 
+## JSON Server client and data migration
+
+We moved posts and comments from 0.17.4 to 1.0.0-beta.3. The old client saw changes in seven of eight actions, with 15 diagnostics. One post returned HTTP 200 but lost its only comment. The [beta notes](https://github.com/typicode/json-server/blob/v1.0.0-beta.3/README.md#notable-differences-with-v017) describe string IDs and pagination. The numeric foreign key no longer matched the string post ID in our data.
+
+We migrated both keys, changed pagination and descending sort parameters, used `_embed` for the parent and restored the old page shape and safe integer IDs in the client. Detail, pagination, sort, both relationships, PATCH, read-back and 404 all matched. Retaining numeric foreign keys alone broke both relationships again.
+
+Each configuration ran twice on loopback HTTP with fresh in-memory data. We compared status and successful response data, checking only status for 404. About 30 seconds elapsed from first observing drift to the first passing adaptation. We had read the upgrade notes beforehand, excluded setup and had no manual timing control. This synthetic beta study is separate from the 53 pairs below.
+
+```bash
+npm ci
+npm run build -w @faehq/verify
+npm ci --prefix benchmarks/json-server --ignore-scripts
+node benchmarks/json-server/run.mjs
+node scripts/benchmark-reader.mjs
+```
+
+Inspect the observations before and after migration and the diagnostics in `dist/json-server.json`. The compatibility workflow repeats the study.
+
+## Reader performance
+
+| 2,000 observations | Original median | Optimized median | Peak RSS (MiB) |
+| --- | ---: | ---: | ---: |
+| In-memory comparison | 10.38 ms | 5.50 ms | 84.5 → 72.9 |
+| Matching JSON | 29.66 ms | 19.05 ms | 158.6 → 127.0 |
+| Last row differs | 34.23 ms | 21.29 ms | 166.0 → 137.4 |
+| Every row differs | 789.20 ms | 25.56 ms | 242.6 → 155.2 |
+
+[Samples and revisions](/reader.json) were collected on Windows with Node 24.14.0. Each case used a separate process with two warmups and seven timed runs. JSON timings include parsing the candidate trace, exact comparison and locating fields. They exclude network, file reads, startup and report formatting. RSS covers the entire process. With `FAE_ROWS=10000` and every row differing, the optimized reader took 103.80 ms and peaked at 286.7 MiB. This single-host measurement cannot predict total migration time.
+
+## Black style migration
+
 Black 24.10.0 → 25.1.0 exposed one intentional formatting change. A separate experiment found that a consumer check caught a seeded quote regression missed by the selected upstream tests. We found no new upstream bug.
 
 ## What changed

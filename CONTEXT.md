@@ -42,6 +42,14 @@ _Avoid_: Diff test, A/B test
 The outcome of a check, carried by the exit code: pass (0), drift (1), or needs review (2). Missing Observations, crashed adapters, unapproved drafts and unsupported schema keywords are needs-review, never pass.
 _Avoid_: Score, warning
 
+**Reason**:
+The stable, machine-readable cause attached to each drift diagnostic, such as `missing-field` or `unexpected-data`, with a `suggestion.kind` for the fix. Automation matches on the Reason, never on message text.
+_Avoid_: Error message, category
+
+**Suite**:
+A manifest of recorded Scenario checks, each with an `id`, Scenario, Trace and optional Baseline, verified together with one combined Verdict. A passing case may be reused from a trusted cache only while its files and the verifier version are unchanged.
+_Avoid_: Test suite (the Vitest tests), batch
+
 **Test Adapter**:
 A trusted local module that performs Actions against the application under test and returns Observations (`perform`, optional `dispose`). It belongs to the consumer's test code, not to the SDK.
 _Avoid_: Adapter (alone, which means an SDK Adapter), driver, plugin

@@ -2,7 +2,8 @@ import { withMermaid } from 'vitepress-plugin-mermaid';
 import { base, repo, groups } from '../navigation.mjs';
 import { readFileSync } from 'node:fs';
 
-const version = JSON.parse(readFileSync('../packages/core/package.json')).version;
+// Show the @faehq/verify version: verify is the product (ADR 19).
+const version = JSON.parse(readFileSync('../packages/verify/package.json')).version;
 function locale(zh) {
   const prefix = zh ? '/zh-TW/' : '/';
   const link = slug => prefix + (slug === 'index' ? '' : slug);

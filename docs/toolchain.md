@@ -105,10 +105,14 @@ dotnet pack dotnet/Fae.Contracts.csproj -c Release --no-restore -o dist/release
 python scripts/check-licenses.py
 ```
 
-Use the [version policy](../CHANGELOG.md). The manual Release candidates
-workflow checks aligned versions and npm entry points, builds the Python
-validator and NuGet package, and uploads artifacts with checksums. On an
-existing matching version tag the optional draft input creates a GitHub
+Use the [version policy](../CHANGELOG.md). `@faehq/verify` and the reference
+SDK are separate release tracks ([ADR 19](adr/0019-independent-verify-release-track.md)).
+Run `node scripts/release-tracks.mjs` to print both versions. The manual
+Release candidates workflow checks that the SDK track's versions are aligned,
+that the changelog has a section for the verify version and that npm entry
+points are packed. It builds the Python validator and NuGet package, and
+uploads artifacts with checksums. On an existing `verify-vX.Y.Z` or `vX.Y.Z`
+tag that matches its track, the optional draft input creates a GitHub
 draft. No registry credentials are required for building. Before publishing,
 confirm registry namespace ownership and dependency versions,
 then review the exact artifacts. The workflow never publishes to registries.

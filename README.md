@@ -610,11 +610,11 @@ and their acceptance criteria.
 
 - [x] Capture a draft baseline from an existing test
 - [x] Run a paired comparison
-- [ ] Minimize a failing replay
-- [ ] Discover field dependencies
-- [ ] Publish a portable behavior specification draft
-- [ ] Reproduce a real open-source migration
-- [ ] Build a compatibility dataset
+- [x] Minimize a failing replay
+- [x] Discover field dependencies
+- [x] Publish a portable behavior specification draft
+- [x] Reproduce a real open-source migration
+- [x] Build a compatibility dataset
 
 ### First publishable milestone (reference SDK)
 

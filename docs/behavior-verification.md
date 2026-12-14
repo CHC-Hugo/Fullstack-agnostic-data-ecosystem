@@ -41,9 +41,11 @@ A complete observation with a missing expected state field is drift (exit 1).
 
 ## Verify another application
 
-Run `npm pack -w @faehq/verify` in the workspace. Install the resulting tarball
-with `npm install -D /path/to/faehq-verify-0.1.0.tgz` in the test project.
-Use `npx fae-verify` there in place of `node packages/verify/cli.mjs`.
+Install the published package with `npm install -D @faehq/verify` in the test
+project, or run it once with `npx -p @faehq/verify fae-verify`. Use
+`npx fae-verify` there in place of `node packages/verify/cli.mjs`. Options
+added after the latest npm release, such as `--stream`, need a workspace
+build until the next release; see the [changelog](../CHANGELOG.md).
 The application needs no SDK. A client written in any language can record JSON.
 
 ```sh
@@ -91,6 +93,25 @@ Each trace difference includes a one-based step, action, zero-based JSON
 path, expected and actual observations and a suggested change. File checks
 also locate the nearest available key using one-based line and column.
 Live snapshots have no source file coordinates.
+
+Each difference also carries a stable `reason` for automation:
+`action-order`, `missing-field`, `extra-field`, `unexpected-data`,
+`value-mismatch` or `signed-zero`. `suggestion.kind` names the kind of fix,
+such as `clear-previous-result` or `restore-field`. Match on these fields
+rather than on the message or help text.
+
+Exit 2 also covers input that cannot be compared safely: duplicate object
+keys (both positions are reported), numbers that overflow such as `1e400`,
+and adapter states that are not plain JSON, such as arrays with missing
+elements, cycles or class instances. Fix the recorder and record again.
+
+For a large trace, add `--stream` to read it in batches and `--limit 20
+--offset 0` to keep one page of diagnostics. Every row is still checked and
+the verdict does not change. To check many recorded scenarios, list them in
+a [suite file](../examples/behavior/suite.json) and run
+`fae verify suite cases.json --cache-dir .fae-cache`. The cache reuses a
+passing case only while its files and the verifier are unchanged. See the
+[CLI reference](../site/pages/cli.md) for every option.
 
 The same format helps diagnose schema and User payload changes.
 Run `node examples/check-user.mjs examples/user-renamed.json` to see the

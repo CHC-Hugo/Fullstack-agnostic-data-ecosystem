@@ -4,15 +4,16 @@ import assert from 'node:assert/strict';
 import ts from 'typescript';
 import { errors } from './errors.mjs';
 import { base, pages } from './navigation.mjs';
+import { trackVersions } from '../scripts/release-tracks.mjs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const write = (path, value) => writeFileSync('pages/' + path, value);
-const version = JSON.parse(read('../packages/core/package.json')).version;
+// The site documents @faehq/verify; the reference SDK has its own version (ADR 19).
+const { verify: version, sdk } = trackVersions();
 const url = 'https://chc-hugo.github.io' + base;
 const modules = [];
 for (const dir of readdirSync('../packages').sort()) {
   const pkg = JSON.parse(read('../packages/' + dir + '/package.json'));
-  assert.equal(pkg.version, version, pkg.name);
   for (const [sub, entry] of Object.entries(pkg.exports)) {
     const file = typeof entry === 'string' ? entry.replace(/\.js$/, '.d.ts') : entry.types;
     if (file.endsWith('.json')) continue;
@@ -40,7 +41,7 @@ const api = modules.map(({ name, file }) => {
 });
 
 mkdirSync('pages/public', { recursive: true });
-write('public/api.json', JSON.stringify({ version, api }, null, 2));
+write('public/api.json', JSON.stringify({ version, sdk, api }, null, 2));
 write('public/errors.json', JSON.stringify(Object.entries(errors).map(([code, [en, tw]]) =>
   ({ code, en, 'zh-TW': tw })), null, 2));
 copyFileSync('../packages/verify/behavior.schema.json', 'pages/public/behavior.schema.json');
@@ -61,8 +62,9 @@ for (const [lang, prefix] of ['', 'zh-TW/'].entries()) {
   full.push('## ' + title);
   write(prefix + 'errors.md', '# ' + (lang ? '錯誤代碼' : 'Diagnostic codes') + '\n\n' +
     Object.entries(errors).map(([code, messages]) => '## ' + code + '\n\n' + messages[lang]).join('\n\n'));
-  write(prefix + 'api.md', '# TypeScript API · ' + version + '\n\n' +
-    (lang ? '從公開套件入口產生。包含型別、參數及回傳值。' : 'Generated from public entry points, including types, parameters and return values.') +
+  write(prefix + 'api.md', '# TypeScript API\n\n' +
+    (lang ? '`@faehq/verify` ' + version + '，參考 SDK ' + sdk + '。從公開套件入口產生。包含型別、參數及回傳值。'
+      : '`@faehq/verify` ' + version + ', reference SDK ' + sdk + '. Generated from public entry points, including types, parameters and return values.') +
     ' [JSON](/api.json)\n\n' + api.map(m => '## ' + m.name + '\n\n' +
       m.members.map(d => '### ' + d.name + '\n\n```ts\n' + d.signature + '\n```').join('\n\n')).join('\n\n'));
   for (const [slug, en, tw] of pages) {

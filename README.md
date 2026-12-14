@@ -74,6 +74,7 @@ From the repository root with Node.js 22.13 or newer, compare two recorded trace
 
 ~~~sh
 npm ci
+npm run build -w @fae/verify
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/reference.json
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/stale.json
 ~~~

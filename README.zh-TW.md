@@ -65,6 +65,7 @@ npm run contract:export -- examples/member.mjs dist/member.json
 
 ~~~sh
 npm ci
+npm run build -w @fae/verify
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/reference.json
 node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/stale.json
 ~~~

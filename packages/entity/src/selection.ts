@@ -1,27 +1,45 @@
-import { createEntityService, invalidField, type EntityService } from '@fae/core/service';
-import { compile, Relation, type Fields, type Target, type Values } from './fields.js';
+import { createEntityService, type EntityService } from '@fae/core/service';
+import { type Fields, type Relation, type Target, type Values } from './fields.js';
+import { createPlanner } from './batch.js';
 
 type Key<F extends Fields> = {
   [K in keyof F]: F[K] extends { mode: 'one' | 'many' } ? K : never
 }[keyof F] & string;
-type Related<F extends Fields, R> = R extends Relation<infer M, infer D, infer S>
-  ? D extends Target ? Values<D['fields']> : Values<F> : never;
-type Expanded<F extends Fields, K extends Key<F>> = {
-  [P in K]: F[P] extends { mode: 'many' } ? Related<F, F[P]>[] : Related<F, F[P]> | null
+
+type Destination<F extends Fields, R> = R extends Relation<infer M, infer D, infer S>
+  ? D extends Target ? D['fields'] : F : never;
+
+type Previous = [never, 0, 1, 2, 3];
+type Options<F extends Fields, K extends Key<F>, D extends number> =
+  (F[K] extends { mode: 'many' } ? { limit?: number; offset?: number } : { limit?: never; offset?: never }) &
+  { include?: Include<Destination<F, F[K]>, Previous[D]> };
+
+export type Include<F extends Fields, D extends number = 4> =
+  D extends 0 ? never : readonly Key<F>[] | { [K in Key<F>]?: true | Options<F, K, D> };
+
+type Child<F extends Fields, V> = V extends { include: infer I }
+  ? Loaded<F, I> : Values<F>;
+type Expanded<F extends Fields, I, K extends Key<F>> = {
+  [P in K]: F[P] extends { mode: 'many' }
+    ? Child<Destination<F, F[P]>, P extends keyof I ? I[P] : true>[]
+    : Child<Destination<F, F[P]>, P extends keyof I ? I[P] : true> | null
 };
-type Loaded<F extends Fields, K extends readonly Key<F>[]> = Values<F> &
-  (number extends K['length'] ? Partial<Expanded<F, K[number]>> : Expanded<F, K[number]>);
-type Loader = (ids: string[], signal?: AbortSignal) => Promise<readonly unknown[]>;
-export type Loaders<F extends Fields> = Partial<Record<Key<F>, Loader>>;
+type Loaded<F extends Fields, I> = Values<F> & (
+  I extends readonly Key<F>[]
+    ? number extends I['length'] ? Partial<Expanded<F, I, I[number]>> : Expanded<F, I, I[number]>
+    : Expanded<F, I, keyof I & Key<F>>
+);
+
+export type Loader = (ids: string[], signal?: AbortSignal) => Promise<readonly unknown[]>;
+export type Loaders<F extends Fields> = {
+  [K in Key<F>]?: Loader | { load: Loader; relations: Loaders<Destination<F, F[K]>> }
+};
+
 export interface Selection<F extends Fields> extends EntityService<Values<F>> {
   fetch(id: string, signal?: AbortSignal): Promise<Values<F>>;
-  fetch<const K extends readonly Key<F>[]>(id: string, options: { include: K; signal?: AbortSignal }): Promise<Loaded<F, K>>;
+  fetch<const I extends Include<F>>(id: string, options: { include: I; signal?: AbortSignal }): Promise<Loaded<F, I>>;
   including<const K extends readonly Key<F>[]>(...keys: K): EntityService<Loaded<F, K>>;
-}
-
-function fail(key: string, message: string): never {
-  throw { code: 'INVALID_RELATION', path: '$.' + key, message,
-    help: 'Provide one validated row per requested id in the ' + key + ' batch loader.' };
+  including<const I extends Include<F>>(query: I): EntityService<Loaded<F, I>>;
 }
 
 export function selection<F extends Fields>(
@@ -29,58 +47,25 @@ export function selection<F extends Fields>(
   map: (raw: Record<string, unknown>) => Values<F>, loaders: Loaders<F>,
 ): Selection<F> {
   const base = createEntityService({ provider: { fetchRaw: read.fetch }, toEntity: map });
-  const targets = new Map<string, ReturnType<typeof compile<Fields>>>();
-  async function expand(key: Key<F>, raw: Record<string, unknown>, signal?: AbortSignal) {
-    const relation = fields[key];
-    if (!(relation instanceof Relation)) fail(key, 'Unknown relation ' + key);
-    const value = raw[relation.source ?? key];
-    const ids: string[] = value == null ? [] : Array.isArray(value) ? value : [value];
-    if (!ids.length) return relation.mode === 'many' ? [] : null;
-    const loader = loaders[key];
-    if (!loader) fail(key, 'Missing loader for ' + key);
-    const unique = new Set(ids);
-    const rows = await loader([...unique], signal);
-    signal?.throwIfAborted();
-    let target = targets.get(key);
-    if (!target) {
-      target = compile(relation.target?.().fields ?? fields);
-      targets.set(key, target);
-    }
-    const byId = new Map<string, unknown>();
-    for (const [index, row] of rows.entries()) {
-      const parsed = await target.schema.safeParseAsync(row);
-      signal?.throwIfAborted();
-      if (!parsed.success) {
-        const issue = parsed.error.issues[0];
-        const many = relation.mode === 'many';
-        throw invalidField('INVALID_RELATION', issue.message, { [key]: many ? rows : row },
-          [key, ...(many ? [index] : []), ...issue.path],
-          'expected' in issue && typeof issue.expected === 'string' ? issue.expected : undefined);
-      }
-      const entity = target.map(parsed.data) as Record<string, unknown>;
-      const id = entity.id;
-      if (typeof id !== 'string' || !unique.has(id) || byId.has(id)) fail(key, 'Unexpected or duplicate related id');
-      byId.set(id, entity);
-    }
-    if (unique.size !== byId.size) fail(key, 'Missing related row');
-    return relation.mode === 'many' ? ids.map(id => byId.get(id)) : byId.get(ids[0]);
-  }
-  function including<const K extends readonly Key<F>[]>(...include: K): EntityService<Loaded<F, K>> {
-    const keys = [...new Set(include)];
+  const plan = createPlanner(fields, loaders);
+  function including(...args: unknown[]) {
+    const query = args.length === 1 && typeof args[0] === 'object' ? args[0] : args;
+    const expand = plan(query);
     return createEntityService({
       provider: {
         async fetchRaw(id, signal) {
           const raw = await read.fetch(id, signal);
-          const extra = await Promise.all(keys.map(async key => [key, await expand(key, raw, signal)] as const));
-          return { ...map(raw), ...Object.fromEntries(extra) } as Loaded<F, K>;
+          const entity = map(raw);
+          await expand([{ raw, entity }], signal);
+          return entity;
         },
       },
       toEntity: value => value,
     });
   }
-  function fetch(id: string, options?: AbortSignal | { include: readonly Key<F>[]; signal?: AbortSignal }) {
+  async function fetch(id: string, options?: AbortSignal | { include: Include<F>; signal?: AbortSignal }) {
     if (!options || !('include' in options)) return base.fetch(id, options);
-    return including(...options.include).fetch(id, options.signal);
+    return including(options.include).fetch(id, options.signal);
   }
   return { subscribe: base.subscribe, fetch, including } as Selection<F>;
 }

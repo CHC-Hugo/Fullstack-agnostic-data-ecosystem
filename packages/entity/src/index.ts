@@ -7,7 +7,7 @@ import type { Loaders, Selection } from './selection.js';
 
 export { field } from './fields.js';
 export type { Column, Bounded, Relation, Fields } from './fields.js';
-export type { Loaders, Selection } from './selection.js';
+export type { Loader, Loaders, Selection, Include } from './selection.js';
 export type EntityOf<D extends { fields: Fields }> = Values<D['fields']>;
 export type RawOf<D extends { fields: Fields }> = Raw<D['fields']>;
 

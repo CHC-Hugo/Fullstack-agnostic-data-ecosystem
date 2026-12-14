@@ -1,23 +1,49 @@
 # Fullstack-Agnostic Data Ecosystem (FAE)
 
-Publishable TypeScript monorepo SDK — shared data contracts and stack adapters.
+**Check that a refactor preserves API contracts and application behavior across stacks.**
 
-Write Entity logic once in `@fae/core` and bind it to React, Vue, Angular or Svelte. Database adapters implement the User contract for MySQL, MongoDB, PostgreSQL and SQLite. Export Raw Entity definitions as JSON Schema for other stacks and check proposed changes against versioned contracts.
+After a framework migration, an API can still return valid JSON while the UI briefly shows the previous user's data. FAE checks both the response shape and the sequence of states a user sees. Run the same checks in CI or give a coding agent the failing step, field path and repair hint.
 
 ![CI](https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem/actions/workflows/ci.yml/badge.svg)
 
-> Domain vocabulary: see [`CONTEXT.md`](./CONTEXT.md). Hard decisions: see [`docs/adr/`](./docs/adr/).
+## Try a failing migration
 
-## Why FAE?
+From the repository root with Node.js 22.13 or newer, compare two recorded traces against the [same scenario](contracts/behavior/switch-user.json). No database or application SDK is required for this check.
 
-| Traditional approach | FAE approach |
+~~~sh
+npm ci
+node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/reference.json
+node packages/verify/cli.mjs --spec contracts/behavior/switch-user.json --trace examples/behavior/stale.json
+~~~
+
+The first trace passes. The second exits with code 1 because selecting B leaves A's data visible while B loads.
+
+~~~text
+error[FAE202]: Behavior differs from switch-user
+  --> examples/behavior/stale.json:4:50
+   = step 3: select
+   |
+   | $[2].state.data
+   |            ^^^^
+   = expected: null
+   = actual: object
+   = help: Clear the previous result before exposing a new selection.
+~~~
+
+Append `--json` for a machine-readable report. The verifier checks the steps and fields you specify. Add a passing reference trace with `--baseline` to compare every recorded state field.
+
+## Choose a workflow
+
+| Goal | Start here |
 | --- | --- |
-| Rewrite fetch + state logic per framework | Implement once as an **Entity Service** in `@fae/core` |
-| Duplicate DTO mapping in every app | Centralize **Raw Entity → Entity** transforms in core |
-| Tight coupling to a single stack | Swap **Adapters** without changing business logic |
-| Different DB access code per store | Shared **Raw Entity** + **Repository** / **Data Provider** contracts |
+| Check an existing app without adopting the SDK | [Record a trace or run a trusted adapter](docs/behavior-verification.md) |
+| Catch a renamed field or a changed type before deployment | [Compare versioned JSON Schemas](#try-a-contract-change) |
+| Verify an AI-assisted change | [Inspect MCP diagnostics and replay approved field mappings](docs/agents/contract-tools.md) |
+| Share data access and selection logic | [Use the optional TypeScript SDK](#sdk-quick-start) with React, Vue, Angular or Svelte |
 
-## Architecture
+Run `npm run build` followed by `npm run verify:behavior` to exercise the SDK and a separate vanilla HTTP client. The example verifies a proposed field mapping, then starts a fresh client to check the actual fix against the original scenario.
+
+## SDK architecture
 
 ```mermaid
 flowchart TB
@@ -52,7 +78,7 @@ flowchart TB
     Transform --> EntityService
 ```
 
-**Backend in the first milestone** means: use Database Adapters inside **your own API**. There is no separate `@fae/adapter-node` (or Java / Python / .NET) package yet.
+Use database adapters inside your own API. The [Python examples](docs/integrations.md#python-providers-and-coding-agents) validate FastAPI, Django and Flask responses against shared schemas. See the [domain vocabulary](CONTEXT.md) and [architecture decisions](docs/adr/) for design details.
 
 ## Packages
 
@@ -73,7 +99,7 @@ flowchart TB
 | Official HTTP adapter | ⏳ Later | DIY `Data Provider` for now |
 | Backend runtime adapters | ⏳ Deferred | Node / Java / Python / .NET official packages |
 
-## Quick start
+## SDK quick start
 
 Use Node 22.13+ for the workspace and its built-in SQLite tests. See
 [integration checks](docs/integrations.md) for the database setup, Python
@@ -82,7 +108,7 @@ examples, Svelte stores, browser checks and local MCP client.
 ```bash
 git clone https://github.com/CHC-Hugo/Fullstack-agnostic-data-ecosystem.git
 cd Fullstack-agnostic-data-ecosystem
-npm install
+npm ci
 npm run build
 npm run typecheck
 ```

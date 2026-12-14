@@ -1,4 +1,4 @@
-import { createError } from './errors.js';
+import { invalidField } from './errors.js';
 import type { UserEntityRaw } from './types.js';
 
 const properties = {
@@ -14,12 +14,12 @@ export const userRawSchema = {
 
 export function parseRawUser(raw: unknown): UserEntityRaw {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    throw createError('INVALID_USER_RAW', 'UserEntityRaw must be an object');
+    throw invalidField('INVALID_USER_RAW', 'UserEntityRaw must be an object', raw, [], 'object');
   }
   const record = raw as Record<string, unknown>;
   for (const key of required) {
     if (!Object.hasOwn(raw, key) || typeof record[key] !== properties[key].type) {
-      throw createError('INVALID_USER_RAW', `UserEntityRaw.${key} must be a string`);
+      throw invalidField('INVALID_USER_RAW', `UserEntityRaw.${key} must be a string`, raw, [key], 'string');
     }
   }
   return raw as UserEntityRaw;

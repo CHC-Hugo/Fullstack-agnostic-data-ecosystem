@@ -85,6 +85,8 @@ describe('User Entity Service with untrusted API responses', () => {
       { status: 'loading' },
       { status: 'error', data: null, error: {
         code: 'INVALID_USER_RAW', message: expect.stringContaining('email_address'),
+        path: '$.email_address', expected: 'string', actual: 'missing',
+        help: expect.stringContaining('email_address'),
       } },
     ]);
   });

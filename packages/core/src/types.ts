@@ -30,6 +30,10 @@ export interface AsyncState<T> {
 export interface CoreDataError {
   code: string;
   message: string;
+  path?: string;
+  expected?: string;
+  actual?: string;
+  help?: string;
   cause?: unknown;
 }
 

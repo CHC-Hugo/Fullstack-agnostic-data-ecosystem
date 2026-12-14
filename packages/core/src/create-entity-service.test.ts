@@ -66,6 +66,10 @@ describe('createEntityService (custom Entity)', () => {
     await expect(orders.fetch('1')).rejects.toMatchObject({
       code: 'INVALID_RAW_ENTITY',
       message: expect.stringContaining('items.0.cents'),
+      path: '$.items[0].cents',
+      expected: 'number',
+      actual: 'string',
+      help: expect.stringContaining('number'),
     });
   });
 

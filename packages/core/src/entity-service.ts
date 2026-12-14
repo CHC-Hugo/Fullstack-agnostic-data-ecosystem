@@ -1,4 +1,4 @@
-import { createError, normalizeError } from './errors.js';
+import { createError, invalidField, normalizeError } from './errors.js';
 import type { AsyncState, DataProvider, DataSubscriber, Unsubscribe } from './types.js';
 
 /** Framework-agnostic service for fetching and subscribing to a single entity type by id. */
@@ -21,7 +21,7 @@ export interface ContractEntityServiceOptions<T, TRaw> extends SubscriptionOptio
   contract: {
     safeParseAsync(input: unknown): Promise<
       | { success: true; data: TRaw }
-      | { success: false; error: { issues: Array<{ path: PropertyKey[]; message: string }> } }
+      | { success: false; error: { issues: Array<{ path: PropertyKey[]; message: string; expected?: unknown }> } }
     >;
   };
   provider: DataProvider<unknown>;
@@ -58,7 +58,8 @@ export function createEntityService<T, TRaw>(
       if (!result.success) {
         const issue = result.error.issues[0];
         const path = issue.path.join('.') || '$';
-        throw createError('INVALID_RAW_ENTITY', `${path}: ${issue.message}`);
+        throw invalidField('INVALID_RAW_ENTITY', `${path}: ${issue.message}`, raw, issue.path,
+          typeof issue.expected === 'string' ? issue.expected : undefined);
       }
       return options.toEntity(result.data);
     } catch (err) {

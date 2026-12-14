@@ -17,8 +17,8 @@ export class Bounded<S extends z.ZodString | z.ZodNumber> extends Column<S> {
 export type Fields = Record<string, { schema: z.ZodType; source?: string }>;
 export type Target = { fields: Fields };
 const references = {
-  many: z.array(z.string()).optional(),
-  one: z.string().nullish(),
+  many: z.array(z.string()).optional().meta({ 'x-fae-relation': 'many' }),
+  one: z.string().nullish().meta({ 'x-fae-relation': 'one' }),
 };
 export class Relation<M extends 'many' | 'one', D extends Target | undefined, K extends string = never> {
   readonly schema: (typeof references)[M];

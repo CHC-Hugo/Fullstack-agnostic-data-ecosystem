@@ -73,7 +73,11 @@ function checkObservation(value: unknown, path: (string | number)[], parents: Se
 
 /** Trace entries are { action, state }. Expected object fields are a subset, arrays are ordered. */
 export function verify(spec: unknown, trace: unknown, { source, exact = false }: { source?: Source; exact?: boolean } = {}) {
-  const { scenario, steps } = parseSpec(spec);
+  return evaluate(parseSpec(spec), trace, source, exact);
+}
+
+function evaluate({ scenario, steps }: ReturnType<typeof parseSpec>, trace: unknown,
+  source: Source | undefined, exact: boolean, baseline?: Observation[]) {
   if (!Array.isArray(trace)) throw Object.assign(new Error('Expected a JSON array of {action, state} observations'), { code: 'FAE001' });
   checkObservation(trace, [], new Set());
   if (trace.length < steps.length) throw Object.assign(new Error('Incomplete trace'), {
@@ -117,7 +121,7 @@ export function verify(spec: unknown, trace: unknown, { source, exact = false }:
       emit(['action'], step?.action, row?.action);
       continue;
     }
-    compare(step.expect, row.state, ['state'], emit, exact);
+    compare(baseline ? baseline[index].state : step.expect, row.state, ['state'], emit, exact);
   }
   return { scenario, passed: !diagnostics.length, steps: steps.length, diagnostics };
 }
@@ -125,10 +129,8 @@ export function verify(spec: unknown, trace: unknown, { source, exact = false }:
 /** Require a passing reference before treating its entire state as a golden trace. */
 export function diff(input: unknown, baseline: Observation[], candidate: unknown, source?: Source) {
   const spec = parseSpec(input);
-  if (!verify(spec, baseline).passed) throw new Error('Baseline fails its own specification');
-  return verify({ ...spec, steps: spec.steps.map((step, i) => ({
-    ...step, expect: baseline[i].state,
-  })) }, candidate, { source, exact: true });
+  if (!evaluate(spec, baseline, undefined, false).passed) throw new Error('Baseline fails its own specification');
+  return evaluate(spec, candidate, source, true, baseline);
 }
 
 export async function capture(spec: unknown, adapter: Adapter) {

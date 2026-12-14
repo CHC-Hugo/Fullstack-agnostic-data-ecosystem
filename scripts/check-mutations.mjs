@@ -14,7 +14,7 @@ const mutations = [
   ['zero-based step numbers', 'step: index + 1', 'step: index'],
   ['ignore array order', 'expected.forEach((value, i)', '[].forEach((value, i)'],
   ['misclassify incomplete evidence', "code: 'FAE001', path: jsonPath([trace.length])", "code: 'FAE202', path: jsonPath([trace.length])"],
-  ['trust a failing baseline', 'if (!verify(spec, baseline).passed)', 'if (false)'],
+  ['trust a failing baseline', 'if (!evaluate(spec, baseline, undefined, false).passed)', 'if (false)'],
   ['treat missing as null', 'Object.hasOwn(actual, key) ? actual[key] : undefined', 'Object.hasOwn(actual, key) ? actual[key] : null'],
 ];
 const dist = 'packages/verify/dist';

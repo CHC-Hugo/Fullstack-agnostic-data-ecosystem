@@ -73,6 +73,7 @@ export function sourceDocument(text: string, file: string) {
       const seen = new Map<string, number>();
       for (const property of node.children ?? []) {
         const [key, value] = property.children!;
+        if (key.value === '__proto__') throw new Error('Unsupported JSON key __proto__');
         const offset = seen.get(key.value);
         if (offset !== undefined) {
           throw Object.assign(new Error('Duplicate JSON key'), {
@@ -90,10 +91,7 @@ export function sourceDocument(text: string, file: string) {
     }
   }
   if (tree) inspect(tree, []);
-  const data = JSON.parse(text, (key, value) => {
-    if (key === '__proto__') throw new Error('Unsupported JSON key __proto__');
-    return value;
-  });
+  const data = JSON.parse(text);
   return {
     data, file,
     location(keys: Keys) {

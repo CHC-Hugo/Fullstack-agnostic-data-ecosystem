@@ -28,6 +28,9 @@ try {
     }
     for (const key of ['trace', 'spec', 'baseline']) {
       const raw = key === 'spec' ? spec : trace;
+      const reserved = await probe({ [key]: raw.replace('"value":0', '"value":0,"nested":[{"__prot\\u006f__":{}}]') });
+      assert.equal(reserved.exit, 2, script + ' reserved key in ' + key);
+      assert.equal(reserved.diagnostics[0].code, 'FAE001');
       const invalid = await probe({ [key]: raw.replace('"value":0', '"value":0,"extra":[1e999]') });
       assert.equal(invalid.exit, 2, script + ' overflow in ' + key);
       assert.equal(invalid.diagnostics[0].code, 'FAE001');

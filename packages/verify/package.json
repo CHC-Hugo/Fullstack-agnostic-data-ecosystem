@@ -7,6 +7,7 @@
     ".": "./index.mjs",
     "./diagnostics": "./diagnostics.mjs",
     "./spec": "./spec.mjs",
+    "./schema": "./schema.mjs",
     "./repair": "./repair.mjs"
   },
   "files": ["*.mjs", "behavior.schema.json"],

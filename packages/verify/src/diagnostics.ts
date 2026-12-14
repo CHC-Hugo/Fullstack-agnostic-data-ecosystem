@@ -1,6 +1,6 @@
 import { parseTree, findNodeAtLocation, printParseErrorCode } from 'jsonc-parser';
 
-import type { ParseError } from 'jsonc-parser';
+import type { Node, ParseError } from 'jsonc-parser';
 
 export type Keys = (string | number)[];
 export type Source = ReturnType<typeof sourceDocument>;
@@ -48,6 +48,23 @@ export function sourceDocument(text: string, file: string) {
       help: 'Correct the JSON syntax here, then rerun verification.',
     });
   }
+  function inspect(node: Node, keys: Keys) {
+    if (node.type === 'number' && !Number.isFinite(node.value)) {
+      throw Object.assign(new Error('Number outside the finite binary64 range'), {
+        code: 'FAE001', file, path: jsonPath(keys), ...position(text, node.offset),
+        help: 'Use a finite number or encode an exact identifier as a string.',
+      });
+    }
+    if (node.type === 'object') {
+      for (const property of node.children ?? []) {
+        const [key, value] = property.children!;
+        inspect(value, [...keys, key.value]);
+      }
+    } else if (node.type === 'array') {
+      node.children?.forEach((item, i) => inspect(item, [...keys, i]));
+    }
+  }
+  if (tree) inspect(tree, []);
   const data = JSON.parse(text, (key, value) => {
     if (key === '__proto__') throw new Error('Unsupported JSON key __proto__');
     return value;

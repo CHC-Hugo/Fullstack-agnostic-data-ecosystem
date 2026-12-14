@@ -13,6 +13,25 @@ const runners = [
 ];
 try {
   for (const [bin, script, ...options] of runners) {
+    const spec = '{"scenario":"probe","version":1,"steps":[{"action":"a","expect":{"value":0}}]}';
+    const trace = '[{"action":"a","state":{"value":0}}]';
+    async function probe(files) {
+      const args = [...options, script, '--json'];
+      for (const [key, raw] of Object.entries({ spec, trace, ...files })) {
+        const path = join(dir, key + '.json');
+        await writeFile(path, raw);
+        args.push('--' + key, path);
+      }
+      const result = spawnSync(bin, args, { encoding: 'utf8', timeout: 15000 });
+      if (result.error) throw result.error;
+      return { exit: result.status, ...JSON.parse(result.stdout) };
+    }
+    for (const key of ['trace', 'spec', 'baseline']) {
+      const raw = key === 'spec' ? spec : trace;
+      const invalid = await probe({ [key]: raw.replace('"value":0', '"value":0,"extra":[1e999]') });
+      assert.equal(invalid.exit, 2, script + ' overflow in ' + key);
+      assert.equal(invalid.diagnostics[0].code, 'FAE001');
+    }
     for (const fixture of cases) {
       const args = [...options, script, '--json'];
       for (const key of ['spec', 'trace', 'baseline']) {

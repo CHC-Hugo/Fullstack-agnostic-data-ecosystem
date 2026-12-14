@@ -1,0 +1,10 @@
+{
+  "name": "fae-json-server-study",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "legacy": "npm:json-server@0.17.4",
+    "candidate": "npm:json-server@1.0.0-beta.3",
+    "lowdb": "7.0.1"
+  }
+}

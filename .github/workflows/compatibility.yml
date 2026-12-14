@@ -30,6 +30,10 @@ jobs:
       - run: npm run build
       - run: python -m pip install -r python/requirements.txt
       - run: npm run verify:conformance
+      - name: Migrate the JSON Server client and its data
+        run: |
+          npm ci --prefix benchmarks/json-server --ignore-scripts
+          node benchmarks/json-server/run.mjs
       - name: Run the nine-pair pull request sample
         if: github.event_name == 'pull_request'
         run: python benchmarks/matrix/run.py --smoke
@@ -48,6 +52,7 @@ jobs:
           name: compatibility
           path: |
             dist/compatibility.json
+            dist/json-server.json
             dist/black/results.json
             dist/black/minimal.json
           if-no-files-found: error

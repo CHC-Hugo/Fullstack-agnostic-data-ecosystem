@@ -36,6 +36,7 @@ Append `--json` for a machine-readable report. The verifier checks the steps and
 
 | Goal | Start here |
 | --- | --- |
+| Add fields or relationships in your application | [Declare a model and load friends on demand](docs/entity-declarations.md) |
 | Check an existing app without adopting the SDK | [Record a trace or run a trusted adapter](docs/behavior-verification.md) |
 | Catch a renamed field or a changed type before deployment | [Compare versioned JSON Schemas](#try-a-contract-change) |
 | Verify an AI-assisted change | [Inspect MCP diagnostics and replay approved field mappings](docs/agents/contract-tools.md) |
@@ -85,6 +86,7 @@ Use database adapters inside your own API. The [Python examples](docs/integratio
 | Package | Status | Description |
 | --- | --- | --- |
 | `@fae/core` | ✅ Available | Entity Service, types, transforms, User example, `CoreDataService` facade |
+| `@fae/entity` | Local workspace | Typed field declarations, projections, relationship loading and JSON Schema export |
 | `@fae/order` | Local workspace | [Order service and storage](docs/integrations.md#orders) on all four database adapters |
 | `@fae/verify` | Local workspace | [Standalone behavior checks](docs/behavior-verification.md), trace comparison and mapping proposals |
 | `@fae/adapter-mysql` | ✅ Available | MySQL `UserRepository` + `UserDataProvider` |
@@ -129,6 +131,24 @@ npm run contract:export -- examples/order-breaking.mjs dist/breaking.json
 npm run contract:diff -- contracts/order.v1.json dist/breaking.json
 # error[FAE101] at $.items[].cents, expected number, actual string
 ```
+
+### Extend a model in application code
+
+```ts
+import { defineEntity, field } from '@fae/entity';
+
+const User = defineEntity('User', {
+  id: field.string(),
+  name: field.string(),
+  email: field.email(),
+  phone: field.string().optional(),
+});
+const SocialUser = User.extend({ friends: field.many().from('friend_ids') });
+```
+
+After building, run `node examples/friends.mjs` to compare a plain read
+with a selection that includes friends. The [declaration guide](docs/entity-declarations.md)
+covers storage, typed subscriptions, custom providers and Python and .NET validation.
 
 ### Define a custom Raw Entity
 

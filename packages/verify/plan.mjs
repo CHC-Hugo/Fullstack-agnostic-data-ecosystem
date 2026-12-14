@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { compareSchemas, parseSchema } from './schema.mjs';
+import { compareParsed, parseSchema } from './schema.mjs';
 import { jsonPath } from './diagnostics.mjs';
 
 const consumers = z.array(z.strictObject({
@@ -13,7 +13,8 @@ function covers(parent, child) {
 
 /** Compare wire contracts. No database connection or inferred rename is involved. */
 export function plan(before, after, manifest = []) {
-  const report = compareSchemas(before, after);
+  const previous = parseSchema(before), next = parseSchema(after);
+  const report = compareParsed(previous, next);
   const changes = report.diagnostics.map(d => ({
     path: d.path, operation: d.code === 'FAE103' ? 'retire' : d.code === 'FAE105' ? 'add' : 'alter',
     risk: 'breaking', instruction: d.help,
@@ -43,7 +44,7 @@ export function plan(before, after, manifest = []) {
       if (relation) change.instruction += ' Check referenced IDs and access rules before enabling expansion.';
     }
   }
-  visit(parseSchema(before), parseSchema(after), '$');
+  visit(previous, next, '$');
   const impact = consumers.parse(manifest).flatMap(({ name, paths, scenarios }) => {
     const affected = changes.filter(c => paths.some(p => covers(p, c.path) || covers(c.path, p)));
     return affected.length ? [{ name, paths: affected.map(c => c.path), scenarios }] : [];

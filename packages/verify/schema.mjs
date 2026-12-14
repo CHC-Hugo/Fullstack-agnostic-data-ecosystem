@@ -97,6 +97,10 @@ export function parseSchema(input, source) {
 }
 
 export function compareSchemas(before, after, source, reference) {
+  return compareParsed(parseSchema(before, reference), parseSchema(after, source), source);
+}
+
+export function compareParsed(before, after, source) {
   const diagnostics = [];
   function compare(a, b, path, keys) {
     function fail(code, message, expected, actual, help, field = [], target = path) {
@@ -149,6 +153,6 @@ export function compareSchemas(before, after, source, reference) {
       }
     }
   }
-  compare(parseSchema(before, reference), parseSchema(after, source), '$', []);
+  compare(before, after, '$', []);
   return { status: diagnostics.length ? 'breaking' : 'compatible', diagnostics };
 }

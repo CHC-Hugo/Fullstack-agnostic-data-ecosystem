@@ -34,13 +34,16 @@ export function proposeRepair(spec, trace) {
   if (before.passed) return { before, after: before, mapping: [] };
   const rules = [];
   let current = trace;
+  let after = before;
   for (const alias of spec.aliases ?? []) {
     const projected = mapTrace(spec, current, [alias]);
-    if (verify(spec, projected).diagnostics.length < verify(spec, current).diagnostics.length) {
+    const candidate = verify(spec, projected);
+    if (candidate.diagnostics.length < after.diagnostics.length) {
       rules.push(alias);
       current = projected;
+      after = candidate;
+      if (after.passed) break;
     }
   }
-  const after = verify(spec, current);
   return { before, after, mapping: after.passed ? rules : [] };
 }

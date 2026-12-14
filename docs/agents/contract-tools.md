@@ -16,7 +16,7 @@ Replace both paths with absolute paths for this checkout. Node must be on PATH.
 ```
 
 Windows uses `.venv/Scripts/python.exe`. Running `python python/verify_mcp.py`
-starts a temporary client and server, checks the three tools and closes them.
+starts a temporary client and server, checks the four tools and closes them.
 The test does not register a server or modify client settings.
 
 ## Example task
@@ -27,7 +27,7 @@ The test does not register a server or modify client settings.
 
 1. Call `get_contract` with `{"name":"order"}`. Keep the baseline unchanged.
 2. Pass the changed schema object as `candidate` to `compare_contract` with
-   `name` set to `order`. This uses the repository CLI through stdin. Expect
+   `name` set to `order`. A reusable Node worker runs the CLI comparison rules. Expect
    `breaking` and the path `$.items[].cents`. Treat `review` as inconclusive.
 3. Call `validate_response` with the sample below. The result should point to
    `$.items[0].cents`. Use synthetic data and keep customer payloads out of prompts.
@@ -40,3 +40,14 @@ The server reads only the tracked User and Order v1 baselines. It accepts
 JSON objects and launches a fixed local comparison command. It cannot run
 arbitrary test commands, change baselines, query a database or deploy code.
 A compatible schema still requires behavior checks for units and business rules.
+
+## Verify a repair
+
+Pass the [selection scenario](../../contracts/behavior/switch-user.json) as
+`spec` and synthetic observations as `trace` to `verify_behavior`.
+The worker checks aliases in memory. On `repairable`, inspect the proposed
+`mapping`, apply it in the application mapper, then capture new observations
+and require `passed` without projecting the trace. On `failed`, inspect
+`diagnostics` and correct the reported step. On `review`, resolve invalid
+input or split an oversized scenario. The worker limits requests to 1 MiB.
+Run [the external replay](../behavior-verification.md) for an executable example.

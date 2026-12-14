@@ -59,6 +59,8 @@ flowchart TB
 | Package | Status | Description |
 | --- | --- | --- |
 | `@fae/core` | ✅ Available | Entity Service, types, transforms, User example, `CoreDataService` facade |
+| `@fae/order` | Local workspace | [Order service and storage](docs/integrations.md#orders) on all four database adapters |
+| `@fae/verify` | Local workspace | [Standalone behavior checks](docs/behavior-verification.md), trace comparison and mapping proposals |
 | `@fae/adapter-mysql` | ✅ Available | MySQL `UserRepository` + `UserDataProvider` |
 | `@fae/adapter-mongodb` | ✅ Available | MongoDB `UserRepository` + `UserDataProvider` |
 | `@fae/adapter-postgres` | Local workspace | PostgreSQL pool or connected client |
@@ -97,7 +99,7 @@ exports User and Order, and compares them with the tracked v1 files in
 npm run contract:check
 npm run contract:export -- examples/order-breaking.mjs dist/breaking.json
 npm run contract:diff -- contracts/order.v1.json dist/breaking.json
-# BREAKING $.items[].cents: number -> string
+# error[FAE101] at $.items[].cents, expected number, actual string
 ```
 
 ### Define a custom Raw Entity
@@ -471,6 +473,7 @@ fullstack-agnostic-data-ecosystem/
 
 - [x] Portable Contract prototype for UserEntityRaw (JSON Schema)
 - [x] Portable contracts for custom Entities and baseline comparison in CI
+- [x] Run one selection scenario against the SDK and a separate vanilla HTTP client
 - [ ] Official HTTP adapter (optional convenience)
 - [ ] Example Node API showing Database Adapter + routes
 - [ ] Backend runtime adapters for other languages (deferred)

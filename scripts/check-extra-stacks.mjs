@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { verify } from '@fae/verify';
 import { createUserEntityService } from '@fae/core';
 import { createOrderEntityService } from '@fae/order';
 
@@ -82,9 +86,59 @@ async function checkSpring(base) {
   console.log('PASS Spring Boot User and Order services, typed errors and missing records');
 }
 
+async function checkBlazor(origin) {
+  const spec = JSON.parse(await readFile('contracts/behavior/switch-user.json', 'utf8'));
+  const { chromium } = createRequire(new URL('../examples/web/package.json', import.meta.url))('playwright-core');
+  const browser = await chromium.launch({ channel: process.env.FAE_BROWSER || 'chrome' });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(12000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(origin);
+    await page.locator('main[data-ready="true"]').waitFor();
+    // Record rendered snapshots. The backend can finish before click() returns.
+    await page.evaluate(() => {
+      const output = document.querySelector('output');
+      window.states = [];
+      const changes = new MutationObserver(() => {
+        const state = { status: output.dataset.status, data: output.dataset.id
+          ? { id: output.dataset.id, email: output.textContent } : null };
+        window.states.push(state);
+      });
+      changes.observe(output, { subtree: true, childList: true, attributes: true, characterData: true });
+    });
+    const trace = [];
+    for (const { action, input } of spec.steps) {
+      if (action !== 'settle') {
+        const name = action === 'clear' ? 'Clear' : input;
+        await page.getByRole('button', { name, exact: true }).click();
+      }
+      await page.waitForFunction(() => window.states.length > 0);
+      trace.push({ action, state: await page.evaluate(() => window.states.shift()) });
+    }
+    assert.deepEqual(verify(spec, trace).diagnostics, []);
+    await page.getByRole('button', { name: 'Missing' }).click();
+    await page.locator('output[data-status="error"]').waitFor();
+    assert.equal(await page.locator('output').textContent(), 'USER_NOT_FOUND');
+    assert.deepEqual(errors, []);
+    console.log('PASS Blazor server UI + Spring Boot API, switch-user observations and missing user');
+  } finally {
+    await browser.close();
+  }
+}
+
 try {
   const spring = process.env.FAE_SPRING_URL ?? await start('java', ['-jar', 'examples/spring/target/fae-spring.jar']);
   await checkSpring(spring);
+  if (!process.argv.includes('--spring-only')) {
+    const cwd = resolve('examples/blazor/bin/publish');
+    const exe = process.env.FAE_BLAZOR_EXE;
+    const ui = await start(exe || 'dotnet', exe ? [] : ['Fae.Blazor.dll'], {
+      cwd, env: { ...process.env, FAE_SPRING_URL: spring },
+    });
+    await checkBlazor(ui);
+  }
 } finally {
-  for (const child of children.reverse()) await stop(child);
+  await Promise.all(children.map(stop));
 }

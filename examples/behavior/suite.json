@@ -1,0 +1,4 @@
+[
+  { "id": "user", "spec": "../../contracts/behavior/switch-user.json", "trace": "reference.json" },
+  { "id": "order", "spec": "../../contracts/behavior/order-total.json", "trace": "order.json" }
+]

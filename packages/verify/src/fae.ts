@@ -31,6 +31,12 @@ try {
     const report = plan(before, after, manifest);
     console.log(JSON.stringify(report, null, 2));
     if (report.status === 'breaking') process.exitCode = 1;
+  } else if (command === 'verify' && action === 'suite' &&
+      (args.length === 1 || (args.length === 3 && args[1] === '--cache-dir' && args[2]))) {
+    const { verifySuite } = await import('./suite.js');
+    const report = await verifySuite(await load(args[0]), args[0], args[2]);
+    console.log(JSON.stringify(report, null, 2));
+    process.exitCode = report.status === 'passed' ? 0 : report.status === 'review' ? 2 : 1;
   } else if (command === 'verify' && action === 'change' && args.length === 1) {
     const report = verifyChange(await load(args[0]));
     console.log(JSON.stringify(report, null, 2));
@@ -39,7 +45,7 @@ try {
     const { writeModels } = await import('./generate.js');
     console.log(JSON.stringify(await writeModels(await load(action), args[0], args[1])));
   } else {
-    throw new Error('Usage: fae discover targets.json new-manifest.json [manual.json] | fae baseline minimize reviewed.json old.mjs new.mjs reduced.json [budget] | fae baseline capture actions.json adapter.mjs draft.json | fae baseline compare reviewed.json old.mjs new.mjs | fae migrate plan baseline.json candidate.json [consumers.json] | fae generate schema.json Model new-directory | fae verify change evidence.json');
+    throw new Error('Usage: fae discover targets.json new-manifest.json [manual.json] | fae baseline minimize reviewed.json old.mjs new.mjs reduced.json [budget] | fae baseline capture actions.json adapter.mjs draft.json | fae baseline compare reviewed.json old.mjs new.mjs | fae migrate plan baseline.json candidate.json [consumers.json] | fae generate schema.json Model new-directory | fae verify change evidence.json | fae verify suite cases.json [--cache-dir directory]');
   }
 } catch (error) {
   console.error(JSON.stringify({ status: 'review', diagnostics: [describeError(error)] }));

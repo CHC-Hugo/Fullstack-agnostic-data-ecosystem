@@ -133,6 +133,33 @@ describe('fae-verify', () => {
 });
 
 describe('fae', () => {
+  it('reuses only passing suite cases with identical spec, baseline and trace bytes', () => {
+    const suite = tmp('suite.json');
+    const baseline = readFileSync('examples/behavior/reference.json', 'utf8');
+    const cases = ['a', 'b'].map(id => ({ id, spec: id + '-spec.json', trace: id + '.json', baseline: 'base.json' }));
+    for (const item of cases) {
+      writeFileSync(tmp(item.spec), readFileSync(spec));
+      writeFileSync(tmp(item.trace), baseline);
+    }
+    writeFileSync(tmp('base.json'), baseline);
+    writeFileSync(suite, JSON.stringify(cases));
+    const check = (code: number) => {
+      const run = fae('verify', 'suite', suite, '--cache-dir', tmp('cache'));
+      expect(run.code, run.stderr).toBe(code);
+      return json(run.stdout).checks.map((item: { reused: boolean }) => item.reused);
+    };
+    expect(check(0)).toEqual([false, false]);
+    expect(check(0)).toEqual([true, true]);
+    writeFileSync(tmp('a-spec.json'), readFileSync(spec, 'utf8') + ' ');
+    expect(check(0)).toEqual([false, true]);
+    writeFileSync(tmp('a.json'), readFileSync('examples/behavior/stale.json'));
+    expect(check(1)).toEqual([false, true]);
+    expect(check(1)).toEqual([false, true]);
+    writeFileSync(tmp('base.json'), baseline + ' ');
+    expect(check(1)).toEqual([false, false]);
+    writeFileSync(tmp('b.json'), '[');
+    expect(check(2)).toEqual([false, false]);
+  }, 15000);
   it('exits 0 for an unchanged contract and 1 for a breaking one with its replays', () => {
     const v1 = 'contracts/order.v1.json';
     expect(fae('migrate', 'plan', v1, v1).code).toBe(0);

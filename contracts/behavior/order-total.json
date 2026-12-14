@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "scenario": "order-total",
+  "steps": [
+    { "action": "fetch", "input": "a", "expect": { "id": "a", "totalCents": 1500 } }
+  ]
+}

@@ -1,7 +1,6 @@
 import { createInterface } from 'node:readline';
 import { compareSchemas } from '@fae/verify/schema';
-import { plan } from '@fae/verify/plan';
-import { verify } from '@fae/verify';
+import { verifyChange } from '@fae/verify/plan';
 import { parseSpec } from '@fae/verify/spec';
 import { proposeRepair } from '@fae/verify/repair';
 import { describeError, render } from '@fae/verify/diagnostics';
@@ -11,18 +10,7 @@ function handle(request) {
     const steps = request.trace.map(({ action, input, state }) => ({ action, input, expect: state }));
     return { status: 'review', draft: parseSpec({ version: 1, scenario: request.scenario, steps }) };
   }
-  if (request.action === 'change') {
-    const report = plan(request.baseline, request.candidate, request.consumers);
-    const checks = request.observations.map(({ spec, trace }) => verify(spec, trace));
-    const seen = new Set(checks.map(c => c.scenario));
-    const missing = report.replay.filter(name => !seen.has(name));
-    const uncovered = report.changes.filter(change => !report.impact.some(
-      consumer => consumer.scenarios.length && consumer.paths.includes(change.path)
-    )).map(c => c.path);
-    const status = report.status === 'breaking' ? 'breaking' : checks.some(c => !c.passed) ? 'failed'
-      : missing.length || uncovered.length || !checks.length ? 'review' : 'passed';
-    return { ...report, status, checks, missing, uncovered };
-  }
+  if (request.action === 'change') return verifyChange(request);
   if (request.action === 'compare') {
     const result = compareSchemas(request.baseline, request.candidate);
     return { ...result, details: result.diagnostics.map(render).join('\n').slice(0, 4096) };

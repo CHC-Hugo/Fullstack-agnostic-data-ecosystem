@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { compareParsed, parseSchema } from './schema.mjs';
 import { jsonPath } from './diagnostics.mjs';
+import { verify } from './index.mjs';
 
 const consumers = z.array(z.strictObject({
   name: z.string().min(1), paths: z.array(z.string().startsWith('$')).min(1),
@@ -9,6 +10,19 @@ const consumers = z.array(z.strictObject({
 
 function covers(parent, child) {
   return child === parent || child.startsWith(parent + '.') || child.startsWith(parent + '[');
+}
+
+export function verifyChange({ baseline, candidate, consumers, observations = [] }) {
+  const report = plan(baseline, candidate, consumers);
+  const checks = observations.map(({ spec, trace }) => verify(spec, trace));
+  const seen = new Set(checks.map(c => c.scenario));
+  const missing = report.replay.filter(name => !seen.has(name));
+  const uncovered = report.changes.filter(change => !report.impact.some(
+    consumer => consumer.scenarios.length && consumer.paths.includes(change.path)
+  )).map(c => c.path);
+  const status = report.status === 'breaking' ? 'breaking' : checks.some(c => !c.passed) ? 'failed'
+    : missing.length || uncovered.length || !checks.length ? 'review' : 'passed';
+  return { ...report, status, checks, missing, uncovered };
 }
 
 /** Compare wire contracts. No database connection or inferred rename is involved. */

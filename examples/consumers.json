@@ -1,4 +1,4 @@
 [
   { "name": "Order summary", "paths": ["$.items[].cents"], "scenarios": ["order-total"] },
-  { "name": "Shipment badge", "paths": ["$.shipped"], "scenarios": ["shipping"] }
+  { "name": "Shipment badge", "paths": ["$.shipped"], "scenarios": ["provider-parity"] }
 ]

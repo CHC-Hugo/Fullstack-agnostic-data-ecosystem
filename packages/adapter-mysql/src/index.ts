@@ -1,3 +1,4 @@
+export { createMysqlDocumentStore } from './documents.js';
 export type {
   MysqlAdapterConfig,
   MysqlAdapterHandle,

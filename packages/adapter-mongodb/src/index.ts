@@ -1,3 +1,4 @@
+export { createMongodbDocumentStore } from './documents.js';
 export type {
   MongodbAdapterConfig,
   MongodbAdapterHandle,

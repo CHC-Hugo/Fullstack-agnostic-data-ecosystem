@@ -1,6 +1,31 @@
 import { Pool, type Client, type PoolConfig } from 'pg';
 import type { UserEntityRaw, UserRepository } from '@fae/core';
-import { userAdapter } from '@fae/core/repository';
+import { userAdapter, type DocumentStore } from '@fae/core/repository';
+
+export function createPostgresDocumentStore(config: PoolConfig | Client = {}, kind = 'order'): DocumentStore {
+  const db = 'query' in config ? config : new Pool(config);
+  return {
+    async get(id) {
+      const result = await db.query('SELECT payload FROM fae_documents WHERE kind=$1 AND id=$2', [kind, id]);
+      return result.rows[0]?.payload ?? null;
+    },
+    async list() {
+      const result = await db.query('SELECT payload FROM fae_documents WHERE kind=$1 ORDER BY id', [kind]);
+      return result.rows.map(row => row.payload);
+    },
+    async insert(id, value) {
+      await db.query('INSERT INTO fae_documents (kind,id,payload) VALUES ($1,$2,$3)', [kind, id, value]);
+    },
+    async replace(id, value) {
+      const result = await db.query('UPDATE fae_documents SET payload=$3 WHERE kind=$1 AND id=$2', [kind, id, value]);
+      return result.rowCount === 1;
+    },
+    async delete(id) {
+      return (await db.query('DELETE FROM fae_documents WHERE kind=$1 AND id=$2', [kind, id])).rowCount === 1;
+    },
+    async disconnect() { await db.end(); },
+  };
+}
 
 /** Uses a dedicated pool or takes ownership of an already connected client. */
 export function createPostgresAdapter(config: PoolConfig | Client = {}) {

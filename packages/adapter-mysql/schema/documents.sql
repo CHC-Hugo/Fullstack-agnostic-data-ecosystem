@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS fae_documents (
+  kind VARCHAR(64) NOT NULL, id VARCHAR(255) NOT NULL, payload JSON NOT NULL,
+  PRIMARY KEY (kind, id)
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;

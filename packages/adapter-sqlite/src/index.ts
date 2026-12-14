@@ -1,6 +1,29 @@
 import { DatabaseSync } from 'node:sqlite';
 import type { UserEntityRaw, UserRepository } from '@fae/core';
-import { userAdapter } from '@fae/core/repository';
+import { userAdapter, type DocumentStore } from '@fae/core/repository';
+
+export function createSqliteDocumentStore(filename = ':memory:', kind = 'order'): DocumentStore {
+  const db = new DatabaseSync(filename);
+  db.exec(`CREATE TABLE IF NOT EXISTS fae_documents (
+    kind TEXT NOT NULL, id TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(kind,id)
+  )`);
+  const get = db.prepare('SELECT payload FROM fae_documents WHERE kind=? AND id=?');
+  const list = db.prepare('SELECT payload FROM fae_documents WHERE kind=? ORDER BY id');
+  const insert = db.prepare('INSERT INTO fae_documents (kind,id,payload) VALUES (?,?,?)');
+  const update = db.prepare('UPDATE fae_documents SET payload=? WHERE kind=? AND id=?');
+  const remove = db.prepare('DELETE FROM fae_documents WHERE kind=? AND id=?');
+  return {
+    async get(id) {
+      const row = get.get(kind, id);
+      return row ? JSON.parse(String(row.payload)) : null;
+    },
+    async list() { return list.all(kind).map(row => JSON.parse(String(row.payload))); },
+    async insert(id, value) { insert.run(kind, id, JSON.stringify(value)); },
+    async replace(id, value) { return update.run(JSON.stringify(value), kind, id).changes === 1; },
+    async delete(id) { return remove.run(kind, id).changes === 1; },
+    async disconnect() { db.close(); },
+  };
+}
 
 /** SQLite for local use. Node's synchronous driver blocks while queries run. */
 export function createSqliteAdapter(filename = ':memory:') {

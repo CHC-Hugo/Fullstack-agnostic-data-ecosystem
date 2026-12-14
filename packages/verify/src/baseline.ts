@@ -60,12 +60,20 @@ function leaves(value: unknown, prefix = ''): string[] {
   });
 }
 
-export async function comparePair(input: unknown, oldAdapter: string, newAdapter: string) {
+export function reviewedBaseline(input: unknown) {
   const record = z.strictObject({
     status: z.literal('reviewed'), adapter: label, fixture: label, revision: label, spec: behaviorSpec,
   }).safeParse(input);
   if (!record.success) throw new Error('Expected a reviewed baseline with a valid behavior specification');
-  const { spec, fixture, revision } = record.data;
+  return record.data;
+}
+
+export async function comparePair(input: unknown, oldAdapter: string, newAdapter: string) {
+  return (await observePair(reviewedBaseline(input), oldAdapter, newAdapter)).report;
+}
+
+export async function observePair(record: ReturnType<typeof reviewedBaseline>, oldAdapter: string, newAdapter: string) {
+  const { spec, fixture, revision } = record;
   const steps = spec.steps.map(({ action, input, expect }) => ({ action, input, observe: leaves(expect) }));
   const before = await replay(oldAdapter, steps, true);
   const after = await replay(newAdapter, steps, true);
@@ -74,8 +82,9 @@ export async function comparePair(input: unknown, oldAdapter: string, newAdapter
   const differences = verify({
     ...spec, steps: spec.steps.map((step, i) => ({ ...step, expect: before[i].state })),
   }, after, { exact: true });
-  return {
+  const report = {
     status: reference.passed && candidate.passed && differences.passed ? 'passed' : 'failed',
     fixture, revision, reference, candidate, differences,
   };
+  return { before, after, report };
 }

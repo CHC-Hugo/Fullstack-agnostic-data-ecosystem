@@ -77,6 +77,35 @@ try {
   await writeFile(probe, 'throw new Error("hidden-value");');
   assert.equal(pair(2, old, probe).status, 'review');
   console.log('PASS paired comparison, stale data, identical regressions, missing observations and crashes');
+  const reduced = join(dir, 'minimal.json');
+  const padded = JSON.parse(order);
+  padded.spec.steps = ['pad', 'start', 'pad', 'order', 'pad'].map(action =>
+    ({ action, expect: { totalCents: 1500 } }));
+  await approved(padded);
+  const original = await readFile(reviewed, 'utf8');
+  await writeFile(probe, `let ready = false;
+    export function perform(action) {
+      if (action === 'start') ready = true;
+      return { totalCents: ready && action === 'order' ? 15 : 1500 };
+    }`);
+  const minimize = (exit, ...extra) => run(exit, 'minimize', reviewed, old, probe, reduced, ...extra);
+  assert.equal(minimize(2, '2').reason, 'budget');
+  await assert.rejects(readFile(reduced), { code: 'ENOENT' });
+  const report = minimize(0);
+  assert.equal(report.status, 'minimized');
+  assert.deepEqual(report.keptSteps, [2, 4]);
+  assert.equal(run(1, ...report.replay.slice(2)).candidate.diagnostics[0].path, '$[1].state.totalCents');
+  const minimal = JSON.parse(await readFile(reduced, 'utf8'));
+  for (const step of minimal.spec.steps) {
+    const single = join(dir, 'single.json');
+    await writeFile(single, JSON.stringify({ ...minimal, spec: { ...minimal.spec, steps: [step] } }));
+    run(0, 'compare', single, old, probe);
+  }
+  assert.equal(await readFile(reviewed, 'utf8'), original);
+  await provider('process.pid');
+  assert.equal(minimize(2).reason, 'unstable');
+  assert.deepEqual(JSON.parse(await readFile(reduced, 'utf8')), minimal);
+  console.log('PASS minimal reproducer, original step identity, budget and unstable results');
 } finally {
   await rm(dir, { recursive: true, force: true });
 }
